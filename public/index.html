@@ -29,7 +29,13 @@
     </div>
     <div id="notice" role="status" hidden></div>
     <div class="habitat-column">
-        <section class="play" aria-label="数码养成区">
+        <button type="button" id="field-window" class="subtle" aria-label="弹出养成场" title="弹出养成场" disabled>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
+            <path class="window-arrow" d="M12 12l8-8m-6 0h6v6"/>
+          </svg>
+        </button>
+        <section id="habitat" class="play" aria-label="数码养成区">
           <div class="shell-edge shell-edge-top" aria-hidden="true">
             <div class="shell-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <span class="shell-lens"></span>
@@ -52,6 +58,7 @@
             </div>
             <div id="paused-layer" class="paused-layer" hidden>已暂停</div>
           </div>
+          <div id="detached-screen" class="viewport" role="status" hidden><div>养成场弹出中</div></div>
           <span class="shell-latch" aria-hidden="true"></span>
           <div class="controls">
             <div class="field-options">

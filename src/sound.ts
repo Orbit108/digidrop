@@ -2,8 +2,7 @@ import type { SoundCue, SoundNote, SoundSettings } from "./config.js";
 import type { EventKind, GameEvent } from "./world.js";
 
 const eventCues = new Map<EventKind, SoundCue>([
-  ["fight", "battle"], ["draw", "battle"], ["hatch", "hatch"], ["death", "death"],
-  ["evolved", "evolved"]
+  ["fight", "battle"], ["draw", "battle"], ["hatch", "hatch"], ["death", "death"]
 ]);
 
 export class SoundEffects {
@@ -13,13 +12,17 @@ export class SoundEffects {
   private resuming = false;
   private readonly pending = new Set<SoundCue>();
   private readonly lastPlayed = new Map<SoundCue, number>();
-  private readonly evolutionVoices: { oscillator: OscillatorNode; envelope: GainNode }[] = [];
+  private evolutionClip?: AudioBuffer;
+  private loadingClip = false;
+  private evolution?: { source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
   private voices = 0;
 
-  constructor(private readonly config: SoundSettings, private lastEventId = 0) {}
+  constructor(private readonly config: SoundSettings,
+    private readonly timing: { chargeSeconds: number; revealSeconds: number }, private lastEventId = 0,
+    private readonly isHidden = () => document.hidden) {}
 
   unlock() {
-    if (document.hidden || typeof AudioContext === "undefined") return;
+    if (this.isHidden() || typeof AudioContext === "undefined") return;
     if (!this.context) {
       try {
         const context = new AudioContext();
@@ -32,6 +35,7 @@ export class SoundEffects {
         return;
       }
     }
+    if (!this.evolutionClip && !this.loadingClip) void this.loadEvolutionClip(this.context);
     if (this.context.state === "running" || this.resuming) return;
     this.resuming = true;
     void this.context.resume().then(() => {
@@ -44,10 +48,33 @@ export class SoundEffects {
     });
   }
 
+  private async loadEvolutionClip(context: AudioContext) {
+    this.loadingClip = true;
+    try {
+      const response = await fetch(this.config.evolution.clip);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const clip = await context.decodeAudioData(await response.arrayBuffer());
+      if (clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
+      this.evolutionClip = clip;
+    } catch (error) {
+      console.warn("进化音效加载失败", error);
+    } finally {
+      this.loadingClip = false;
+    }
+  }
+
+  private stopEvolution(now: number) {
+    if (!this.evolution) return;
+    const { source, level } = this.evolution;
+    this.evolution = undefined;
+    level.gain.setTargetAtTime(0, now, .004);
+    source.stop(now + .02);
+  }
+
   updateVisibility() {
     if (!this.context || !this.output) return;
-    if (document.hidden) this.pending.clear();
-    this.output.gain.setValueAtTime(document.hidden ? 0 : this.config.volume, this.context.currentTime);
+    if (this.isHidden()) this.pending.clear();
+    this.output.gain.setValueAtTime(this.isHidden() ? 0 : this.config.volume, this.context.currentTime);
   }
 
   follow(events: readonly GameEvent[], silent = false) {
@@ -59,64 +86,57 @@ export class SoundEffects {
     }
   }
 
-  updateEvolution(progress?: number) {
+  updateEvolution(progress?: number, revealProgress = 0) {
     const context = this.context;
     const output = this.output;
     if (!context || !output) return;
     const now = context.currentTime;
-    if (progress === undefined || document.hidden || context.state !== "running" || this.config.volume === 0) {
-      if (!this.evolutionVoices.length) return;
-      for (const { oscillator, envelope } of this.evolutionVoices.splice(0)) {
-        envelope.gain.setTargetAtTime(0, now, .01);
-        oscillator.stop(now + .035);
-      }
+    if (progress === undefined || revealProgress >= 1 || this.isHidden() || context.state !== "running" || this.config.volume === 0) {
+      this.stopEvolution(now);
       return;
     }
 
-    const { lowPoint, pulses, pulseDepth, fadeIn, fadeOut, tones } = this.config.evolution;
-    if (!this.evolutionVoices.length && this.voices + tones.length > this.config.maxVoices) return;
-    const falling = progress <= lowPoint;
-    const leg = falling ? progress / lowPoint : (progress - lowPoint) / (1 - lowPoint);
-    const pulse = 1 - pulseDepth * (1 + Math.cos(progress * pulses * 2 * Math.PI)) / 2;
-    const level = pulse * Math.min(1, progress / fadeIn, (1 - progress) / fadeOut);
-    for (const [index, tone] of tones.entries()) {
-      const start = falling ? tone.from : tone.low;
-      const end = falling ? tone.low : tone.to;
-      const frequency = start * (end / start) ** leg;
-      let voice = this.evolutionVoices[index];
-      if (!voice) {
-        const oscillator = context.createOscillator();
-        const envelope = context.createGain();
-        oscillator.type = tone.wave;
-        oscillator.frequency.value = frequency;
-        envelope.gain.value = 0;
-        oscillator.connect(envelope).connect(output);
-        this.voices++;
-        oscillator.onended = () => {
-          oscillator.disconnect();
-          envelope.disconnect();
-          this.voices--;
-        };
-        oscillator.start(now);
-        voice = { oscillator, envelope };
-        this.evolutionVoices.push(voice);
-      }
-      voice.oscillator.frequency.setTargetAtTime(frequency, now, .03);
-      voice.envelope.gain.setTargetAtTime(tone.gain * level, now, .025);
+    const clip = this.evolutionClip;
+    if (!clip) return;
+    const { chargeSeconds, revealSeconds } = this.timing;
+    const elapsed = chargeSeconds * progress + revealSeconds * revealProgress;
+    const timelineStart = now - elapsed;
+    if (this.evolution && Math.abs(this.evolution.timelineStart - timelineStart) > .15) this.stopEvolution(now);
+    if (!this.evolution) {
+      const source = context.createBufferSource();
+      const level = context.createGain();
+      const revealOffset = this.config.evolution.revealOffsetSeconds;
+      const endingLength = clip.duration - revealOffset;
+      const offset = progress * revealOffset + revealProgress * endingLength;
+      source.buffer = clip;
+      if (progress < 1) source.playbackRate.setValueAtTime(revealOffset / chargeSeconds, now);
+      source.playbackRate.setValueAtTime(endingLength / revealSeconds, now + (1 - progress) * chargeSeconds);
+      level.gain.value = 0;
+      source.connect(level).connect(output);
+      source.onended = () => {
+        source.disconnect();
+        level.disconnect();
+      };
+      source.start(now, offset);
+      this.evolution = { source, level, timelineStart };
     }
+
+    const volume = this.config.evolution.gain * (.32 + .68 * progress) * (1 - revealProgress);
+    this.evolution.level.gain.setTargetAtTime(volume, now, .012);
   }
 
   play(cue: SoundCue) {
     const context = this.context;
     const output = this.output;
-    if (!context || !output || document.hidden || this.config.volume === 0) return;
+    if (!context || !output || this.isHidden() || this.config.volume === 0) return;
     if (context.state !== "running") {
       if (this.resuming) this.pending.add(cue);
       return;
     }
     const { spacing, notes } = this.config.cues[cue];
     const now = context.currentTime;
-    if (now - (this.lastPlayed.get(cue) ?? -Infinity) < spacing || this.voices + notes.length > this.config.maxVoices) return;
+    const cueBudget = this.config.maxVoices - 1;
+    if (now - (this.lastPlayed.get(cue) ?? -Infinity) < spacing || this.voices + notes.length > cueBudget) return;
     this.lastPlayed.set(cue, now);
     for (const note of notes) this.schedule(context, output, now, note);
   }
@@ -168,4 +188,5 @@ export class SoundEffects {
     for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
     return buffer;
   }
+
 }

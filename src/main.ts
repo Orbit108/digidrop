@@ -2,6 +2,7 @@ import { Bestiary } from "./bestiary.js";
 import { loadConfig } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionOptions } from "./evolution.js";
+import { enableFieldWindow } from "./field-window.js";
 import { Renderer } from "./renderer.js";
 import { decodeSave, SAVE_KEY } from "./save.js";
 import { SimulationClock } from "./simulation-clock.js";
@@ -10,6 +11,22 @@ import { SpriteAssets } from "./sprites.js";
 import { clamp, formatData, World, type Entity, type Point, type ShowcaseEntry } from "./world.js";
 
 type Placement = "egg" | "meat";
+
+function fieldControls(doc: Document) {
+  return {
+    spawn: doc.querySelector<HTMLButtonElement>("#spawn")!,
+    dropMeat: doc.querySelector<HTMLButtonElement>("#drop-meat")!,
+    dropMeatLabel: doc.getElementById("drop-meat-label")!,
+    pause: doc.querySelector<HTMLButtonElement>("#pause")!,
+    rebirth: doc.querySelector<HTMLInputElement>("#rebirth-on-defeat")!,
+    session: doc.getElementById("session")!,
+    dropZone: doc.getElementById("drop-zone")!,
+    creatureCount: doc.getElementById("creature-count")!,
+    eggCount: doc.getElementById("egg-count")!,
+    capacity: doc.getElementById("capacity")!,
+    usedCapacity: doc.getElementById("used-capacity")!
+  };
+}
 
 const notice = get("notice");
 function report(message: string) {
@@ -29,33 +46,31 @@ async function start() {
     report("存档无法读取。本次可继续养成，刷新前请保留旧存档数据。");
   }
   const world = new World(config, crypto.getRandomValues(new Uint32Array(1))[0], snapshot);
-  const sound = new SoundEffects(config.settings.sound, world.state.events.at(-1)?.id);
+  let fieldHost: Window = window;
+  const allHidden = () => document.hidden && fieldHost.document.hidden;
+  const evolutionDuration = world.ticks(config.settings.evolution.durationSeconds);
+  const revealDuration = world.ticks(config.settings.presentation.effectSeconds);
+  const sound = new SoundEffects(config.settings.sound, {
+    chargeSeconds: evolutionDuration / world.state.tickRate,
+    revealSeconds: revealDuration / world.state.tickRate
+  }, world.state.events.at(-1)?.id, allHidden);
   const sprites = new SpriteAssets(config.settings.presentation);
   const bestiary = new Bestiary(world, sprites, () => sound.play("toggle"));
   const canvas = get<HTMLCanvasElement>("field");
   const renderer = new Renderer(canvas, world, sprites);
   const { energy, field, simulation, presentation } = config.settings;
   const clock = new SimulationClock(simulation.ticksPerSecond);
-  const evolutionDuration = world.ticks(config.settings.evolution.durationSeconds);
   const stepWorld = world.step.bind(world);
-  const pause = get<HTMLButtonElement>("pause");
-  const rebirth = get<HTMLInputElement>("rebirth-on-defeat");
-  const spawn = get<HTMLButtonElement>("spawn");
-  const dropMeat = get<HTMLButtonElement>("drop-meat");
-  const dropMeatLabel = get("drop-meat-label");
+  const mainControls = fieldControls(document);
+  const panels = [mainControls];
   const meatCooldownDuration = world.ticks(config.settings.food.cooldownSeconds);
   get<HTMLImageElement>("meat-icon").src = config.settings.food.sprite;
-  dropMeat.title = `每块肉提供 ${formatData(config.settings.food.data)} 数码资料`;
+  mainControls.dropMeat.title = `每块肉提供 ${formatData(config.settings.food.data)} 数码资料`;
   const empty = get("empty");
   const layer = get("paused-layer");
-  const session = get("session");
   const totalEnergy = get("energy");
   const energyTrack = get("energy-track");
   energyTrack.style.setProperty("--energy-cell", `${100 / Math.min(field.capacity, 20)}%`);
-  const creatureCount = get("creature-count");
-  const eggCount = get("egg-count");
-  const capacity = get("capacity");
-  const usedCapacity = get("used-capacity");
   get("total-capacity").textContent = String(field.capacity);
   const fieldCountDigits = String(Math.max(field.capacity, world.usedCapacity)).length;
   get("field-status").style.setProperty("--field-count-width", `${fieldCountDigits}ch`);
@@ -72,7 +87,6 @@ async function start() {
   const historyNote = get("history-note");
   const dragPreview = get("drag-preview");
   const dragImage = dragPreview.querySelector("img")!;
-  const dropZone = get("drop-zone");
   const energyToast = get("energy-toast");
   let energyToastTimeout: number | undefined;
   let selected: number | undefined;
@@ -81,6 +95,7 @@ async function start() {
   let otherTab = false;
   let active = false;
   let frame: number | undefined;
+  let frameHost: Window = window;
   let backgroundTimer: number | undefined;
   let lastSavedEvent = world.state.events.at(-1)?.id;
   let lastSave = world.state.tick;
@@ -192,7 +207,7 @@ async function start() {
     const entity = world.state.entities.find(body => body.id === selected);
     if (!entity) return closeInspection();
     const anchor = renderer.entityClientBounds(entity);
-    const { clientWidth, clientHeight } = document.documentElement;
+    const { clientWidth, clientHeight } = fieldHost.document.documentElement;
     if (anchor.bottom <= 0 || anchor.top >= clientHeight || anchor.right <= 0 || anchor.left >= clientWidth) {
       return closeInspection();
     }
@@ -293,26 +308,27 @@ async function start() {
     energyTrack.style.setProperty("--energy-fill", `${100 * world.state.energy / field.capacity}%`);
     const eggs = world.state.entities.filter(entity => entity.kind === "egg").length;
     const creatures = world.state.entities.length - eggs;
-    creatureCount.textContent = String(creatures);
-    eggCount.textContent = String(eggs);
     const occupied = world.usedCapacity;
-    usedCapacity.textContent = String(occupied);
-    capacity.dataset.full = String(occupied >= field.capacity);
-    spawn.disabled = !active;
     const remainingMeatTicks = world.meatCooldownTicks;
     const meatCooldown = Math.ceil(remainingMeatTicks / world.state.tickRate);
-    dropMeat.disabled = !active;
-    dropMeat.toggleAttribute("data-cooling", remainingMeatTicks > 0);
-    if (remainingMeatTicks > 0) {
-      dropMeat.style.setProperty("--cooldown-fill", `${clamp(1 - remainingMeatTicks / meatCooldownDuration, 0, 1) * 100}%`);
-    }
     const meatLabel = meatCooldown > 0 ? `冷却 ${meatCooldown} 秒` : "投放肉";
-    if (dropMeatLabel.textContent !== meatLabel) {
-      dropMeatLabel.textContent = meatLabel;
-      dropMeat.setAttribute("aria-label", meatCooldown > 0 ? `投放肉，${meatLabel}` : "投放肉");
+    for (const { creatureCount, eggCount, usedCapacity, capacity, spawn, dropMeat, dropMeatLabel } of panels) {
+      creatureCount.textContent = String(creatures);
+      eggCount.textContent = String(eggs);
+      usedCapacity.textContent = String(occupied);
+      capacity.dataset.full = String(occupied >= field.capacity);
+      spawn.disabled = dropMeat.disabled = !active;
+      spawn.title = world.state.energy < energy.eggCost ? "能量不足" : `消耗 ${energy.eggCost} 点能量`;
+      dropMeat.toggleAttribute("data-cooling", remainingMeatTicks > 0);
+      if (remainingMeatTicks > 0) {
+        dropMeat.style.setProperty("--cooldown-fill", `${clamp(1 - remainingMeatTicks / meatCooldownDuration, 0, 1) * 100}%`);
+      }
+      if (dropMeatLabel.textContent !== meatLabel) {
+        dropMeatLabel.textContent = meatLabel;
+        dropMeat.setAttribute("aria-label", meatCooldown > 0 ? `投放肉，${meatLabel}` : "投放肉");
+      }
     }
     recycleButton.disabled = !active;
-    spawn.title = world.state.energy < energy.eggCost ? "能量不足" : `消耗 ${energy.eggCost} 点能量`;
     empty.hidden = world.state.entities.length > 0 || world.meat.length > 0 || !active;
     updateInspection();
     updateShowcase();
@@ -321,15 +337,16 @@ async function start() {
   }
 
   function scheduleTick() {
-    if (frame !== undefined) cancelAnimationFrame(frame);
+    if (frame !== undefined) frameHost.cancelAnimationFrame(frame);
     if (backgroundTimer !== undefined) window.clearTimeout(backgroundTimer);
     frame = backgroundTimer = undefined;
     if (!active) return;
-    if (document.hidden) {
+    if (allHidden()) {
       const delay = clock.hasPendingSteps ? 0 : simulation.backgroundUpdateSeconds * 1000;
       backgroundTimer = window.setTimeout(tick, delay);
     } else {
-      frame = requestAnimationFrame(tick);
+      frameHost = fieldHost.document.hidden ? window : fieldHost;
+      frame = frameHost.requestAnimationFrame(tick);
     }
   }
 
@@ -340,25 +357,41 @@ async function start() {
       sound.follow(world.state.events);
       saveProgress();
     }
-    if (!document.hidden) {
+    if (!allHidden()) {
       if (changed) {
         updateEvolutionSound();
         refresh();
       }
-      renderer.draw(selected);
+      if (!fieldHost.document.hidden) renderer.draw(selected);
     }
     scheduleTick();
   }
 
   function updateEvolutionSound() {
-    let completesAt = Infinity;
-    if (active && !document.hidden) {
-      for (const entity of world.state.entities) {
-        if (entity.kind === "creature" && entity.target) completesAt = Math.min(completesAt, entity.target.completesAt);
+    if (!active || fieldHost.document.hidden) {
+      sound.updateEvolution();
+      return;
+    }
+    // Let the reveal finish even if another creature is already charging.
+    const events = world.state.events;
+    for (let i = events.length - 1; i >= 0; i--) {
+      const age = world.state.tick - events[i].tick;
+      if (age >= revealDuration) break;
+      if (events[i].kind === "evolved") {
+        sound.updateEvolution(1, age / revealDuration);
+        return;
       }
     }
-    sound.updateEvolution(Number.isFinite(completesAt)
-      ? clamp(1 - (completesAt - world.state.tick) / evolutionDuration, 0, 1) : undefined);
+    let completesAt = Infinity;
+    for (const entity of world.state.entities) {
+      if (entity.kind === "creature" && entity.target) completesAt = Math.min(completesAt, entity.target.completesAt);
+    }
+    if (Number.isFinite(completesAt)) {
+      const elapsed = clamp(evolutionDuration - (completesAt - world.state.tick), 0, evolutionDuration);
+      sound.updateEvolution(elapsed / evolutionDuration);
+      return;
+    }
+    sound.updateEvolution();
   }
 
   function updateDragPreview() {
@@ -366,7 +399,9 @@ async function start() {
     const leaving = world.draggingOut;
     dragPreview.hidden = !leaving;
     const state = leaving ? "showcase" : drag ? "placing" : "idle";
-    if (dropZone.dataset.state !== state) dropZone.dataset.state = state;
+    for (const { dropZone } of panels) {
+      if (dropZone.dataset.state !== state) dropZone.dataset.state = state;
+    }
     if (drag && leaving) {
       const frame = world.form(drag.entity).frames[0];
       if (dragImage.getAttribute("src") !== frame) dragImage.src = frame;
@@ -388,12 +423,14 @@ async function start() {
     scheduleTick();
     layer.hidden = active;
     layer.textContent = otherTab ? "请刷新以继续养成" : "已暂停";
-    session.dataset.paused = String(!active);
-    session.textContent = active ? "在线运行" : "已暂停";
-    pause.textContent = manualPause ? "继续" : "暂停";
-    pause.disabled = otherTab;
-    rebirth.checked = world.rebirthOnDefeat;
-    rebirth.disabled = otherTab;
+    for (const { session, pause, rebirth } of panels) {
+      session.dataset.paused = String(!active);
+      session.textContent = active ? "在线运行" : "已暂停";
+      pause.textContent = manualPause ? "继续" : "暂停";
+      pause.disabled = otherTab;
+      rebirth.checked = world.rebirthOnDefeat;
+      rebirth.disabled = otherTab;
+    }
     if (!active) cancelGesture();
     updateEvolutionSound();
     refresh();
@@ -429,9 +466,7 @@ async function start() {
     });
     refresh();
   }
-  spawn.addEventListener("click", () => placeWithButton("egg"));
-  dropMeat.addEventListener("click", () => placeWithButton("meat"));
-  pause.addEventListener("click", () => {
+  function togglePause() {
     sound.play("toggle");
     manualPause = !manualPause;
     if (manualPause) {
@@ -440,22 +475,30 @@ async function start() {
       save();
     }
     syncRunState();
-  });
-  rebirth.addEventListener("change", () => {
-    if (otherTab) return;
-    sound.play("toggle");
-    clock.advance(performance.now(), stepWorld);
-    world.setRebirthOnDefeat(rebirth.checked);
-    save();
-    refresh();
-    renderer.draw(selected);
-  });
-  document.addEventListener("visibilitychange", () => {
+  }
+  function bindPanel({ spawn, dropMeat, pause, rebirth }: typeof mainControls) {
+    spawn.addEventListener("click", () => placeWithButton("egg"));
+    dropMeat.addEventListener("click", () => placeWithButton("meat"));
+    pause.addEventListener("click", togglePause);
+    rebirth.checked = world.rebirthOnDefeat;
+    rebirth.addEventListener("change", () => {
+      if (otherTab) return;
+      sound.play("toggle");
+      clock.advance(performance.now(), stepWorld);
+      world.setRebirthOnDefeat(rebirth.checked);
+      for (const panel of panels) panel.rebirth.checked = world.rebirthOnDefeat;
+      save();
+      refresh();
+      renderer.draw(selected);
+    });
+  }
+  bindPanel(mainControls);
+  function updateVisibility() {
     clock.advance(performance.now(), stepWorld);
     sound.follow(world.state.events, true);
     sound.updateVisibility();
     updateEvolutionSound();
-    if (document.hidden) {
+    if (allHidden()) {
       cancelGesture();
       save();
     } else {
@@ -464,15 +507,17 @@ async function start() {
       renderer.draw(selected);
     }
     scheduleTick();
-  });
+  }
+  document.addEventListener("visibilitychange", updateVisibility);
   window.addEventListener("pagehide", () => {
     clock.advance(performance.now(), stepWorld);
     save();
   });
-  window.addEventListener("resize", () => {
+  function redraw() {
     updateInspection();
     renderer.draw(selected);
-  });
+  }
+  window.addEventListener("resize", redraw);
   window.addEventListener("scroll", updateInspection, { passive: true });
   inspection.addEventListener("toggle", updateInspection, true);
   recycleButton.addEventListener("click", () => {
@@ -482,30 +527,48 @@ async function start() {
     save();
     refresh();
   });
-  document.addEventListener("pointerdown", event => {
-    if (event.isTrusted && event.pointerType === "mouse") sound.unlock();
-  }, true);
-  document.addEventListener("pointerup", event => {
-    if (event.isTrusted) sound.unlock();
-  }, true);
-  document.addEventListener("keydown", event => {
-    if (event.isTrusted && !event.repeat) sound.unlock();
-  }, true);
-  document.addEventListener("click", event => {
-    if (!event.isTrusted) return;
-    sound.unlock();
-    const control = event.target instanceof Element ? event.target.closest("button, summary") : null;
-    if (!control || control.matches(":disabled, [role='tab']") || control === spawn || control === dropMeat
-      || control === pause || control === recycleButton) return;
-    sound.play("click");
-  }, true);
-  document.addEventListener("pointerdown", event => {
-    if (inspectionPopup.hidden || inspectionPopup.contains(event.target as Node) || (active && event.target === canvas)) return;
+  function bindInput(doc: Document) {
+    doc.addEventListener("pointerdown", event => {
+      if (event.isTrusted && event.pointerType === "mouse") sound.unlock();
+    }, true);
+    doc.addEventListener("pointerup", event => {
+      if (event.isTrusted) sound.unlock();
+    }, true);
+    doc.addEventListener("keydown", event => {
+      if (event.isTrusted && !event.repeat) sound.unlock();
+    }, true);
+    doc.addEventListener("click", event => {
+      if (!event.isTrusted) return;
+      sound.unlock();
+      const control = (event.target as Element | null)?.closest?.("button, summary");
+      if (!control || control.matches(":disabled, [role='tab'], #spawn, #drop-meat, #pause, #recycle-creature")) return;
+      sound.play("click");
+    }, true);
+    doc.addEventListener("pointerdown", event => {
+      if (inspectionPopup.hidden || inspectionPopup.contains(event.target as Node) || (active && event.target === canvas)) return;
+      closeInspection();
+    });
+    doc.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !inspectionPopup.hidden) closeInspection();
+    });
+  }
+  bindInput(document);
+  enableFieldWindow([inspectionPopup, dragPreview, energyToast.parentElement!], host => {
+    fieldHost = host;
+    panels.length = 1;
+    cancelGesture();
     closeInspection();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !inspectionPopup.hidden) closeInspection();
-  });
+    if (host !== window) {
+      const controls = fieldControls(host.document);
+      panels.push(controls);
+      bindPanel(controls);
+      bindInput(host.document);
+      host.addEventListener("resize", redraw);
+      host.addEventListener("scroll", updateInspection, { passive: true });
+      host.document.addEventListener("visibilitychange", updateVisibility);
+    }
+    updateVisibility();
+  }, report);
   window.addEventListener("storage", event => {
     if (event.key === SAVE_KEY && event.newValue) {
       otherTab = true;
@@ -551,7 +614,7 @@ async function start() {
       sound.play(result === "showcase" ? "showcase" : "land");
       save();
     }
-    if (result === "showcase") {
+    if (result === "showcase" && fieldHost === window) {
       bestiary.showShowcase();
       get("collection").scrollIntoView({ block: "nearest" });
     }

@@ -7,6 +7,7 @@ const [settings, catalog] = await Promise.all([json("data/game.json"), json("dat
 const { forms } = createConfig(settings, catalog);
 const frames = new Set([...forms.values()].flatMap(form => form.frames));
 frames.add(settings.food.sprite);
+frames.add(settings.sound.evolution.clip);
 await Promise.all([...frames].map(async (frame) => {
   const file = await stat(new URL(frame, publicDir)).catch(() => null);
   if (!file?.isFile()) throw new Error(`项目素材不存在：public/${frame}`);

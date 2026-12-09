@@ -151,7 +151,7 @@ export class Renderer {
 
   draw(selected?: number) {
     const { width, height } = this.world.config.settings.field;
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = this.canvas.ownerDocument.defaultView?.devicePixelRatio || 1;
     const display = this.canvas.getBoundingClientRect();
     const pixelsWide = Math.max(1, Math.round(display.width * ratio));
     const pixelsHigh = Math.max(1, Math.round(display.height * ratio));

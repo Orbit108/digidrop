@@ -12,7 +12,7 @@ export interface TargetDpCost { dp: number; cost: number }
 export const movementTactics = ["forage", "huntLower", "duel"] as const;
 export type Tactic = typeof movementTactics[number];
 
-export const soundCues = ["click", "toggle", "meat", "egg", "battle", "hatch", "death", "evolved", "grab", "land", "showcase"] as const;
+export const soundCues = ["click", "toggle", "meat", "egg", "battle", "hatch", "death", "grab", "land", "showcase"] as const;
 export type SoundCue = typeof soundCues[number];
 export interface SoundNote {
   wave: "sine" | "triangle" | "square" | "sawtooth" | "noise";
@@ -27,14 +27,7 @@ export interface SoundSettings {
   volume: number;
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
-  evolution: {
-    lowPoint: number;
-    pulses: number;
-    pulseDepth: number;
-    fadeIn: number;
-    fadeOut: number;
-    tones: { wave: "triangle" | "square" | "sine"; from: number; low: number; to: number; gain: number }[];
-  };
+  evolution: { gain: number; clip: string; revealOffsetSeconds: number };
 }
 
 export interface Settings {
@@ -154,15 +147,10 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
         || !Number.isFinite(note.offset ?? 0) || (note.offset ?? 0) < 0 || (note.attack !== undefined && !positive(note.attack)))) invalid(`sound.cues.${key}`);
   }
   const evolutionSound = sound.evolution;
-  if (!evolutionSound || !positive(evolutionSound.lowPoint) || evolutionSound.lowPoint >= 1
-    || !count(evolutionSound.pulses) || evolutionSound.pulses === 0
-    || !Number.isFinite(evolutionSound.pulseDepth) || evolutionSound.pulseDepth < 0 || evolutionSound.pulseDepth > 1
-    || !positive(evolutionSound.fadeIn) || !positive(evolutionSound.fadeOut) || evolutionSound.fadeIn + evolutionSound.fadeOut >= 1
-    || !Array.isArray(evolutionSound.tones)
-    || !evolutionSound.tones.length || evolutionSound.tones.length > sound.maxVoices
-    || evolutionSound.tones.some(tone => !tone || !["triangle", "square", "sine"].includes(tone.wave)
-      || !positive(tone.low) || !positive(tone.from) || !positive(tone.to) || tone.low >= Math.min(tone.from, tone.to)
-      || !positive(tone.gain) || tone.gain > 1)) invalid("sound.evolution");
+  if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
+    || !positive(evolutionSound.revealOffsetSeconds)
+    || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(evolutionSound.clip)) invalid("sound.evolution");
+  if (soundCues.some(key => sound.cues[key].notes.length + 1 > sound.maxVoices)) invalid("sound.maxVoices");
   for (const [key, attr] of Object.entries(combat.attributes)) {
     if (!attr.label || !attr.color || !positive(attr.lossMultiplier)
       || attr.beats.some(target => target === key || !Object.hasOwn(combat.attributes, target)

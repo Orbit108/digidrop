@@ -9,7 +9,8 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  ".png": "image/png"
+  ".png": "image/png",
+  ".wav": "audio/wav"
 };
 const host = process.env.DIGIDROP_HOST ?? "127.0.0.1";
 const port = Number(process.env.DIGIDROP_PORT ?? 5173);

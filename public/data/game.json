@@ -56,17 +56,7 @@
   "sound": {
     "volume": 0.52,
     "maxVoices": 22,
-    "evolution": {
-      "lowPoint": 0.34,
-      "pulses": 7,
-      "pulseDepth": 0.24,
-      "fadeIn": 0.09,
-      "fadeOut": 0.14,
-      "tones": [
-        { "wave": "sine", "from": 392, "low": 262, "to": 659, "gain": 0.125 },
-        { "wave": "triangle", "from": 588, "low": 393, "to": 989, "gain": 0.022 }
-      ]
-    },
+    "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.wav", "revealOffsetSeconds": 3 },
     "cues": {
       "click": { "spacing": 0.045, "notes": [
         { "wave": "triangle", "from": 880, "to": 510, "seconds": 0.044, "gain": 0.25 }
@@ -97,11 +87,6 @@
         { "wave": "square", "from": 480, "to": 155, "seconds": 0.17, "gain": 0.13 },
         { "wave": "noise", "from": 2200, "to": 270, "seconds": 0.28, "offset": 0.04, "gain": 0.30 },
         { "wave": "triangle", "from": 200, "to": 66, "seconds": 0.24, "offset": 0.15, "gain": 0.16 }
-      ] },
-      "evolved": { "spacing": 0.22, "notes": [
-        { "wave": "sine", "from": 440, "to": 440, "seconds": 0.23, "attack": 0.028, "gain": 0.095 },
-        { "wave": "sine", "from": 554, "to": 554, "seconds": 0.27, "offset": 0.065, "attack": 0.031, "gain": 0.085 },
-        { "wave": "sine", "from": 659, "to": 659, "seconds": 0.34, "offset": 0.135, "attack": 0.037, "gain": 0.1 }
       ] },
       "grab": { "spacing": 0.085, "notes": [
         { "wave": "triangle", "from": 360, "to": 680, "seconds": 0.10, "gain": 0.22 }

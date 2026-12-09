@@ -174,7 +174,20 @@ h1 {
   min-width: 0; background: var(--surface); border: 1px solid var(--stroke);
   clip-path: var(--corner); overflow: hidden;
 }
-.habitat-column { display: grid; gap: 17px; min-width: 0; }
+.habitat-column { display: grid; grid-template-areas: "popout" "habitat" "collection"; gap: 17px; min-width: 0; }
+.habitat-column > #habitat { grid-area: habitat; }
+.habitat-column > #collection { grid-area: collection; }
+#field-window { grid-area: popout; justify-self: end; display: grid; place-items: center; width: 32px; height: 30px; margin-bottom: -10px; padding: 0; }
+#field-window[data-detached] .window-arrow { transform: rotate(180deg); transform-origin: 16px 8px; }
+#detached-screen > div {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 960/520;
+  background: #102123; color: #c5dedb; font-weight: 600; letter-spacing: .1em;
+}
+#detached-screen::before { display: none; }
+.floating-field { min-height: 100vh; background: var(--bg); }
+.floating-field .shell-edge, .floating-field .shell-latch { display: none; }
+.floating-field .play { width: 100%; margin: 0; }
+.floating-field .controls { padding: 8px; }
 .field-heading, .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .field-heading {
   margin: 0 var(--screen-gutter); padding: 9px 11px; white-space: nowrap;
@@ -408,7 +421,7 @@ footer { color: var(--soft); text-align: right; margin: 18px 0 24px; padding-top
 #drag-preview img { width: 58px; height: 58px; display: block; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 5px #0008); }
 #drag-preview span { display: block; text-align: center; color: #182b21; background: #c6f7a8; border-radius: 2px; font-size: .72rem; }
 @media (min-width: 960px) {
-  .habitat-column { grid-template-columns: minmax(0, 1fr) minmax(285px, .36fr); align-items: start; gap: 20px; }
+  .habitat-column { grid-template-areas: "popout ." "habitat collection"; grid-template-columns: minmax(0, 1fr) minmax(285px, .36fr); align-items: start; gap: 20px; }
   #showcase-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; max-height: min(55vh, 470px); }
   #dex-grid { max-height: min(55vh, 470px); }
 }
