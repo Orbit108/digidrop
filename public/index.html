@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101417">
+  <title>Digidrop · 数码养成区</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <div class="binary-flow" aria-hidden="true">
+    <span>0101100101</span>
+    <span>10100110</span>
+    <span>011010011</span>
+    <span>10010100</span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Digidrop 首页"><span class="brand-mark" aria-hidden="true"></span><span>DIGI<span class="brand-accent">DROP</span></span></a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>数码养成区</h1>
+      <div class="counter">
+        <span class="energy-label" id="energy-label"><span aria-hidden="true">ϟ</span> 投放能量</span>
+        <strong id="energy" class="energy-digits" aria-labelledby="energy-label">—</strong>
+        <div class="energy-track" id="energy-track" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <div class="habitat-column">
+        <section class="play" aria-label="数码养成区">
+          <div class="shell-edge shell-edge-top" aria-hidden="true">
+            <div class="shell-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="shell-lens"></span>
+            <span class="shell-crown"></span>
+          </div>
+          <div class="field-heading">
+            <div class="field-label"><span aria-hidden="true"></span>养成场</div>
+            <div id="field-status" class="field-status mono">
+              <span id="population"><span class="field-number" id="creature-count">—</span> 只数码兽 · <span class="field-number" id="egg-count">—</span> 枚蛋</span>
+              <span id="capacity" title="包含场上的数码兽、待孵化的数码蛋和未投放的能量">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>
+            </div>
+          </div>
+          <div class="viewport" id="viewport">
+            <canvas id="field" aria-label="点击空地投放数码蛋，点击个体查看资料"></canvas>
+            <span class="shell-catches" aria-hidden="true"></span>
+            <div id="empty" class="empty">
+              <div class="empty-icon" aria-hidden="true">◇</div>
+              <strong>投下第一枚数码蛋</strong>
+              <span>点击空地或「投放数码蛋」开始养成</span>
+            </div>
+            <div id="paused-layer" class="paused-layer" hidden>已暂停</div>
+          </div>
+          <span class="shell-latch" aria-hidden="true"></span>
+          <div class="controls">
+            <div class="field-options">
+              <div id="drop-zone" data-state="idle">
+                <span class="drop-zone-icon" aria-hidden="true">↗</span>
+                <span class="drop-hints">
+                  <span class="drop-hint-idle">拖拽可移动，标有「可展示」的个体可拖出入栏</span>
+                  <span class="drop-hint-placing">松手放下数码兽</span>
+                  <span class="drop-hint-showcase">松手移入展示栏</span>
+                </span>
+              </div>
+              <label class="field-switch" title="战败消失时原地生成一枚数码蛋">
+                <input id="rebirth-on-defeat" type="checkbox" role="switch" disabled>
+                <span>能量循环</span>
+              </label>
+            </div>
+            <div class="field-buttons">
+              <div class="run-controls">
+                <span id="session" class="session" role="status">连接中</span>
+                <button id="pause" type="button" class="subtle field-pause" disabled>暂停</button>
+              </div>
+              <div class="placement-controls" role="group" aria-label="投放物品">
+                <button id="drop-meat" type="button" class="placement-button" disabled>
+                  <img id="meat-icon" alt="" aria-hidden="true"><span id="drop-meat-label">投放肉</span>
+                </button>
+                <button id="spawn" type="button" class="placement-button" disabled>
+                  <span class="placement-egg" aria-hidden="true"></span>投放数码蛋
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="shell-edge shell-edge-bottom" aria-hidden="true">
+            <div class="shell-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </section>
+        <section id="collection" class="showcase" aria-label="收藏">
+          <div class="collection-tabs" role="tablist" aria-label="收藏视图">
+            <button id="showcase-tab" type="button" role="tab" aria-selected="true" aria-controls="showcase">展示栏</button>
+            <button id="dex-tab" type="button" role="tab" aria-selected="false" aria-controls="dex" tabindex="-1">图鉴</button>
+          </div>
+          <div id="showcase" role="tabpanel" aria-labelledby="showcase-tab">
+            <div class="collection-info"><span id="showcase-count" class="mono" role="status">0 只</span></div>
+            <p id="showcase-empty" class="muted">可展示的数码兽拖出养成场后会出现在这里。</p>
+            <ul id="showcase-list" hidden></ul>
+          </div>
+          <div id="dex" role="tabpanel" aria-labelledby="dex-tab" hidden>
+            <div class="collection-info"><span id="dex-count" class="mono" role="status"></span></div>
+            <ul id="dex-grid"></ul>
+          </div>
+        </section>
+    </div>
+    <footer><span id="saved" class="mono">本地存档</span></footer>
+  </main>
+  <section id="inspection-popup" aria-labelledby="inspection-title" hidden>
+    <div class="inspection-heading">
+      <h2 id="inspection-title">个体资料</h2>
+      <button id="recycle-creature" type="button" aria-label="回收数码兽" title="回收数码兽" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+        </svg>
+      </button>
+    </div>
+    <div id="inspection"></div>
+  </section>
+  <div class="energy-toast" role="status" aria-atomic="true"><span id="energy-toast"></span></div>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="history-heading">
+      <h2 id="history-title">个体资料</h2>
+      <button id="close-history" type="button" class="subtle" aria-label="关闭个体资料" autofocus>×</button>
+    </div>
+    <div class="history-body">
+      <div id="showcase-details"></div>
+      <section class="history-section" aria-labelledby="history-label">
+        <h3 id="history-label">进化历程</h3>
+        <p id="history-note" class="muted" hidden></p>
+        <ol id="history-list" aria-labelledby="history-label"></ol>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="dex-dialog" aria-labelledby="dex-title">
+    <div class="history-heading">
+      <h2 id="dex-title">进化图谱</h2>
+      <button id="close-dex" type="button" class="subtle" aria-label="关闭进化图谱" autofocus>×</button>
+    </div>
+    <div id="dex-details" class="history-body"></div>
+  </dialog>
+  <div id="drag-preview" hidden><img alt=""><span>可展示</span></div>
+</body>
+</html>

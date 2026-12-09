@@ -1,0 +1,131 @@
+import { isLocalSpritePath, movementTactics, type GameConfig } from "./config.js";
+import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, Snapshot } from "./world.js";
+
+export const SAVE_KEY = "digidrop.save";
+
+type FixedDpCreature = Omit<Creature, "dpBonus">;
+type FixedDpSnapshot = Omit<Snapshot, "version" | "entities"> & {
+  version: 5;
+  entities: (Exclude<Entity, Creature> | FixedDpCreature)[];
+};
+type DiscoverySnapshot = Omit<FixedDpSnapshot, "version"> & { version: 4 };
+type HistorySnapshot = Omit<DiscoverySnapshot, "version" | "discovered"> & { version: 3 };
+type LegacySnapshot = Omit<HistorySnapshot, "version" | "entities" | "showcase"> & {
+  version: 1 | 2;
+  entities: (Exclude<Entity, Creature> | Omit<FixedDpCreature, "history">)[];
+  showcase?: Omit<ShowcaseEntry, "history">[];
+};
+
+function validPortrait(value: FormPortrait) {
+  return value && typeof value.formId === "string" && typeof value.name === "string"
+    && isLocalSpritePath(value.frame);
+}
+
+function validHistory(value: EvolutionHistory) {
+  return value && typeof value.complete === "boolean" && Array.isArray(value.ancestors)
+    && value.ancestors.every(validPortrait);
+}
+
+export function decodeSave(input: string, config: GameConfig): Snapshot {
+  const stored = JSON.parse(input) as Snapshot | FixedDpSnapshot | DiscoverySnapshot | HistorySnapshot | LegacySnapshot;
+  if (!stored || ![1, 2, 3, 4, 5, 6].includes(stored.version) || !Array.isArray(stored.entities)
+    || (stored.version !== 1 && !Array.isArray(stored.showcase))) throw new Error("无法识别存档");
+  const withHistory = stored.version === 3 || stored.version === 4 || stored.version === 5 || stored.version === 6 ? stored : {
+    ...stored,
+    version: 3 as const,
+    entities: stored.entities.map(entity => entity.kind === "egg" ? entity : {
+      ...entity,
+      history: { complete: config.forms.get(entity.formId)?.dp === null, ancestors: [] }
+    }),
+    showcase: stored.version === 1 ? [] : stored.showcase!.map(entry => ({
+      ...entry, history: { complete: false, ancestors: [] }
+    }))
+  };
+  const state: Snapshot = withHistory.version === 6 ? withHistory : {
+    ...withHistory,
+    version: 6,
+    discovered: withHistory.version === 3 ? [] : withHistory.discovered,
+    entities: withHistory.entities.map(entity => entity.kind === "creature" ? { ...entity, dpBonus: 0 } : entity)
+  };
+  const isCount = (value: number) => Number.isSafeInteger(value) && value >= 0;
+  const legacy = stored.version < 6;
+  const validData = (value: number) => legacy
+    ? Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER
+    : isCount(value);
+  const scalars = [state.tick, state.nextId, state.seed, state.energy, state.nextMeatDropAt ?? 0];
+  if (state.tickRate !== config.settings.simulation.ticksPerSecond ||
+    !scalars.every(isCount) || (state.rebirthOnDefeat !== undefined && typeof state.rebirthOnDefeat !== "boolean") || !Array.isArray(state.events) ||
+    !Array.isArray(state.discovered) || state.discovered.some(id => typeof id !== "string" || !id)
+    || new Set(state.discovered).size !== state.discovered.length ||
+    !Array.isArray(state.contacts) || !state.contacts.every(value => typeof value === "string") ||
+    !state.stats || ![state.stats.hatched, state.stats.battles, state.stats.retired].every(isCount)) {
+    throw new Error("无法识别存档");
+  }
+  const ids = new Set<number>();
+  for (const body of state.entities) {
+    const form = config.forms.get(body.formId);
+    if (!form || !isCount(body.id) || body.id >= state.nextId || ids.has(body.id)
+      || !isCount(body.bornAt) || ![body.x, body.y].every(Number.isFinite)) throw new Error("存档内的个体无效");
+    ids.add(body.id);
+    if (body.kind === "egg") {
+      if (stored.version < 5 && form.stage === 2) {
+        const earlier = config.eggs.find(([id]) => config.forms.get(id)!.evolutions.includes(form.id));
+        body.formId = (earlier ?? config.eggs[0])[0];
+      }
+      if (config.forms.get(body.formId)?.stage !== 1 || typeof body.color !== "string" || !isCount(body.landAt) || !isCount(body.hatchAt)) {
+        throw new Error("存档内的数码蛋无效");
+      }
+    } else if (body.kind === "creature") {
+      if (stored.version < 5 && form.stage === 1 && body.target && config.forms.get(body.target.id)?.stage === 3) {
+        const previousTargetId = body.target.id;
+        body.target.id = form.evolutions.find(id => config.forms.get(id)!.evolutions.includes(previousTargetId)) ?? form.evolutions[0];
+      }
+      if (!validData(body.data) || !isCount(body.dpBonus) || (form.dp === null && body.dpBonus > 0)
+        || !Number.isSafeInteger((form.dp ?? 0) + body.dpBonus) || ![body.vx, body.vy, body.facing].every(Number.isFinite)
+        || ![body.nextGrowth, body.nextTurn, body.coolUntil].every(isCount)
+        || (body.tactic !== undefined && (!body.tactic || !movementTactics.includes(body.tactic.kind) || !isCount(body.tactic.until)))
+        || !validHistory(body.history)
+        || (body.target !== null && (!form.evolutions.includes(body.target.id) || !isCount(body.target.completesAt)))) {
+        throw new Error("存档内的数码兽无效");
+      }
+      if (legacy) body.data = Math.round(body.data);
+    } else throw new Error("存档内的个体类型无效");
+  }
+  for (const entry of state.showcase) {
+    if (!validPortrait(entry) || !isCount(entry.id) || entry.id >= state.nextId || ids.has(entry.id)
+      || typeof entry.stageName !== "string" || !validHistory(entry.history)
+      || (entry.dp !== null && (!validData(entry.dp) || entry.dp <= 0))
+      || !validData(entry.data)) throw new Error("存档内的展示个体无效");
+    if (legacy) {
+      entry.data = Math.round(entry.data);
+      if (entry.dp !== null) entry.dp = Math.max(1, Math.round(entry.dp));
+    }
+    ids.add(entry.id);
+  }
+  if (state.meat !== undefined && !Array.isArray(state.meat)) throw new Error("存档内的肉块无效");
+  for (const item of state.meat ?? []) {
+    if (!item || !isCount(item.id) || item.id >= state.nextId || ids.has(item.id)
+      || !isCount(item.data) || item.data === 0 || ![item.x, item.y].every(Number.isFinite)) {
+      throw new Error("存档内的肉块无效");
+    }
+    const flight = item.flight;
+    if (flight !== undefined && (!flight?.from || (flight.kind !== undefined && flight.kind !== "drop")
+      || ![flight.from.x, flight.from.y].every(Number.isFinite)
+      || !isCount(flight.startsAt) || !isCount(flight.landsAt) || flight.startsAt > state.tick || flight.landsAt <= flight.startsAt)) {
+      throw new Error("存档内的肉块落地状态无效");
+    }
+    ids.add(item.id);
+  }
+  if (!state.events.every(event => isCount(event.id) && isCount(event.tick) && typeof event.text === "string")) {
+    throw new Error("存档内的日志无效");
+  }
+  if (stored.version < 4) {
+    const known = new Set<string>();
+    for (const entry of [...state.entities.filter((entity): entity is Creature => entity.kind === "creature"), ...state.showcase]) {
+      known.add(entry.formId);
+      for (const ancestor of entry.history.ancestors) known.add(ancestor.formId);
+    }
+    state.discovered = [...known];
+  }
+  return state;
+}

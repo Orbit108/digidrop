@@ -1,0 +1,123 @@
+{
+  "simulation": { "ticksPerSecond": 30, "autosaveSeconds": 5, "backgroundUpdateSeconds": 1 },
+  "energy": { "initial": 6, "eggCost": 1, "deathRefund": 1, "retirementRefund": 2, "recycleRefund": 1 },
+  "showcase": { "minimumStage": 6 },
+  "egg": { "fallSeconds": 0.8, "hatchSeconds": 1.2, "dropHeight": 145, "initialDataMin": 2600, "initialDataMax": 2800, "rebirthByDefault": false },
+  "growth": {
+    "intervalSeconds": 2, "amount": 20, "baseDpScale": 2000,
+    "minimumDpGain": 2, "dpGainBonus": 30, "dataGainBonus": 12
+  },
+  "movement": {
+    "speedMin": 30, "speedMax": 48, "turnSecondsMin": 1.4, "turnSecondsMax": 3.8,
+    "bodyRadius": 22, "knockbackSpeed": 168, "knockbackSeconds": 0.32
+  },
+  "field": { "capacity": 20, "width": 960, "height": 520, "left": 44, "right": 916, "top": 184, "bottom": 440 },
+  "food": {
+    "data": 1000, "intakePerSecond": 1000, "reach": 26, "cooldownSeconds": 2, "sprite": "items/meat.png", "spriteSize": 45,
+    "recycleScatter": { "radius": 180, "height": 55, "seconds": 0.55 }
+  },
+  "behavior": {
+    "perceptionRadius": 208, "threatRadius": 106, "recheckSeconds": 0.45, "randomTacticSeconds": 2.5,
+    "tacticChance": { "forage": 0.94, "huntLower": 0.82, "duel": 0.82 },
+    "profiles": { "data": "forage", "virus": "huntLower", "vaccine": "duel", "free": "random" }
+  },
+  "combat": {
+    "cooldownSeconds": 2,
+    "lootMinDpRatio": 0.5,
+    "lootMaxDpRatio": 1.5,
+    "attributes": {
+      "vaccine": { "label": "疫苗种", "color": "#8df6b7", "beats": ["virus"], "lossMultiplier": 1 },
+      "virus": { "label": "病毒种", "color": "#ff947e", "beats": ["data"], "lossMultiplier": 1 },
+      "data": { "label": "数据种", "color": "#77d9ff", "beats": ["vaccine"], "lossMultiplier": 1 },
+      "free": { "label": "自由种", "color": "#e8b4ff", "beats": ["vaccine", "virus", "data", "unclassified"], "lossMultiplier": 1.2 },
+      "unclassified": { "label": "属性未确认", "color": "#d5e0dc", "beats": [], "lossMultiplier": 1 }
+    }
+  },
+  "evolution": {
+    "durationSeconds": 3,
+    "targetDpCosts": [
+      { "dp": 0, "cost": 0 },
+      { "dp": 5000, "cost": 7500 },
+      { "dp": 7000, "cost": 15000 },
+      { "dp": 12000, "cost": 26000 },
+      { "dp": 14000, "cost": 34000 },
+      { "dp": 16000, "cost": 40000 }
+    ],
+    "stages": {
+      "1": { "trigger": "growth", "threshold": 2850, "cost": 150 },
+      "2": { "trigger": "growth", "threshold": 2850, "cost": 650 },
+      "3": { "trigger": "win", "chance": 0.5 },
+      "4": { "trigger": "win", "chance": 0.45 },
+      "5": { "trigger": "win", "chance": 0.4 },
+      "6": { "trigger": "win", "chance": 0.35 },
+      "7": { "trigger": "win", "chance": 0.3 }
+    }
+  },
+  "sound": {
+    "volume": 0.52,
+    "maxVoices": 22,
+    "evolution": {
+      "lowPoint": 0.38,
+      "pulses": 10,
+      "tones": [
+        { "wave": "triangle", "from": 784, "low": 370, "to": 1319, "gain": 0.20 },
+        { "wave": "square", "from": 1047, "low": 494, "to": 1760, "gain": 0.038 }
+      ]
+    },
+    "cues": {
+      "click": { "spacing": 0.045, "notes": [
+        { "wave": "triangle", "from": 880, "to": 510, "seconds": 0.044, "gain": 0.25 }
+      ] },
+      "toggle": { "spacing": 0.075, "notes": [
+        { "wave": "triangle", "from": 420, "to": 440, "seconds": 0.047, "gain": 0.22 },
+        { "wave": "triangle", "from": 700, "to": 740, "seconds": 0.07, "offset": 0.043, "gain": 0.21 }
+      ] },
+      "meat": { "spacing": 0.12, "notes": [
+        { "wave": "sine", "from": 350, "to": 85, "seconds": 0.13, "gain": 0.32 },
+        { "wave": "noise", "from": 1280, "to": 370, "seconds": 0.085, "offset": 0.027, "gain": 0.13 }
+      ] },
+      "egg": { "spacing": 0.086, "notes": [
+        { "wave": "triangle", "from": 1080, "to": 440, "seconds": 0.19, "gain": 0.22 },
+        { "wave": "sine", "from": 830, "to": 620, "seconds": 0.10, "offset": 0.046, "gain": 0.14 }
+      ] },
+      "battle": { "spacing": 0.19, "notes": [
+        { "wave": "noise", "from": 3200, "to": 500, "seconds": 0.14, "gain": 0.35 },
+        { "wave": "triangle", "from": 200, "to": 70, "seconds": 0.13, "offset": 0.009, "gain": 0.31 }
+      ] },
+      "hatch": { "spacing": 0.14, "notes": [
+        { "wave": "noise", "from": 6600, "to": 1850, "seconds": 0.038, "attack": 0.001, "gain": 0.48 },
+        { "wave": "noise", "from": 8100, "to": 2600, "seconds": 0.026, "offset": 0.047, "attack": 0.001, "gain": 0.34 },
+        { "wave": "noise", "from": 4900, "to": 780, "seconds": 0.061, "offset": 0.087, "attack": 0.0015, "gain": 0.40 },
+        { "wave": "noise", "from": 3100, "to": 900, "seconds": 0.034, "offset": 0.128, "attack": 0.0015, "gain": 0.21 }
+      ] },
+      "death": { "spacing": 0.20, "notes": [
+        { "wave": "square", "from": 480, "to": 155, "seconds": 0.17, "gain": 0.13 },
+        { "wave": "noise", "from": 2200, "to": 270, "seconds": 0.28, "offset": 0.04, "gain": 0.30 },
+        { "wave": "triangle", "from": 200, "to": 66, "seconds": 0.24, "offset": 0.15, "gain": 0.16 }
+      ] },
+      "evolved": { "spacing": 0.22, "notes": [
+        { "wave": "triangle", "from": 587, "to": 587, "seconds": 0.27, "gain": 0.23 },
+        { "wave": "triangle", "from": 880, "to": 880, "seconds": 0.31, "offset": 0.069, "gain": 0.20 },
+        { "wave": "sine", "from": 1175, "to": 1175, "seconds": 0.38, "offset": 0.137, "gain": 0.27 }
+      ] },
+      "grab": { "spacing": 0.085, "notes": [
+        { "wave": "triangle", "from": 360, "to": 680, "seconds": 0.10, "gain": 0.22 }
+      ] },
+      "land": { "spacing": 0.085, "notes": [
+        { "wave": "triangle", "from": 375, "to": 150, "seconds": 0.098, "gain": 0.26 },
+        { "wave": "sine", "from": 150, "to": 87, "seconds": 0.065, "offset": 0.016, "gain": 0.20 }
+      ] },
+      "showcase": { "spacing": 0.25, "notes": [
+        { "wave": "triangle", "from": 523, "to": 523, "seconds": 0.14, "gain": 0.24 },
+        { "wave": "triangle", "from": 659, "to": 659, "seconds": 0.16, "offset": 0.094, "gain": 0.22 },
+        { "wave": "sine", "from": 1047, "to": 1047, "seconds": 0.31, "offset": 0.19, "gain": 0.29 }
+      ] }
+    }
+  },
+  "presentation": {
+    "spriteSize": 84, "spriteSourceFacing": "left", "spriteVisibleSizeByStage": { "1": 24, "2": 29 },
+    "animationSeconds": 0.27, "effectSeconds": 0.65, "energyToastSeconds": 3,
+    "effects": { "lootSeconds": 0.62, "deathSeconds": 0.72, "rebirthSeconds": 0.95 },
+    "recentEvents": 12, "eggColors": ["#83f7bd", "#85c9ff", "#ffb486", "#eab5ff"]
+  }
+}
