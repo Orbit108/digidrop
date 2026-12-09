@@ -73,11 +73,12 @@ export class SoundEffects {
       return;
     }
 
-    const { lowPoint, pulses, tones } = this.config.evolution;
+    const { lowPoint, pulses, pulseDepth, fadeIn, fadeOut, tones } = this.config.evolution;
     if (!this.evolutionVoices.length && this.voices + tones.length > this.config.maxVoices) return;
     const falling = progress <= lowPoint;
     const leg = falling ? progress / lowPoint : (progress - lowPoint) / (1 - lowPoint);
-    const pulse = .5 + .5 * ((1 + Math.cos(progress * pulses * 2 * Math.PI)) / 2) ** 3;
+    const pulse = 1 - pulseDepth * (1 + Math.cos(progress * pulses * 2 * Math.PI)) / 2;
+    const level = pulse * Math.min(1, progress / fadeIn, (1 - progress) / fadeOut);
     for (const [index, tone] of tones.entries()) {
       const start = falling ? tone.from : tone.low;
       const end = falling ? tone.low : tone.to;
@@ -100,8 +101,8 @@ export class SoundEffects {
         voice = { oscillator, envelope };
         this.evolutionVoices.push(voice);
       }
-      voice.oscillator.frequency.setTargetAtTime(frequency, now, .015);
-      voice.envelope.gain.setTargetAtTime(tone.gain * pulse, now, .018);
+      voice.oscillator.frequency.setTargetAtTime(frequency, now, .03);
+      voice.envelope.gain.setTargetAtTime(tone.gain * level, now, .025);
     }
   }
 

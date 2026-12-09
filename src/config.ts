@@ -30,6 +30,9 @@ export interface SoundSettings {
   evolution: {
     lowPoint: number;
     pulses: number;
+    pulseDepth: number;
+    fadeIn: number;
+    fadeOut: number;
     tones: { wave: "triangle" | "square" | "sine"; from: number; low: number; to: number; gain: number }[];
   };
 }
@@ -152,7 +155,10 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   }
   const evolutionSound = sound.evolution;
   if (!evolutionSound || !positive(evolutionSound.lowPoint) || evolutionSound.lowPoint >= 1
-    || !count(evolutionSound.pulses) || evolutionSound.pulses === 0 || !Array.isArray(evolutionSound.tones)
+    || !count(evolutionSound.pulses) || evolutionSound.pulses === 0
+    || !Number.isFinite(evolutionSound.pulseDepth) || evolutionSound.pulseDepth < 0 || evolutionSound.pulseDepth > 1
+    || !positive(evolutionSound.fadeIn) || !positive(evolutionSound.fadeOut) || evolutionSound.fadeIn + evolutionSound.fadeOut >= 1
+    || !Array.isArray(evolutionSound.tones)
     || !evolutionSound.tones.length || evolutionSound.tones.length > sound.maxVoices
     || evolutionSound.tones.some(tone => !tone || !["triangle", "square", "sine"].includes(tone.wave)
       || !positive(tone.low) || !positive(tone.from) || !positive(tone.to) || tone.low >= Math.min(tone.from, tone.to)
