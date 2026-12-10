@@ -57,7 +57,7 @@ async function start() {
     revealSeconds: revealDuration / world.state.tickRate
   }, world.state.events.at(-1)?.id, allHidden);
   const sprites = new SpriteAssets(config.settings.presentation);
-  const bestiary = new Bestiary(world, sprites, () => sound.play("toggle"));
+  const bestiary = new Bestiary(world, sprites, config.profiles, () => sound.play("toggle"));
   const canvas = get<HTMLCanvasElement>("field");
   const renderer = new Renderer(canvas, world, sprites);
   const { energy, field, simulation, presentation } = config.settings;
@@ -182,14 +182,15 @@ async function start() {
   function renderIndividual(container: HTMLElement, individual: Omit<ShowcaseEntry, "id" | "history">) {
     const form = config.forms.get(individual.formId);
     const identity = text("div", "", "identity");
-    const image = sprites.portrait(individual.frame, form);
+    const screen = text("span", "", "profile-screen");
+    screen.append(sprites.portrait(individual.frame, form, "", "icon"));
     const name = document.createElement("div");
     const attribute = form?.attribute ? config.settings.combat.attributes[form.attribute].label :
       form?.dp === null ? "自然成长" : "";
     const metadata = [form?.stageName ?? individual.stageName, attribute].filter(Boolean).join(" · ");
     name.append(text("strong", individual.name), text("span", metadata, "form-meta"));
     if (form?.dp != null) name.append(text("span", `基础 DP ${formatData(form.dp)}`, "form-meta"));
-    identity.append(image, name);
+    identity.append(screen, name);
 
     const stats = document.createElement("dl");
     stats.className = "form-stats";
@@ -316,40 +317,30 @@ async function start() {
       container.append(text("p", `进化中${targetName}`, "muted"));
       return;
     }
-    if (world.canRetire(entity)) {
-      container.append(text("p", `拖出可获得 ${config.settings.progression.showcaseXp} XP，并返还 ${energy.retirementRefund} 点能量`, "muted"));
-    }
     if (!form.evolutions.length) return;
-    const rule = config.settings.evolution.stages[form.stage];
     const options = evolutionOptions(config, form);
-    const visibleOptions = options.filter(option => bestiary.isUnlocked(option.target.id))
-      .sort((a, b) => a.threshold - b.threshold);
+    const thresholds = options.map(option => option.threshold).sort((a, b) => a - b);
     const row = text("div", "", "progress");
     const caption = text("p", "", "muted");
     const progress = document.createElement("progress");
     progress.setAttribute("aria-label", "进化资料进度");
-    row.append(caption);
-    if (rule.trigger === "growth" || visibleOptions.length) row.append(progress);
+    row.append(caption, progress);
     container.append(row);
 
-    const branches = rule.trigger === "win" ? bestiary.branches(options) : [];
+    const branches = bestiary.branches(options);
     if (branches.length) {
       const details = document.createElement("details");
       details.className = "evolution-options";
       details.open = branchesOpen;
       const list = text("ul", "", "dex-branches");
       list.append(...branches.map(branch => branch.item));
-      details.append(text("summary", "分支与消耗"), list);
+      details.append(text("summary", "分支进化"), list);
       container.append(details);
     }
     return (data: number) => {
-      const available = visibleOptions.filter(option => data >= option.threshold).length;
-      const nextThreshold = rule.trigger === "growth" ? rule.threshold : (visibleOptions[available] ?? visibleOptions.at(-1))?.threshold;
-      const label = rule.trigger === "growth"
-        ? `攒到 ${formatData(rule.threshold)} 自动抽取 · 消耗 ${formatData(rule.cost)}`
-        : visibleOptions.length
-          ? `已激活分支达标 ${available}/${visibleOptions.length} 条 · 胜利进化率 ${Math.round(rule.chance * 100)}%`
-          : "后续分支等待激活";
+      const available = thresholds.filter(threshold => data >= threshold).length;
+      const nextThreshold = thresholds[available] ?? thresholds[thresholds.length - 1];
+      const label = `分支达标 ${available}/${branches.length} 条`;
       if (caption.textContent !== label) caption.textContent = label;
       if (nextThreshold !== undefined) {
         const max = nextThreshold || 1;
@@ -357,7 +348,6 @@ async function start() {
         progress.value = clamp(data, 0, max);
       }
       for (const { item, threshold } of branches) {
-        if (threshold === undefined) continue;
         const ready = String(data >= threshold);
         if (item.dataset.ready !== ready) item.dataset.ready = ready;
       }
@@ -516,7 +506,7 @@ async function start() {
       if (!world.placeMeat(point)) return;
     } else if (!world.drop(point)) {
       energyToast.textContent = world.usedCapacity >= world.capacity
-        ? "养成容量已满，场上个体离场后可回收能量。"
+        ? "养成容量已满。"
         : "能量不足。可在个体资料中回收数码兽，或将可展示的个体移入展示栏。";
       window.clearTimeout(energyToastTimeout);
       energyToastTimeout = window.setTimeout(() => { energyToast.textContent = ""; }, presentation.energyToastSeconds * 1000);

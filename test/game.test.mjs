@@ -468,11 +468,11 @@ test("战败和展示只返还离场后容量能容纳的能量", () => {
   const first = add(world, "Blitz Greymon", 2000);
   assert.equal(world.retire(first.id), true);
   assert.equal(world.usedCapacity, capacity);
-  assert.equal(world.state.events.at(-1).marker, "+1 能量");
+  assert.equal(world.state.events.at(-1).marker, "已入栏");
   const second = add(world, "Blitz Greymon", 2000);
   assert.equal(world.retire(second.id), true);
   assert.equal(world.usedCapacity, capacity);
-  assert.equal(world.state.events.at(-1).marker, "+1 能量");
+  assert.equal(world.state.events.at(-1).marker, "已入栏");
   assert.equal(world.state.showcase.length, 2);
 
   add(world, "Agumon", 7420);
@@ -500,7 +500,7 @@ test("手动回收在场数码兽返还 1 点，保留图鉴且不占展示栏",
   assert.deepEqual(world.state.showcase, []);
   assert.equal(world.state.stats.retired, 0);
   assert.deepEqual(world.state.discovered, [individual.formId]);
-  assert.equal(world.state.events.at(-1).marker, "+1 能量");
+  assert.equal(world.state.events.at(-1).marker, "已回收");
 
   const resumed = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
   assert.equal(resumed.recycle(individual.id), false);

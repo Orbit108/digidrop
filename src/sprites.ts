@@ -73,7 +73,7 @@ export class SpriteAssets {
     return frames;
   }
 
-  portrait(path: string, form?: Form, alt = "") {
+  portrait(path: string, form?: Form, alt = "", sizing: "stage" | "icon" = "stage") {
     const index = form?.frames.indexOf(path) ?? -1;
     if (!form || index < 0 || this.presentation.spriteVisibleSizeByStage[form.stage] === undefined) {
       const image = document.createElement("img");
@@ -94,8 +94,9 @@ export class SpriteAssets {
     } else canvas.setAttribute("aria-hidden", "true");
 
     const draw = () => {
-      const frame = this.fittedFrames(form)?.[index];
-      if (!frame) return;
+      const fitted = this.fittedFrames(form)?.[index];
+      if (!fitted) return;
+      const frame = sizing === "icon" ? fitFrames([fitted.source], size)[0] : fitted;
       const ctx = canvas.getContext("2d")!;
       ctx.imageSmoothingEnabled = false;
       drawFittedFrame(ctx, this.image(path), frame, (size - frame.width) / 2, (size - frame.height) / 2);

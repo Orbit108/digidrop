@@ -30,9 +30,10 @@
 | --- | --- |
 | `public/data/game.json` | 牧场等级与容量、能量、展示栏最低阶段、自然增长、进化消耗与概率、属性克制、掠夺上下限、时间和移动 |
 | `public/data/catalog.json` | 数码兽目录。每个形态集中配置名称、阶段、DP、属性、孵化权重、进化路线、帧图和技能 |
+| `public/data/digimon-profiles.json` | 进化图谱的详情，以形态 ID 对应等级、类型、属性、必杀技、简体中文简介和官方繁体图鉴条目 |
 | `public/data/about.json` | 页底「关于」弹窗的正文。按显示顺序填写各节的 `heading` 和 `paragraphs` |
 
-可在形态配置中填写 `artProvider`。图鉴查看该已激活形态的进化图谱时，提示行右侧显示「由…提供」。
+可在形态配置中填写 `artProvider`。打开已激活形态的进化图谱，左上角详情卡会显示「由…提供」。
 
 直接编辑 `catalog.json` 维护项目数据。`eggWeight` 表示幼年期 I 形态进入孵化池的相对权重。幼年期 I 只能进化到幼年期 II，幼年期 II 只能进化到成长期。`evolutions` 填写该形态可以进化成的目标 ID，空数组表示终阶。新增帧图时放到 `public/` 内，`frames` 填写相对于该目录的路径。修改后运行 `npm run build`，构建会校验形态、路线和素材引用。
 

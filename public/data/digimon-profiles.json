@@ -1,0 +1,7325 @@
+{
+  "Botamon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "柔软的黑色胎毛裹着刚孵化的身体，遇敌时只会吐泡沫吓唬对方。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=botamon"
+  },
+  "Punimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "红色身体像有弹性的果冻，头顶有三根触须，酸性泡沫是它的防身手段。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=punimon"
+  },
+  "Yuramon": {
+    "level": "幼年期Ⅰ",
+    "type": "种子型",
+    "attribute": "未标注",
+    "moves": [
+      "黏着性泡泡"
+    ],
+    "summary": "刚孵化就乘风寻找栖身处，像蒲公英种子一样飘到安全的地方才落地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yuramon"
+  },
+  "Chicomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "蓝色的小龙虽然还很弱，却能沿着多种路线成长，是研究龙系进化的重要对象。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chicomon"
+  },
+  "Leafmon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "叶形尾巴带着嫩绿的颜色，身体依靠叶绿素吸收阳光成长。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=leafmon"
+  },
+  "Bommon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "劈里啪啦"
+    ],
+    "summary": "它从蛋里出来时引线就已点燃，却总会赶在引线烧完前进化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bommon"
+  },
+  "Bubbmon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "黏着性泡泡"
+    ],
+    "summary": "看似一团浅绿泡沫，却会做出丰富的表情；表面太软，还经不起攻击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bubbmon"
+  },
+  "Choromon": {
+    "level": "幼年期Ⅰ",
+    "type": "机械型",
+    "attribute": "未标注",
+    "moves": [
+      "干扰粉末"
+    ],
+    "summary": "红眼睛能感应光线，会追着亮处跑，周围一暗就停下来。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=choromon"
+  },
+  "Cotsucomon": {
+    "level": "幼年期Ⅰ",
+    "type": "防具型",
+    "attribute": "未标注",
+    "moves": [
+      "砰砰"
+    ],
+    "summary": "出生就戴着皮帽，模样很有防备，柔软的帽子其实挡不住多少伤害。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cotsucomon"
+  },
+  "Curimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "泡沫"
+    ],
+    "summary": "还在蛋里就活蹦乱跳，孵化后四处奔跑，额上的独角仍然柔软。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=curimon"
+  },
+  "Dodomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "小铁粒"
+    ],
+    "summary": "坚硬的秘银毛包住全身，牙还没长就敢张嘴吓唬敌人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dodomon"
+  },
+  "Dokimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "静电"
+    ],
+    "summary": "诞生自生命体征数据，被人托起来时，身体会跟着对方的心跳震动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dokimon"
+  },
+  "Fufumon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "小铁刺"
+    ],
+    "summary": "出生就能浮在空中，遇袭时会用软角反击，几乎伤不到对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fufumon"
+  },
+  "Fusamon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "绒毛吼叫"
+    ],
+    "summary": "喜欢到处探索，体力却跟不上好奇心，往往跑一阵就睡着了。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fusamon"
+  },
+  "Jyarimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "带热气泡泡"
+    ],
+    "summary": "罕见的幼龙，外表像一团软球，嘴里却藏着一排排细牙。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jyarimon"
+  },
+  "Ketomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性眼泪"
+    ],
+    "summary": "大眼睛能看出其他数码兽的性情，发现危险会先提醒伙伴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ketomon"
+  },
+  "Kiimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "噗嗤"
+    ],
+    "summary": "年纪虽小却不爱合群，常躲起来观察其他数码兽，伺机捉弄它们。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=keemon"
+  },
+  "Mokumon": {
+    "level": "幼年期Ⅰ",
+    "type": "烟幕型",
+    "attribute": "未标注",
+    "moves": [
+      "烟幕"
+    ],
+    "summary": "裸露的数码核心缺少身体保护，它便把自己藏进烟幕。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mokumon"
+  },
+  "Nyokimon": {
+    "level": "幼年期Ⅰ",
+    "type": "种子型",
+    "attribute": "未标注",
+    "moves": [
+      "爆种"
+    ],
+    "summary": "透明外皮包住种子般的本体，可能源于黑球兽的变种，既能向植物系也能向龙系成长。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=nyokimon"
+  },
+  "Petitmon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "火热吐息"
+    ],
+    "summary": "身体轻盈，靠口中与小翅膀喷出的气流维持漂浮姿态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=petitmon"
+  },
+  "Pitchmon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "肥皂泡泡"
+    ],
+    "summary": "生活在网络之海，身体像微生物一样细小，好奇心经常让它突然改变方向。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pitchmon"
+  },
+  "Popomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "毛雾"
+    ],
+    "summary": "像颗带叶的小种子，借尾巴一点点弹跳，陌生人走近便会逃开。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=popomon"
+  },
+  "Pururumon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "圆滚滚的身体在地上起伏前行，小鳍虽然不能飞，却能帮它钻到难去的角落。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pururumon"
+  },
+  "Puyomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "火花瓦斯"
+    ],
+    "summary": "独眼像一枚透镜，很难从中读出表情；黏性的触手能在海中攀附。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=puyomon"
+  },
+  "Pyonmon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "讨厌拍击"
+    ],
+    "summary": "有一只大耳朵和浓密软毛，被注视时会害羞地低下头。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pyonmon"
+  },
+  "Relemon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "变身"
+    ],
+    "summary": "只在月夜诞生，传说满月赋予其中一些个体格外强的法术潜力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=relemon"
+  },
+  "Sakumon": {
+    "level": "幼年期Ⅰ",
+    "type": "武器型",
+    "attribute": "未标注",
+    "moves": [
+      "单刀切割"
+    ],
+    "summary": "头顶金色刀刃，玩耍时常被头的重量带倒，连滚带刀吓跑同伴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sakumon"
+  },
+  "Sunamon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "滚石吐息"
+    ],
+    "summary": "领地意识很强，沙粒组成的身体既能散开，也能捏合得像黏土一样硬。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sunamon"
+  },
+  "Tsubumon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "外形像种子却不属植物，靠一跳一跳的方式跨过陆地与水面。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tsubumon"
+  },
+  "Yukimi Botamon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "钻石星尘"
+    ],
+    "summary": "白绒毛摸起来冰凉，喜欢寒地，能吐出寒气保护自己。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yukimibotamon"
+  },
+  "Zerimon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "有时会与可可兽从同一枚蛋里出生，这种双生现象的成因仍不明。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zerimon"
+  },
+  "Zurumon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "毒性泡泡"
+    ],
+    "summary": "恶性病毒与人类的恶念结合成了这团毒泥，能贴着地面爬行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zurumon"
+  },
+  "Poyomon": {
+    "level": "幼年期Ⅰ",
+    "type": "软泥型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "半透明的身体在网络之海漂浮，其原始构造让研究者从中寻找数码兽的起源。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=poyomon"
+  },
+  "Koromon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "泡沫"
+    ],
+    "summary": "褪去胎毛后开始四处奔跑，碰到敌人只能喷泡沫虚张声势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=koromon"
+  },
+  "Tanemon": {
+    "level": "幼年期Ⅱ",
+    "type": "球根型",
+    "attribute": "未标注",
+    "moves": [
+      "黏着性泡泡"
+    ],
+    "summary": "遇险时会用四只脚把身体埋进土里，只留下头顶的嫩芽伪装成植物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tanemon"
+  },
+  "Minomon": {
+    "level": "幼年期Ⅱ",
+    "type": "幼虫型",
+    "attribute": "未标注",
+    "moves": [
+      "松球"
+    ],
+    "summary": "住在硬壳里，能用头顶的藤把自己挂到高处，晴天才探出头来。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=minomon"
+  },
+  "Wanyamon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "微笑獠牙"
+    ],
+    "summary": "由猫狗等宠物数据融合而生，受到疼爱就会亲近人，溜走时也快得出奇。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wanyamon"
+  },
+  "Tunomon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "酸性泡泡"
+    ],
+    "summary": "头顶的一根触须硬化成角，身上长出密毛，仍把玩耍看得比战斗重要。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tunomon"
+  },
+  "Chibimon": {
+    "level": "幼年期Ⅱ",
+    "type": "幼龙型",
+    "attribute": "未标注",
+    "moves": [
+      "蹦跳攻击"
+    ],
+    "summary": "幼年便有完整四肢，小手能抓起物品，靠双脚蹦跳着寻找吃的。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chibimon"
+  },
+  "Babydmon": {
+    "level": "幼年期Ⅱ",
+    "type": "幼龙型",
+    "attribute": "未标注",
+    "moves": [
+      "热气"
+    ],
+    "summary": "数据里保留了古代种独有的代码，幼小的身形已能看出龙的特征。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=babydmon"
+  },
+  "Bibimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "迷你闪光"
+    ],
+    "summary": "四肢还不听使唤，跑起来经常摔倒，遇到敌人却敢带着静电迎头撞上。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bibimon"
+  },
+  "Bosamon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "耳朵连打"
+    ],
+    "summary": "盖住双眼的刘海让它敢于自在奔跑，两只长耳可以准确辨别远处的声音。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bosamon"
+  },
+  "Bowmon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "绒毛火花"
+    ],
+    "summary": "喜欢闻遍身边的新鲜事物，兴奋地奔跑时，短腿却常让它摔跤。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bowmon"
+  },
+  "Caprimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "嚎叫赫兹"
+    ],
+    "summary": "头盔双角能接收信号，视力不足时靠口中发出的超声波辨认前方。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=capromon"
+  },
+  "Dorimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "金属滴粒"
+    ],
+    "summary": "不愿被驯养，一受惊便竖起尖硬的耳朵，沿直线迅速撞过去。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorimon"
+  },
+  "Frimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "尾击"
+    ],
+    "summary": "颈部的毛硬化成褶边，遇险时可以包住身体，充当随身的护甲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=frimon"
+  },
+  "Gigimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "热咬"
+    ],
+    "summary": "四足小龙，强壮的牙齿让它看起来像迪哥兽，成长方向却不同。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gigimon"
+  },
+  "Goromon": {
+    "level": "幼年期Ⅱ",
+    "type": "矿石型",
+    "attribute": "未标注",
+    "moves": [
+      "岩石之息"
+    ],
+    "summary": "它把石头存在小小的身体里慢慢消化，眼睛兼作嘴巴，进食时看不见周围。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=goromon"
+  },
+  "Gummymon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "双重泡泡"
+    ],
+    "summary": "身体柔软且还不稳定，头上的角却很坚硬，性情也和进化前一样活泼。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gummymon"
+  },
+  "Gurimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "刺刺攻击"
+    ],
+    "summary": "进化后长出第二只角，发现坚硬的大石头就想跳过去试试角尖。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gurimon"
+  },
+  "Hiyarimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "钻石星尘"
+    ],
+    "summary": "一晒太阳身体就会融化，通常等到日落才在雪山活动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hiyarimon"
+  },
+  "Hopmon": {
+    "level": "幼年期Ⅱ",
+    "type": "幼龙型",
+    "attribute": "未标注",
+    "moves": [
+      "哈嘻"
+    ],
+    "summary": "身体覆盖肉眼难辨的细鳞，进化也让原本胆小的它变得更勇敢。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hopmon"
+  },
+  "Kakkinmon": {
+    "level": "幼年期Ⅱ",
+    "type": "防具型",
+    "attribute": "未标注",
+    "moves": [
+      "当当"
+    ],
+    "summary": "铜盾替换了柔软的帽子，让它大胆了许多，不过冲得过猛仍会受伤。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kakkinmon"
+  },
+  "Kyokyomon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "金属秆"
+    ],
+    "summary": "发怒时能把身体向前拉长到原来的九倍，不过直线冲刺很容易被躲开。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kyokyomon"
+  },
+  "Missimon": {
+    "level": "幼年期Ⅱ",
+    "type": "机械型",
+    "attribute": "未标注",
+    "moves": [
+      "飞弹重击"
+    ],
+    "summary": "进化的一刻导弹就已点火，只能一边调整速度，一边飞向下一次进化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=missimon"
+  },
+  "Mochimon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "伸缩性泡泡"
+    ],
+    "summary": "弹性外皮在兴奋时鼓起，看上去像块年糕，走路要靠腹下的小突起。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mochimon"
+  },
+  "Pagumon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "毒性泡泡"
+    ],
+    "summary": "头上的长耳既能帮它低空飞行，又能当手使用，做鬼脸更是拿手好戏。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pagumon"
+  },
+  "Peti Meramon": {
+    "level": "幼年期Ⅱ",
+    "type": "火焰型",
+    "attribute": "未标注",
+    "moves": [
+      "小火焰弹"
+    ],
+    "summary": "娇小的身体包在燃烧的核心火焰中，脾气一上来便烧得更旺。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=petimeramon"
+  },
+  "Pokomon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "杀生石"
+    ],
+    "summary": "只有月色明亮的夜晚才会外出，因此能与它相遇的驯兽师很少。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pokomon"
+  },
+  "Poromon": {
+    "level": "幼年期Ⅱ",
+    "type": "小鸟型",
+    "attribute": "未标注",
+    "moves": [
+      "钝钝微风"
+    ],
+    "summary": "幼年期就长出了羽翼，可以低空飞行，很珍惜头上的装饰羽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=poromon"
+  },
+  "Pukamon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "空气泡泡"
+    ],
+    "summary": "幼体像水栖小恐龙，游姿却如海马般灵巧，发现有人靠近便迅速逃走。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pukamon"
+  },
+  "Puyoyomon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "火花领域"
+    ],
+    "summary": "吸收水母数据后长出了多根触手，眼神也开始流露好奇与好恶。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=puyoyomon"
+  },
+  "Pyocomon": {
+    "level": "幼年期Ⅱ",
+    "type": "球根型",
+    "attribute": "未标注",
+    "moves": [
+      "肥皂之花"
+    ],
+    "summary": "会结群活动，用根状触手挪动身体，还能带着头顶的花低低地飘起来。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pyocomon"
+  },
+  "Sakuttomon": {
+    "level": "幼年期Ⅱ",
+    "type": "武器型",
+    "attribute": "未标注",
+    "moves": [
+      "咔擦咔擦"
+    ],
+    "summary": "双刃分立身体两侧，小脚也能站稳，从此跑起来比幼年时灵活得多。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sakuttomon"
+  },
+  "Upamon": {
+    "level": "幼年期Ⅱ",
+    "type": "两栖型",
+    "attribute": "未标注",
+    "moves": [
+      "激动叫喊"
+    ],
+    "summary": "身体两旁像耳朵的部分其实是鳃，水陆都能生活，更偏爱陆地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=upamon"
+  },
+  "Yaamon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "涂料飞溅"
+    ],
+    "summary": "总爱往玩得开心的同伴身上喷颜料，最喜欢看大家错愕的样子。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yarmon"
+  },
+  "Tokomon": {
+    "level": "幼年期Ⅱ",
+    "type": "微小型",
+    "attribute": "未标注",
+    "moves": [
+      "牙咬"
+    ],
+    "summary": "短小四肢很惹人喜爱，贸然伸手却可能被它突然张开的嘴咬住。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tokomon"
+  },
+  "Agumon": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小型火焰"
+    ],
+    "summary": "这只双足小恐龙还在成长，却敢用四肢的利爪迎战强敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=agumon"
+  },
+  "Gabumon": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "数据种",
+    "moves": [
+      "爆炎火焰弹"
+    ],
+    "summary": "害羞的爬虫收集加鲁鲁兽留下的数据做成毛皮，披上才有安全感。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gabumon"
+  },
+  "Guilmon": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "病毒种",
+    "moves": [
+      "破岩击",
+      "火焰弹"
+    ],
+    "summary": "稚气的恐龙外表下藏着强烈的狩猎本能，在成长期就显示出很高的战斗潜力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=guilmon"
+  },
+  "Palmon": {
+    "level": "成长期",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "毒蔓藤"
+    ],
+    "summary": "白天张开叶片吸收日光，也会将双脚扎进泥土汲取养分。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=palmon"
+  },
+  "V-mon": {
+    "level": "成长期",
+    "type": "小龙型",
+    "attribute": "自由种",
+    "moves": [
+      "车轮拳",
+      "V仔头槌"
+    ],
+    "summary": "古代种留下的后裔，能借数码装甲唤醒血统中的战斗潜力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=v-mon"
+  },
+  "Wormmon": {
+    "level": "成长期",
+    "type": "幼虫型",
+    "attribute": "自由种",
+    "moves": [
+      "粘性罗网",
+      "绢丝线"
+    ],
+    "summary": "胆怯的小幼虫保有古代种的血统，能借装甲进化弥补本身体力的不足。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wormmon"
+  },
+  "Agumon (2006)": {
+    "level": "成长期",
+    "type": "恐龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小型火焰",
+      "小型烈焰"
+    ],
+    "summary": "红色皮质臂环是这个版本的标志，虽然还很年幼，坚硬的爪子已经能用于战斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=agumon-2006"
+  },
+  "Agumon (Black)": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "病毒种",
+    "moves": [
+      "小型火焰"
+    ],
+    "summary": "病毒种唤醒了强烈的野性，锁定猎物时十分敏锐，攻击也格外凶狠。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=agumon-black"
+  },
+  "Angoramon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "双倍金臂勾",
+      "迷你龙卷风",
+      "蹦蹦碾压"
+    ],
+    "summary": "它用长耳听见远处的脚步，好提前避战，也能旋转耳朵让身体缓缓升空。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=angoramon"
+  },
+  "Armadimon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "自由种",
+    "moves": [
+      "穿山爪",
+      "滚动攻击"
+    ],
+    "summary": "甲壳坚固、个性随和，有时也会得意忘形；古代种血统让它能够装甲进化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=armadimon"
+  },
+  "Bearmon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小熊正拳冲"
+    ],
+    "summary": "反戴帽子的小熊有些胆怯，却很会交朋友，一旦出战便显出过人的体力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bearmon"
+  },
+  "Bemmon": {
+    "level": "成长期",
+    "type": "不明",
+    "attribute": "不明",
+    "moves": [
+      "爆穿锋钩爪",
+      "化敌为己"
+    ],
+    "summary": "实验制造的个体只收到进食和变强的指令，会吸收战败的对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bemmon"
+  },
+  "Blucomon": {
+    "level": "成长期",
+    "type": "小龙型",
+    "attribute": "数据种",
+    "moves": [
+      "幼龙冰雹",
+      "冰封连击"
+    ],
+    "summary": "在冰原练出了足以举起巨物的力量，身体本身则有很大一部分由冰构成。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bulucomon"
+  },
+  "Bokomon": {
+    "level": "成长期",
+    "type": "突然变异型",
+    "attribute": "疫苗种",
+    "moves": [
+      "猛冲刺逃跑"
+    ],
+    "summary": "随身携带记载数码世界知识的书，却很少肯把珍藏借给别人阅读。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bokomon"
+  },
+  "Commandramon": {
+    "level": "成长期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "M16刺杀",
+      "DCD炸弹"
+    ],
+    "summary": "机械化旅团中的龙形步兵，参与从不对外公开的特殊任务。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=commandramon"
+  },
+  "Coronamon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "日冕之拳",
+      "日冕火焰弹",
+      "小型日珥"
+    ],
+    "summary": "太阳观测数据孕育了这只热心的小兽，会以火焰加热双手后连续出拳。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=coronamon"
+  },
+  "DORUmon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "数据种",
+    "moves": [
+      "突进金属",
+      "金属加农"
+    ],
+    "summary": "额头的旧式接口透露出实验原型的身世，体内还留有强烈的战斗天性。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorumon"
+  },
+  "Dracomon": {
+    "level": "成长期",
+    "type": "龙型",
+    "attribute": "数据种",
+    "moves": [
+      "幼龙吐息",
+      "龙尾碎击",
+      "超念动炮"
+    ],
+    "summary": "相传是龙兽类共同的祖先，娇小的身躯拥有同阶段罕见的力气与速度。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dracomon"
+  },
+  "Dracumon": {
+    "level": "成长期",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "恶梦之眼",
+      "不死獠牙"
+    ],
+    "summary": "为了恶作剧肯冒大险，甚至打过在四圣兽脸上涂鸦的主意。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dracumon"
+  },
+  "Espimon": {
+    "level": "成长期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "土拨鼠炸弹",
+      "潜行迷影"
+    ],
+    "summary": "一听说可疑传闻就亲自侦察，搜索模式下的双眼能看清数公里外的目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=espimon"
+  },
+  "Falcomon": {
+    "level": "成长期",
+    "type": "鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "刮烈闪击",
+      "游隼冲锋"
+    ],
+    "summary": "栖息高山，翅膀仅能滑翔，却能靠强壮双腿在崎岖山岩上疾跑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=falcomon"
+  },
+  "Flamon": {
+    "level": "混合体",
+    "type": "魔人型",
+    "attribute": "可变种",
+    "moves": [
+      "小型火龙"
+    ],
+    "summary": "火神兽失去战斗本能后呈现的姿态，身上仍保有十斗士留下的精神。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=flamon"
+  },
+  "Funbeemon": {
+    "level": "成长期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "齿轮刺针",
+      "蜂蜂呼叫"
+    ],
+    "summary": "皇家基地里开朗勤快的劳动者，与一般昆虫数码兽的生活方式很不相同。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=funbeemon"
+  },
+  "Gabumon (Black)": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "病毒种",
+    "moves": [
+      "爆炎火焰弹"
+    ],
+    "summary": "它把黑色加鲁鲁兽的数据织成毛皮，披上时举止粗鲁，脱下却十分胆怯。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gabumon_black"
+  },
+  "Gammamon": {
+    "level": "成长期",
+    "type": "角龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "刺角突击",
+      "破坏爪"
+    ],
+    "summary": "额头长有坚硬双角，这只罕见小白龙的出现可能与银河外的信号有关。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gammamon"
+  },
+  "Gaomon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "数据种",
+    "moves": [
+      "螺旋上钩拳",
+      "双重反击",
+      "迦奥突击"
+    ],
+    "summary": "擅长靠脚力逼近对手再出拳，手套保护着仍在生长的爪子。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gaomon"
+  },
+  "Gazimon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "病毒种",
+    "moves": [
+      "麻痹毒气"
+    ],
+    "summary": "少见的双足哺乳类，腾出的前肢像手一样灵活，长爪尤其发达。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gazimon"
+  },
+  "Ghostmon": {
+    "level": "成长期",
+    "type": "幽灵型",
+    "attribute": "数据种",
+    "moves": [
+      "小型等离子",
+      "杰克突袭"
+    ],
+    "summary": "喜欢在墓地玩耍，生性害羞，会隐去身形悄悄帮别人解围。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ghostmon"
+  },
+  "Gizamon": {
+    "level": "成长期",
+    "type": "水栖哺乳类型",
+    "attribute": "病毒种",
+    "moves": [
+      "螺旋飞刃"
+    ],
+    "summary": "足上的鳍和有力后腿适合划水，一上岸就只能用不太灵便的姿势移动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gizamon"
+  },
+  "Gomamon": {
+    "level": "成长期",
+    "type": "海兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "鱼群大暴走"
+    ],
+    "summary": "有了保暖毛皮便能上岸运动，随着身体成长，白色短毛也逐渐变长。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gomamon"
+  },
+  "Gottsumon": {
+    "level": "成长期",
+    "type": "矿石型",
+    "attribute": "数据种",
+    "moves": [
+      "愤怒岩石"
+    ],
+    "summary": "矿山数据组成了坚固身躯，平时像孩子王一样领着幼年数码兽到处跑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gottsumon"
+  },
+  "Gumdramon": {
+    "level": "成长期（合体战争）",
+    "type": "小龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "橡胶乱打",
+      "重槌击",
+      "火焰旋风尾槌"
+    ],
+    "summary": "身体像弹簧，尾锤能伸缩，小翅膀的飞行速度恰好与奔跑差不多。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gumdramon"
+  },
+  "Hackmon": {
+    "level": "成长期",
+    "type": "小龙型",
+    "attribute": "数据种",
+    "moves": [
+      "五连闪",
+      "十连钻",
+      "小型火焰"
+    ],
+    "summary": "爱冒险的白色小龙，既要应对顽固兽的考验，也在修女兽姐妹的指导下磨炼本领。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=huckmon"
+  },
+  "Hagurumon": {
+    "level": "成长期",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗齿轮"
+    ],
+    "summary": "体内无数齿轮彼此咬合，抽走其中一颗，就可能让整个身体停摆。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hagurumon"
+  },
+  "Hawkmon": {
+    "level": "成长期",
+    "type": "鸟型",
+    "attribute": "自由种",
+    "moves": [
+      "喙啄",
+      "羽毛回力镖"
+    ],
+    "summary": "面对变化依旧冷静有礼，古代血统使它能借数码装甲变换形态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hawkmon"
+  },
+  "Herissmon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "数据种",
+    "moves": [
+      "闪光针毛",
+      "剑山扑冲"
+    ],
+    "summary": "感兴趣时容易忘记四周，听到危险动静便竖起针毛，蜷成带刺的小球。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=herissmon"
+  },
+  "Impmon": {
+    "level": "成长期",
+    "type": "小恶魔型",
+    "attribute": "病毒种",
+    "moves": [
+      "召唤",
+      "暗夜火焰"
+    ],
+    "summary": "恶作剧是它的消遣，它现身时附近的电子设备常会出故障。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=impmon"
+  },
+  "Jazamon": {
+    "level": "成长期",
+    "type": "鸟龙型",
+    "attribute": "数据种",
+    "moves": [
+      "连续啄击"
+    ],
+    "summary": "机械翅膀只能从高处滑翔，它对周围移动的东西始终保持警戒。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jazamon"
+  },
+  "Jellymon": {
+    "level": "成长期",
+    "type": "软体型",
+    "attribute": "数据种",
+    "moves": [
+      "滋滋电击",
+      "闪雷拳击",
+      "螺旋飞踢"
+    ],
+    "summary": "身体柔软到能缩进水母般的头里，此时轻得连一阵风都能将它吹走。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jellymon"
+  },
+  "Kodokugumon": {
+    "level": "成长期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "剧毒之爪"
+    ],
+    "summary": "成群蜷在树枝下，等目标经过，再一起从头顶发动袭击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kodokugumon"
+  },
+  "Koemon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "恶作剧环",
+      "宝贝弹弓"
+    ],
+    "summary": "能用强壮双臂拉开和自己一样大的弹弓，准头很好，却有些冒失。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=koemon"
+  },
+  "Kokabuterimon": {
+    "level": "成长期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "掘杀碎击",
+      "甲虫金臂勾"
+    ],
+    "summary": "大角与前肢令人望而生畏，实际上力气虽大，却不喜欢争斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kokabuterimon"
+  },
+  "Kokuwamon": {
+    "level": "成长期",
+    "type": "机械型",
+    "attribute": "数据种",
+    "moves": [
+      "迷你剪刀臂"
+    ],
+    "summary": "少见的机械昆虫，头部和双手兼具昆虫构造与机械部件。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kokuwamon"
+  },
+  "Kudamon": {
+    "level": "成长期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "弹丸旋风",
+      "绝光冲"
+    ],
+    "summary": "常抱着神圣弹壳，左耳环每日积聚力量，其积累程度据说会影响进化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kudamon"
+  },
+  "Lalamon": {
+    "level": "成长期",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "坚果射击",
+      "拉拉回旋",
+      "吟唱歌谣"
+    ],
+    "summary": "像花苞般安静的小兽，能转动头顶的叶片升空，从口中精准射出硬果。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lalamon"
+  },
+  "Liollmon": {
+    "level": "成长期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "狮爪",
+      "会心一咬"
+    ],
+    "summary": "有着金色兽毛，数量极少，领地意识强到连同类靠近也不欢迎。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=liollmon"
+  },
+  "Loogamon": {
+    "level": "成长期",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "怒嚎魔炎",
+      "螺旋撕咬"
+    ],
+    "summary": "额头留有旧式接口，核心深处据说封存着神话魔狼的数据。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=loogamon"
+  },
+  "Ludomon": {
+    "level": "成长期",
+    "type": "防具型",
+    "attribute": "数据种",
+    "moves": [
+      "壁耙"
+    ],
+    "summary": "能够化作盾牌的传说武装，平时也能靠头部与双手的钢盾挡下攻击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ludomon"
+  },
+  "Lunamon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "数据种",
+    "moves": [
+      "月亮之爪",
+      "泪珠射击",
+      "垂耳波纹"
+    ],
+    "summary": "月球观测数据化作了这只兔形数码兽，大耳朵能分辨远方声音，性格怕生却怕寂寞。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lunamon"
+  },
+  "Luxmon": {
+    "level": "成长期",
+    "type": "天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "哔哔之拳",
+      "云之防护罩"
+    ],
+    "summary": "年幼天使很容易轻信别人，遇敌时懂得与同伴协作弥补力量不足。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=luxmon"
+  },
+  "Monodramon": {
+    "level": "成长期",
+    "type": "小龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "碎裂撕咬"
+    ],
+    "summary": "前臂长着蝠翼却飞不起来，性情暴烈，是喜欢找人交手的小龙。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=monodramon"
+  },
+  "Morphomon": {
+    "level": "成长期",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "唧唧治癒"
+    ],
+    "summary": "手和耳朵都像蝴蝶翅膀，会轻触初遇的对象来判断能否安心相处。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=morphomon"
+  },
+  "Patamon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "数据种",
+    "moves": [
+      "空气炮",
+      "羽翼打击"
+    ],
+    "summary": "努力拍动大耳朵才能飞起来，每小时约前进一公里，甚至赶不上步行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=patamon"
+  },
+  "Phascomon": {
+    "level": "成长期",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "邪恶鼾声",
+      "尤加利爪"
+    ],
+    "summary": "它常蜷在黑暗森林的树上打盹，猎物一松懈就从枝头扑下。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=phascomon"
+  },
+  "Piyomon": {
+    "level": "成长期",
+    "type": "雏鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "魔法火焰"
+    ],
+    "summary": "翅膀灵活得可以抓东西，却不擅长飞行，通常只在遇险时飞离地面。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=piyomon"
+  },
+  "Plotmon": {
+    "level": "成长期",
+    "type": "哺乳类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小狗怒吼"
+    ],
+    "summary": "这只垂耳幼兽还不了解自己的使命，日后的经历会影响它如何使用神圣力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=plotmon"
+  },
+  "Pomumon": {
+    "level": "成长期",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "疾速之种",
+      "水果突进"
+    ],
+    "summary": "体内充满甜果汁，虽然长着羽毛，却属于植物，也因此常被鸟虫觊觎。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pomumon"
+  },
+  "Pulsemon": {
+    "level": "成长期",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "电击冲撞",
+      "小型脉冲"
+    ],
+    "summary": "源自心电图数据，待人一视同仁，额前的头发会随着情绪改变。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pulsemon"
+  },
+  "Renamon": {
+    "level": "成长期",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "狐变虚",
+      "狐叶楔"
+    ],
+    "summary": "金狐形的兽人，幼年时与人类的相处和训练会深刻影响它的智慧。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=renamon"
+  },
+  "Ryudamon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "兜返还",
+      "居合刃"
+    ],
+    "summary": "穿着高防护的日式铠甲，额头旧式接口被视为早期实验原型的线索。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ryudamon"
+  },
+  "Sangomon": {
+    "level": "成长期",
+    "type": "软体型",
+    "attribute": "数据种",
+    "moves": [
+      "避难毒雾",
+      "珊瑚水压"
+    ],
+    "summary": "栖居浅海，性格随和，有时直接把贝壳兽的背当作睡床。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sangomon"
+  },
+  "Shoutmon": {
+    "level": "成长期（合体战争）",
+    "type": "小龙型",
+    "attribute": "数据种",
+    "moves": [
+      "摇滚之魂",
+      "灵魂粉碎波",
+      "摇滚劲歌手"
+    ],
+    "summary": "性情火爆，却很珍视得到它认可的伙伴，即使种族不同也能深交。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shoutmon"
+  },
+  "Snow Goblimon": {
+    "level": "成长期",
+    "type": "鬼人型",
+    "attribute": "病毒种",
+    "moves": [
+      "冰雪野人霹雳击"
+    ],
+    "summary": "帽子、背心和厚实的脚底让它适应雪地，还会把石头包进雪球投掷。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=snowgoburimon"
+  },
+  "Strabimon": {
+    "level": "混合体",
+    "type": "兽人型",
+    "attribute": "可变种",
+    "moves": [
+      "光之爪"
+    ],
+    "summary": "野狼兽力量减弱后的半兽姿态，战斗本能依然存在，甚至显得有些凶猛。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=storabimon"
+  },
+  "Sunarizamon": {
+    "level": "成长期",
+    "type": "爬虫类型",
+    "attribute": "病毒种",
+    "moves": [
+      "沙砾钩爪",
+      "狂沙暴风"
+    ],
+    "summary": "群居沙漠，能改变沙粒构成的四肢与尾巴，藏进地形时很难察觉。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sunarizamon"
+  },
+  "Tailmon (Child)": {
+    "level": "成长期",
+    "type": "未收录",
+    "attribute": "疫苗种",
+    "moves": [
+      "猫猫拳",
+      "猫眼"
+    ],
+    "summary": "丢失神圣之环的迪路兽,可继续进化为成熟期的迪路兽。",
+    "source": null
+  },
+  "Tentomon": {
+    "level": "成长期",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小型闪电"
+    ],
+    "summary": "有硬壳却不爱挑起攻击，中间那对足尤其灵活，能像人手一样抓取物品。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tentomon"
+  },
+  "Terriermon": {
+    "level": "成长期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "小型龙卷风",
+      "爆裂爆炎",
+      "双重台风"
+    ],
+    "summary": "头顶独角，身世成谜，据说极少数会以双胞胎的形式出生。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=terriermon"
+  },
+  "Tinkermon": {
+    "level": "成长期",
+    "type": "妖精型",
+    "attribute": "病毒种",
+    "moves": [
+      "速入噩梦",
+      "恶梦扩散",
+      "妖精粉",
+      "彼得兽症候群"
+    ],
+    "summary": "陪伴彼得兽建造属于孩子的永无岛，和伙伴一起行动时最有精神。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tinkermon"
+  },
+  "Ukkomon": {
+    "level": "成长期",
+    "type": "古代妖精型",
+    "attribute": "自由种",
+    "moves": [
+      "自转螺旋",
+      "幻梦"
+    ],
+    "summary": "古代的活动记录提到它能实现心愿，许多数码兽因此聚集到它身边。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ukkomon"
+  },
+  "Vorvomon": {
+    "level": "成长期",
+    "type": "岩龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "小型烈火"
+    ],
+    "summary": "身体由灼热的硬矿石组成，越兴奋爪角越烫，飞行几秒就需要休息。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vorvomon"
+  },
+  "Zubamon": {
+    "level": "成长期",
+    "type": "武器型",
+    "attribute": "疫苗种",
+    "moves": [
+      "二十连俯冲"
+    ],
+    "summary": "属于能化作武器的传说武装，力量既可能救人，也可能因持有者而带来毁灭。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zubamon"
+  },
+  "Sistermon Blanc": {
+    "level": "成长期",
+    "type": "玩偶型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神裁穿刺",
+      "防护波",
+      "大修女十字"
+    ],
+    "summary": "穿着白兔头巾，平日爱躲在姐姐身后，两姐妹共同护卫并训练哈克兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sistermonblanc"
+  },
+  "Angemon": {
+    "level": "成熟期",
+    "type": "天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "天堂之拳"
+    ],
+    "summary": "身披白衣的六翼天使会在危机中挺身而出，对邪恶的敌人穷追不舍。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=angemon"
+  },
+  "Garurumon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "妖狐火焰"
+    ],
+    "summary": "在严寒中练就强壮肌肉，蓝白皮毛坚如金属，双肩还长有锐刃。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=garurumon"
+  },
+  "Greymon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "超级火焰"
+    ],
+    "summary": "甲壳般的头皮护着巨角。它虽好战，却有足够的智慧与驯兽师配合。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=greymon-first"
+  },
+  "Devimon": {
+    "level": "成熟期",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "死亡之爪"
+    ],
+    "summary": "曾属天使一系，落入黑暗区域后堕落，以漆黑衣袍包裹全身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=devimon"
+  },
+  "Growmon": {
+    "level": "成熟期",
+    "type": "魔龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "等离子刃",
+      "排射火炎"
+    ],
+    "summary": "基尔兽成长后更为凶猛，在驯兽师的引导下也能忠实地为正义而战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=growmon"
+  },
+  "Togemon": {
+    "level": "成熟期",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "尖尖碰碰拳"
+    ],
+    "summary": "身体能储存养分以熬过沙漠生活，平时常发呆，被激怒后判若两兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=togemon"
+  },
+  "XV-mon": {
+    "level": "成熟期",
+    "type": "幻龙型",
+    "attribute": "自由种",
+    "moves": [
+      "强烈噬咬",
+      "X光线"
+    ],
+    "summary": "V仔兽唤醒自身力量后的形态，足以击碎巨岩的四肢是它的武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=xv-mon"
+  },
+  "Stingmon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "终结刺钉"
+    ],
+    "summary": "坚硬外骨骼包覆人形身躯，能靠速度与精准判断一击命中要害。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=stingmon"
+  },
+  "Agnimon": {
+    "level": "混合体",
+    "type": "魔人型",
+    "attribute": "可变种",
+    "moves": [
+      "火龙烈焰拳",
+      "火龙飞踢"
+    ],
+    "summary": "核心被魂火包围，继承了火之斗士的力量，能随心控制火焰。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=agnimon"
+  },
+  "Airdramon": {
+    "level": "成熟期",
+    "type": "幻兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "旋转飞针"
+    ],
+    "summary": "长着巨翼的珍稀幻兽，咆哮可唤来风暴，振翅又能卷起龙卷风。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=airdramon"
+  },
+  "Algomon (Adult)": {
+    "level": "成熟期",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "闪雷连线",
+      "监禁"
+    ],
+    "summary": "成熟后双手变成工业机械臂，可以举起巨敌，再用嘴里的触手将其锁住。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=algomon_lv4"
+  },
+  "Ankylomon": {
+    "level": "成熟期",
+    "type": "铠龙型",
+    "attribute": "自由种",
+    "moves": [
+      "百万吨重压",
+      "尾巴锤击"
+    ],
+    "summary": "植食性的铠龙，皮肤与凸起都高度硬化，使全身都能用来发起撞击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ankylomon"
+  },
+  "Aquilamon": {
+    "level": "成熟期",
+    "type": "巨鸟型",
+    "attribute": "自由种",
+    "moves": [
+      "碎裂角",
+      "爆风雷射"
+    ],
+    "summary": "额生双角的沙漠猛禽，能从远处锁定目标，再以音速逼近。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=aquilamon"
+  },
+  "Arbormon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "机关枪之舞",
+      "封锁之种"
+    ],
+    "summary": "继承木之力量，身体来自中世纪机关人偶的图纸，脸上几乎读不出情绪。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arbormon"
+  },
+  "Arresterdramon": {
+    "level": "成熟期（合体战争）",
+    "type": "龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "音速闪拳",
+      "分岔射击",
+      "旋转剑斩",
+      "螺旋粉碎斩",
+      "棱镜龙枪击"
+    ],
+    "summary": "解开束缚后，能穿着弹性装甲高速飞行，尾端的锚既可劈砍也能牵制敌人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arresterdramon"
+  },
+  "Bakemon": {
+    "level": "成熟期",
+    "type": "幽灵型",
+    "attribute": "病毒种",
+    "moves": [
+      "地狱之手",
+      "死亡魅惑"
+    ],
+    "summary": "披布藏住真身，据说它一旦附上电脑，系统转眼就会损坏。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bakemon"
+  },
+  "Ballistamon": {
+    "level": "成熟期（合体战争）",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "破坏角击",
+      "低音炮攻击"
+    ],
+    "summary": "重金属装甲下是沉稳的性格，平日偏爱和平，开战时才发挥惊人力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=baristamon"
+  },
+  "Bao Hackmon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "数据种",
+    "moves": [
+      "五连爪",
+      "十连利刃",
+      "燃烧烈焰",
+      "全力穿刺"
+    ],
+    "summary": "严苛的锻炼让它的体魄和判断一同成长，仍不断向更强的对手挑战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=baohuckmon"
+  },
+  "Betel Gammamon": {
+    "level": "成熟期",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "太阳拳击",
+      "太阳射击"
+    ],
+    "summary": "心中火焰染红了身体，情绪越高涨，近身格斗的爆发力就越强。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=betelgammamon"
+  },
+  "Birdramon": {
+    "level": "成熟期",
+    "type": "巨鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "陨石巨翼"
+    ],
+    "summary": "由防火墙数据诞生的火鸟，平时无意争斗，受到攻击时会猛烈还击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=birdramon"
+  },
+  "Black Tailmon Uver.": {
+    "level": "成熟期",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "猫猫拳",
+      "喵喵箱"
+    ],
+    "summary": "吸收快递数据后成了尽职的送货员，刮风下雨也要把托付的物件送达。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blacktailmon_uver"
+  },
+  "Blade Kuwagamon": {
+    "level": "成熟期",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "闪光刃",
+      "空气刀"
+    ],
+    "summary": "成熟期就已全身数码合金化，成群时会同时追击眼前移动的物体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bladekuwagamon"
+  },
+  "Blitzmon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "雷神之鎚",
+      "妙尔尼尔轰雷"
+    ],
+    "summary": "高压电流让庞大身躯仍能敏捷移动，还能以磁场产生近似反重力的效果。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blitzmon"
+  },
+  "Bulkmon": {
+    "level": "成熟期",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "电气拳",
+      "畏惧闪电"
+    ],
+    "summary": "测量肌肉量的数据造就了格外发达的上身，庞大体型并未妨碍它突然加速。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bulkmon"
+  },
+  "Chackmon": {
+    "level": "混合体",
+    "type": "兽人型",
+    "attribute": "可变种",
+    "moves": [
+      "冰柱飞袭",
+      "雪球炮轰"
+    ],
+    "summary": "自称极地防卫部队的中士，一旦追问部队情报，它便以机密为由拒答。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chackmon"
+  },
+  "Chamblemon": {
+    "level": "成熟期",
+    "type": "植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "甘甜孢子",
+      "毒冠蘑菇弹"
+    ],
+    "summary": "貌似弱小的蘑菇带有剧毒，它与蘑菇兽之间的进化关系仍不明朗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chamblemon"
+  },
+  "Cockatrimon": {
+    "level": "成熟期",
+    "type": "巨鸟型",
+    "attribute": "数据种",
+    "moves": [
+      "石化之火"
+    ],
+    "summary": "长期在陆地生活让双腿日渐强壮、翅膀失去飞行能力，展翼成了威吓姿势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cockatrimon"
+  },
+  "Coelamon": {
+    "level": "成熟期",
+    "type": "古代鱼型",
+    "attribute": "数据种",
+    "moves": [
+      "多变夺命镖"
+    ],
+    "summary": "在修复受损网络时被发现的古代鱼，鳍像手脚一样灵活，外皮与钩爪十分坚硬。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=coelamon"
+  },
+  "Coredramon (Blue)": {
+    "level": "成熟期",
+    "type": "龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "苍炎吐息",
+      "强袭炸裂",
+      "超念动炮Ⅱ"
+    ],
+    "summary": "蓝色吐息能剥离对手体表的数据，使核心暴露，触及逆鳞则会引发失控。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=coredramon_b"
+  },
+  "Coredramon (Green)": {
+    "level": "成熟期",
+    "type": "龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "碧炎吐息",
+      "强袭炸裂",
+      "超念动炮Ⅱ"
+    ],
+    "summary": "擅长在地面高速奔跑，绿色吐息可以穿透体表数据，直接伤及对方的核心。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=coredramon_g"
+  },
+  "DORUgamon": {
+    "level": "成熟期",
+    "type": "兽龙型",
+    "attribute": "数据种",
+    "moves": [
+      "炮弹",
+      "强力金属弹"
+    ],
+    "summary": "兼具兽与龙的资质，体格沉重，许多对手只看见它的身影便掉头逃跑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorugamon"
+  },
+  "Damemon": {
+    "level": "成熟期（合体战争）",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "嘣嘣拳",
+      "火神枪",
+      "推进攻击"
+    ],
+    "summary": "被风堆在一起的数据碎屑意外有了生命，开口就爱挑别人的毛病。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=damemon"
+  },
+  "Dark Tyranomon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "爆焰轰击"
+    ],
+    "summary": "巨龙兽感染病毒后，肉体数据发生错误，原本的性情也随之狂暴化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=darktyranomon"
+  },
+  "Death-X-Dorugamon": {
+    "level": "成熟期",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "炮弹",
+      "金属投射"
+    ],
+    "summary": "外形近似多路系列实验中的成熟期个体，靠不停捕食其他数码兽维系活动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=death-x-dorugamon"
+  },
+  "Deltamon": {
+    "level": "成熟期",
+    "type": "合成型",
+    "attribute": "病毒种",
+    "moves": [
+      "三重能量炮",
+      "骷髅獠牙"
+    ],
+    "summary": "电磁风暴让三只本来独立的数码兽发生数据错误，融合成同一个身体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=deltamon"
+  },
+  "Devidramon": {
+    "level": "成熟期",
+    "type": "邪龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "绯红之爪"
+    ],
+    "summary": "恶魔兽从黑暗区域唤来的复眼邪龙，以长臂撕扯猎物，再用强壮的腿将其制住。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=devidramon"
+  },
+  "Digmon": {
+    "level": "装甲体",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "大爆裂",
+      "黄金冲击"
+    ],
+    "summary": "借知识装甲操控大地，旋转钻头既能开路也是它地面战斗的武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=digmon"
+  },
+  "Dobermon": {
+    "level": "成熟期",
+    "type": "魔兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "地狱嚎叫",
+      "漆黑光线"
+    ],
+    "summary": "因突变从病毒种变成疫苗种，此后以追猎病毒种为生。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dobermon"
+  },
+  "Dogmon": {
+    "level": "成熟期",
+    "type": "玩偶型",
+    "attribute": "数据种",
+    "moves": [
+      "瘟犬嚎叫",
+      "终极撕咬"
+    ],
+    "summary": "源自美国卡通资料，橡胶般柔韧的身体能伸缩卸力，危险外表下并无恶意。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dogmon"
+  },
+  "Dokugumon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "最强毒针"
+    ],
+    "summary": "原本性情平稳的昆虫，在全身遭病毒寄生后变成了受诅咒的蜘蛛。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dokugumon"
+  },
+  "Dorulumon": {
+    "level": "成熟期（合体战争）",
+    "type": "兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "钻角爆破击",
+      "多鲁路龙卷风",
+      "钻角利刃击"
+    ],
+    "summary": "独行于岩山，侠义心强，头部硬化的毛发能够像钻头一样高速旋转。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorulumon"
+  },
+  "Drimogemon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "数据种",
+    "moves": [
+      "钻头螺旋",
+      "粉碎之骨"
+    ],
+    "summary": "靠鼻尖的钻头穿行地下，性格害羞，却会偷偷挪走加鲁鲁兽埋好的骨头。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=drimogemon"
+  },
+  "Duskmon": {
+    "level": "混合体",
+    "type": "魔人型",
+    "attribute": "可变种",
+    "moves": [
+      "幽灵黄昏",
+      "征服"
+    ],
+    "summary": "灭绝数码兽的悔恨与网络禁忌数据凝成黑暗能量，塑造出这副斗士身躯。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=duskmon"
+  },
+  "Ebidramon": {
+    "level": "成熟期",
+    "type": "水栖型",
+    "attribute": "数据种",
+    "moves": [
+      "海龙皇双钳"
+    ],
+    "summary": "虾壳与巨钳遮住了龙兽的本色，小看它的对手往往会被它的力量压倒。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ebidramon"
+  },
+  "Exermon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "数据种",
+    "moves": [
+      "昆虫心志",
+      "去颤电击"
+    ],
+    "summary": "源于瑜伽教学数据，常住高山，能以腹部尖针支撑全身，施展柔软身法。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=exermon"
+  },
+  "Fairimon": {
+    "level": "混合体",
+    "type": "妖精型",
+    "attribute": "可变种",
+    "moves": [
+      "旋风腿",
+      "蔷薇暴风"
+    ],
+    "summary": "继承风的力量，能操纵气流制造蜃景，在情报战中尤其活跃。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fairimon"
+  },
+  "Filmon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "闪电刺针",
+      "绯红砍击"
+    ],
+    "summary": "红爪擅长刺穿物体，黄针则能注入能量，闲时最爱收集舒适的筑巢材料。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=filmon"
+  },
+  "Firamon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "翔焰俯冲",
+      "火焰之爪",
+      "火焰炸弹"
+    ],
+    "summary": "守护遗迹的飞狮，平时照顾同伴，出战时会带着火焰从高空俯冲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=firamon"
+  },
+  "Fladramon": {
+    "level": "装甲体",
+    "type": "龙人型",
+    "attribute": "自由种",
+    "moves": [
+      "烈焰拳",
+      "烈焰火箭"
+    ],
+    "summary": "勇气装甲将火焰的力量注入双拳，大幅增强了它的近身格斗能力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fladramon"
+  },
+  "Galgomon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "格林机关枪",
+      "达达勾拳"
+    ],
+    "summary": "由梗犬兽成长的猎手，看似厚重，实际能靠迅捷身手准确击中猎物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=galgomon"
+  },
+  "Gaogamon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "数据种",
+    "moves": [
+      "猛冲二连撃爪",
+      "迦奥迦狩猎",
+      "螺旋吹袭"
+    ],
+    "summary": "手套下的爪子已长成，平时四足奔走，需要时也能站起发起攻击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gaogamon"
+  },
+  "Garurumon (Black)": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "妖狐火焰"
+    ],
+    "summary": "肩刃锋利，爱好是在地下收藏骨头，时常成为钻头鼹鼠兽的恶作剧对象。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=garurumon_black"
+  },
+  "Geo Greymon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "超级火焰",
+      "百万爆破",
+      "巨角冲击"
+    ],
+    "summary": "头甲和体格都更发达的暴龙兽亚种，攻击姿态鲜明，能喷吐高温火焰。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=geogreymon"
+  },
+  "Gesomon": {
+    "level": "成熟期",
+    "type": "软体型",
+    "attribute": "病毒种",
+    "moves": [
+      "邪魔痛击",
+      "死亡黑影"
+    ],
+    "summary": "聪明的深海鱿鱼对领地外的访客颇为克制，闯入它的地盘却很危险。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gesomon"
+  },
+  "Ginryumon": {
+    "level": "成熟期",
+    "type": "兽龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "棒阵破",
+      "彻甲刃"
+    ],
+    "summary": "日式铠甲看似沉重，身体却能轻盈浮空，以光滑甲面卸开来袭的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ginryumon"
+  },
+  "Gokimon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "梦幻尘土"
+    ],
+    "summary": "黑亮身体擅长隐蔽爬行，攻防都不突出，逃起命来却尤其迅速。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gokimon"
+  },
+  "Golemon": {
+    "level": "成熟期",
+    "type": "矿物型",
+    "attribute": "病毒种",
+    "moves": [
+      "深红诅咒",
+      "魔像重击"
+    ],
+    "summary": "身体大半是岩石数据，背上的禁咒据说能保护它免受自身气体的伤害。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=golemon"
+  },
+  "Gorimon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "强力击"
+    ],
+    "summary": "看似笨重却来去敏捷，会利用这个反差绕开敌人，再用右手的炮反击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gorimon"
+  },
+  "Greymon (Blue)": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "超级火焰"
+    ],
+    "summary": "蓝黑色的病毒种暴龙兽虽然凶悍，却懂得同伴协作的价值。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=greymon_blue"
+  },
+  "Grottemon": {
+    "level": "混合体",
+    "type": "鬼人型",
+    "attribute": "可变种",
+    "moves": [
+      "蛇眼摧毁",
+      "箱中千斤顶"
+    ],
+    "summary": "大手能打造精巧的装备，身上的铠甲和战锤都是它亲手制作的。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grottemon"
+  },
+  "Growmon (Orange)": {
+    "level": "成熟期",
+    "type": "魔龙型",
+    "attribute": "数据种",
+    "moves": [
+      "等离子刃",
+      "排射火炎"
+    ],
+    "summary": "橙色的数据种平常比病毒种沉稳，遇上突发情况却很容易激动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=growmon_orange"
+  },
+  "Gryzmon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "当身返"
+    ],
+    "summary": "体态庞大却能灵巧化解攻势，战斗时遵循武者的光明磊落。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gryzmon"
+  },
+  "Gulus Gammamon": {
+    "level": "成熟期",
+    "type": "龙人型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗牧神星",
+      "Desdemona",
+      "绝命之刺"
+    ],
+    "summary": "内心的恶意被释放后，只对战斗感兴趣，锁定对手便难以让它停手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gulusgammamon"
+  },
+  "Harpymon": {
+    "level": "装甲体",
+    "type": "幻兽型",
+    "attribute": "自由种",
+    "moves": [
+      "风之探针"
+    ],
+    "summary": "以光明装甲进化，双臂化翼，曾从遗迹数据库取走珍贵的宝物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=harpymon"
+  },
+  "Hi-Commandramon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "DCD炮弹",
+      "毁灭冲击"
+    ],
+    "summary": "机械化旅团的重步兵，以厚盾和庞大身躯掩护身后的突击龙兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hi-commandramon"
+  },
+  "Holsmon": {
+    "level": "装甲体",
+    "type": "兽型",
+    "attribute": "自由种",
+    "moves": [
+      "马赫冲击波",
+      "暴风之翼",
+      "电眼冲击"
+    ],
+    "summary": "爱情装甲赋予风之力，让它能像疾风一般在高空自在飞翔。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=holsmon"
+  },
+  "Hover Espimon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "刻印导弹",
+      "胸膛火炮",
+      "遁形烟雾",
+      "潜行迷影"
+    ],
+    "summary": "为获取更准确的情报而提升机动性，可以从深海一路侦察到高空。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hoverespimon"
+  },
+  "Hudiemon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "飞舞踢击",
+      "无限美梦"
+    ],
+    "summary": "拥有蝴蝶翅膀，喜欢在阳光下起舞，熟悉之后才会向伙伴显出活泼的一面。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hudiemon"
+  },
+  "Hyougamon": {
+    "level": "成熟期",
+    "type": "冰雪型",
+    "attribute": "病毒种",
+    "moves": [
+      "冰雪拳"
+    ],
+    "summary": "适应寒带的恶鬼兽亲缘种，为了守住地盘，连一步的侵入都不能容忍。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hyougamon"
+  },
+  "Ice Devimon": {
+    "level": "成熟期",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "冰霜之爪"
+    ],
+    "summary": "擅长用言语让对方卸下防备，接着张开冰翼将其冻住。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=icedevimon"
+  },
+  "Icemon": {
+    "level": "成熟期",
+    "type": "冰雪型",
+    "attribute": "数据种",
+    "moves": [
+      "冰球炸弹"
+    ],
+    "summary": "由冰组成的躯体与矿石兽相像，两者究竟是亲缘还是进化关系仍待研究。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=icemon"
+  },
+  "Ikkakumon": {
+    "level": "成熟期",
+    "type": "海兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "鱼叉火神炮"
+    ],
+    "summary": "最早在北极基地的电脑中被发现，厚毛皮和秘银尖角让它能在极寒中生活。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ikkakumon"
+  },
+  "Kabuterimon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "百万爆焰"
+    ],
+    "summary": "甲虫的硬壳加上蚂蚁般的巨力，让这种昆虫在攻防两面都很突出。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kabuterimon"
+  },
+  "Karatuki Numemon": {
+    "level": "成熟期",
+    "type": "甲壳类型",
+    "attribute": "病毒种",
+    "moves": [
+      "贝壳撞击"
+    ],
+    "summary": "把找到的贝壳背在身上，一有风吹草动就缩进去，外壳足以承受踩踏。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=karatukinumemon"
+  },
+  "Kaus Gammamon": {
+    "level": "成熟期",
+    "type": "龙人型",
+    "attribute": "数据种",
+    "moves": [
+      "小行星167冲击",
+      "小行星187飞踢"
+    ],
+    "summary": "冷静的心让身体变为蓝色，张开体侧薄膜便能从高处滑往远方。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kausgammamon"
+  },
+  "Kinkakumon": {
+    "level": "成熟期",
+    "type": "鬼人型",
+    "attribute": "病毒种",
+    "moves": [
+      "鬼爆葬",
+      "怒气怒鬼怒灸",
+      "雷光鬼蹴"
+    ],
+    "summary": "与弟弟银角兽并称金银姐弟，容易对心仪的对象展开冒失又热烈的追求。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kinkakumon"
+  },
+  "Komondomon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "数据种",
+    "moves": [
+      "喧闹擦拭",
+      "暴冲"
+    ],
+    "summary": "乐于载着伙伴四处散步，遇水便把尾巴当螺旋桨，潜入水中前进。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=komondomon"
+  },
+  "Kuwagamon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "剪刀臂"
+    ],
+    "summary": "厚甲护身，头上的巨钳能以惊人的力量夹住对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kuwagamon"
+  },
+  "Kyubimon": {
+    "level": "成熟期",
+    "type": "妖兽型",
+    "attribute": "数据种",
+    "moves": [
+      "鬼火玉",
+      "狐炎龙"
+    ],
+    "summary": "古时被尊为太平使者，后世也有人把它九尾巨狐的身影视作灾变的预兆。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kyubimon"
+  },
+  "Lavorvomon": {
+    "level": "成熟期",
+    "type": "岩龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "巨大烈焰",
+      "大地践踏"
+    ],
+    "summary": "身体由熔岩构成，移动时扬起粉尘；双翼不善飞行，贴地爬行却快得惊人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lavorvomon"
+  },
+  "Lekismon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "月光弹",
+      "泪珠之箭",
+      "月夜飞踢"
+    ],
+    "summary": "以跳跃和敏捷步法扰乱对手，双手的月之手套还能产生催眠泡沫。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lekismon"
+  },
+  "Leomon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "兽王拳"
+    ],
+    "summary": "以坚定的正义感闻名，往往会主动迎战威胁其他数码兽的强敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=leomon"
+  },
+  "Liamon": {
+    "level": "成熟期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "王者轰雷",
+      "会心强袭"
+    ],
+    "summary": "在成熟期便显出王者气度，比本已罕见的幼狮兽更难遇见。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=liamon"
+  },
+  "Lighdramon": {
+    "level": "装甲体",
+    "type": "兽型",
+    "attribute": "自由种",
+    "moves": [
+      "闪电角斩",
+      "蓝色轰雷"
+    ],
+    "summary": "借友情装甲获得雷的力量，在敌人来得及反应前便能高速冲至眼前。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lighdramon"
+  },
+  "Loogarmon": {
+    "level": "成熟期",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "狂嚎爆炎",
+      "魔炎缠身"
+    ],
+    "summary": "体内过剩的魔力从口中化作火焰，一声咆哮便能将附近烧成平地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=loogarmon"
+  },
+  "Louwemon": {
+    "level": "混合体",
+    "type": "战士型",
+    "attribute": "可变种",
+    "moves": [
+      "永恒长眠",
+      "最终流星"
+    ],
+    "summary": "暗之斗士精神摆脱诅咒后的真正姿态，会在战斗中支援其他斗士。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=louwemon"
+  },
+  "Lynxmon": {
+    "level": "装甲体",
+    "type": "兽型",
+    "attribute": "自由种",
+    "moves": [
+      "灸热鬃毛"
+    ],
+    "summary": "热带丛林里的野猫形装甲兽，借勇气装甲获得一身燃烧的毛皮。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lynxmon"
+  },
+  "Machmon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "全速锋刃",
+      "疯狂开火"
+    ],
+    "summary": "为追求速度在旷野留下滚滚尘烟，外表像摩托，却连座位都没留。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=machmon"
+  },
+  "Mad Leomon": {
+    "level": "成熟期（合体战争）",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "兽王堕拳",
+      "腐毒爪"
+    ],
+    "summary": "反复改造抹去了原本的意识，只留下过度强化的战斗本能。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=madleomon"
+  },
+  "Mail Birdramon": {
+    "level": "成熟期（合体战争）",
+    "type": "机械型",
+    "attribute": "数据种",
+    "moves": [
+      "电浆加农炮",
+      "夜鹰",
+      "三叉戟尾击"
+    ],
+    "summary": "在空中观察整个战场，再以迅速的一次俯冲支援同伴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mailbirdramon"
+  },
+  "Manbomon": {
+    "level": "装甲体",
+    "type": "突然变异型",
+    "attribute": "自由种",
+    "moves": [
+      "矿山气球",
+      "球拳手套"
+    ],
+    "summary": "光明装甲孕育的稀有形态，平日靠海流在网络之海的表层漂游。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=manbomon"
+  },
+  "Meramon": {
+    "level": "成熟期",
+    "type": "火焰型",
+    "attribute": "数据种",
+    "moves": [
+      "火焰重拳"
+    ],
+    "summary": "源自网络防火墙，熊熊火焰包裹身体，性情与火势一样激烈。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=meramon"
+  },
+  "Mercuremon": {
+    "level": "混合体",
+    "type": "突然变异型",
+    "attribute": "可变种",
+    "moves": [
+      "慷慨之镜",
+      "抵消反射镜"
+    ],
+    "summary": "钢之斗士中的参谋，爱讲究举止，也习惯在战斗中贯彻自己的判断。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mercuremon"
+  },
+  "Mojyamon": {
+    "level": "成熟期",
+    "type": "珍兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "冰柱棒",
+      "骨骨回力镖"
+    ],
+    "summary": "隐居在雪山深处，白色长毛融入雪地，过去长期被当成想象中的生物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mojyamon"
+  },
+  "Monochromon": {
+    "level": "成熟期",
+    "type": "铠龙型",
+    "attribute": "数据种",
+    "moves": [
+      "火山强袭"
+    ],
+    "summary": "鼻角能长到超过半个身长，角和裹住半身的硬甲都有近似钻石的硬度。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=monochromon"
+  },
+  "Moosemon": {
+    "level": "装甲体",
+    "type": "古代兽型",
+    "attribute": "自由种",
+    "moves": [
+      "巨角斩"
+    ],
+    "summary": "希望装甲造就的古代山兽，在寒冷与稀薄空气中仍能自如活动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=moosemon"
+  },
+  "Musyamon": {
+    "level": "成熟期",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "百物斩"
+    ],
+    "summary": "海外游戏中的剑术高手数据遭感染后，化作身穿铠甲的武士。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=musyamon"
+  },
+  "Namakemon": {
+    "level": "成熟期",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "大便投掷",
+      "麻痹之舔"
+    ],
+    "summary": "对运动的厌恶甚至压过了战斗本能，它宁愿待在僻静的树上吃饭睡觉。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=namakemon"
+  },
+  "Nefertimon": {
+    "level": "装甲体",
+    "type": "圣兽型",
+    "attribute": "自由种",
+    "moves": [
+      "女王之诅咒",
+      "罗塞塔石碑"
+    ],
+    "summary": "迪路兽借光明装甲达到的姿态，以强光净化黑暗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=nefertimon"
+  },
+  "Numemon": {
+    "level": "成熟期",
+    "type": "软体型",
+    "attribute": "病毒种",
+    "moves": [
+      "大便投掷"
+    ],
+    "summary": "偏爱湿暗处的蛞蝓形数码兽，培育方式出错可能让不同种类走上这条进化路线。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=numemon"
+  },
+  "Octmon": {
+    "level": "成熟期",
+    "type": "软体型",
+    "attribute": "病毒种",
+    "moves": [
+      "海鸣墨枪"
+    ],
+    "summary": "源自攻击计算机的病毒，有搜集物品的癖好，腕足还装上了邪龙兽的爪。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=octmon"
+  },
+  "Ogremon": {
+    "level": "成熟期",
+    "type": "鬼人型",
+    "attribute": "病毒种",
+    "moves": [
+      "霸王拳"
+    ],
+    "summary": "虽然头脑聪明，往往还是任由怒气驱使自己，挥动粗壮双臂挑战强敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=orgemon"
+  },
+  "Paledramon": {
+    "level": "成熟期",
+    "type": "龙型",
+    "attribute": "数据种",
+    "moves": [
+      "冰河时期",
+      "流星冰雹"
+    ],
+    "summary": "巨大的冰翼能穿越恶劣天气，尽管适应了气温变化，它依旧忌惮烈火。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=paledramon"
+  },
+  "Parasaurmon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "瘫痪甜蜜",
+      "波浪深沉低音"
+    ],
+    "summary": "长颈周围的果实状器官会散发甜香，让生活在温暖地带的同伴找到它。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=parasaurmon"
+  },
+  "Peckmon": {
+    "level": "成熟期",
+    "type": "鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "螺旋爪",
+      "苦无羽",
+      "万千啄喙"
+    ],
+    "summary": "虽能飞行，强健双腿跑起来反而更快，跃起旋转时能用脚爪击碎目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=peckmon"
+  },
+  "Pegasmon": {
+    "level": "装甲体",
+    "type": "圣兽型",
+    "attribute": "自由种",
+    "moves": [
+      "竞技疾驰",
+      "银色光芒",
+      "射击之星"
+    ],
+    "summary": "希望装甲赋予它神圣之力，使身体化为能够驰骋天空的天马。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pegasmon"
+  },
+  "Pidmon": {
+    "level": "成熟期",
+    "type": "天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "火焰之羽",
+      "炎天使迅击"
+    ],
+    "summary": "白衣双翼天使，位阶较低，战斗时却能靠手中圣杖发挥强大力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pidmon"
+  },
+  "Porcupamon": {
+    "level": "成熟期",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "疯狂锥刺",
+      "拍打撕裂"
+    ],
+    "summary": "这个罕见种群遭受其他数码兽驱赶，最终迁入黑暗区域求生。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=porcupamon"
+  },
+  "Publimon": {
+    "level": "成熟期",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "双重迫压",
+      "跃动溃击"
+    ],
+    "summary": "把自己观察到的大小事件写成报道，有时为了追踪消息甚至甘冒生命危险。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=publimon"
+  },
+  "Ranamon": {
+    "level": "混合体",
+    "type": "妖精型",
+    "attribute": "可变种",
+    "moves": [
+      "豪雨流柱",
+      "嫉妒酸雨"
+    ],
+    "summary": "常在气象系统的海域活动，直觉敏锐，心情也像天气一样变化无常。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ranamon"
+  },
+  "Raptordramon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "碰撞冲锋",
+      "啃噬伏击"
+    ],
+    "summary": "为捕猎而改造的生化龙，重型装备约束着野性与强韧的肉体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raptordramon"
+  },
+  "Raremon": {
+    "level": "成熟期",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "烂泥攻击"
+    ],
+    "summary": "为延长寿命而机械化失败，身体数据开始崩坏，只能靠机械维持生命。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raremon"
+  },
+  "Reppamon": {
+    "level": "成熟期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "驱驱裂空斩",
+      "兽牙乱击",
+      "真空镰鼬"
+    ],
+    "summary": "尾刃有自己的意识，能自行挡住背后袭击，有时却与身体意见不合。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=reppamon"
+  },
+  "Rukamon": {
+    "level": "成熟期",
+    "type": "水栖哺乳类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "震动脉冲"
+    ],
+    "summary": "跨物种对话研究产生的信号化作了海豚形态，擅长在海中高速游动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rukamon"
+  },
+  "Runnermon": {
+    "level": "成熟期",
+    "type": "兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "雷霆冲刺",
+      "心跳脉冲"
+    ],
+    "summary": "源自跑步机的数据，在山地和沼泽都能维持奔跑的节奏。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=runnermon"
+  },
+  "Saberdramon": {
+    "level": "成熟期",
+    "type": "巨鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "黑色刀刃"
+    ],
+    "summary": "暗色火焰绕身，从高空用爪突袭，遇到抵抗便不断还击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=saberdramon"
+  },
+  "Sangloupmon": {
+    "level": "成熟期",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "贯穿刀刃",
+      "黑色心灵"
+    ],
+    "summary": "传自数码世界初创时期的吸血狼，吸血时能抽走猎物核心里的信息。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sangloupmon"
+  },
+  "Seadramon": {
+    "level": "成熟期",
+    "type": "水栖型",
+    "attribute": "数据种",
+    "moves": [
+      "寒冰箭"
+    ],
+    "summary": "依本能在海中游弋，遭到攻击便以蛇形身体牢牢缠住对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=seadramon"
+  },
+  "Sealsdramon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "死亡背後",
+      "侦测独眼"
+    ],
+    "summary": "从上百名突击龙兽中选出的精英才有机会进化成这种行动迅捷的战士。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sealsdramon"
+  },
+  "Shadramon": {
+    "level": "装甲体",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "炎爆风炮"
+    ],
+    "summary": "勇气装甲产生了反作用，塑造出一只外形阴森的人形昆虫。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shadramon"
+  },
+  "Shellmon": {
+    "level": "成熟期",
+    "type": "软体型",
+    "attribute": "数据种",
+    "moves": [
+      "超水压炮"
+    ],
+    "summary": "在网络之海的浅水处生活，软体逐渐长大，就得为自己寻找更大的壳。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shellmon"
+  },
+  "Shoutmon X4": {
+    "level": "成熟期（合体战争）",
+    "type": "合成型",
+    "attribute": "数据种",
+    "moves": [
+      "恒星粉碎者",
+      "三体必胜波",
+      "三体冲击",
+      "高强大气压",
+      "胜利回旋镖",
+      "燃星波动斩"
+    ],
+    "summary": "四只数码兽共同求胜的信念凝成这一胜利形态，使它能贯彻自己的意志。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shoutmonx4"
+  },
+  "Shurimon": {
+    "level": "装甲体",
+    "type": "突然变异型",
+    "attribute": "自由种",
+    "moves": [
+      "红叶落",
+      "草薙"
+    ],
+    "summary": "借纯真装甲获得草木之力，能融入自然环境隐藏行踪。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shurimon"
+  },
+  "Siesamon": {
+    "level": "成熟期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "石敢当",
+      "阳光保卫者"
+    ],
+    "summary": "能驱除灾厄，对抗邪物时力量尤强，遇险时会挺身保护驯兽师。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=siesamon"
+  },
+  "Snatchmon": {
+    "level": "成熟期",
+    "type": "不明",
+    "attribute": "不明",
+    "moves": [
+      "破灭雷射",
+      "撕牙裂枪",
+      "化敌为己"
+    ],
+    "summary": "由同类互相吞食后的胜者进化而来，其中一些开始自行追求更大的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=snatchmon"
+  },
+  "Snimon": {
+    "level": "成熟期",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "黑影镰刀"
+    ],
+    "summary": "研究所依螳螂数据制成的猎手，追踪目标精确而冷酷，连友方也有所忌惮。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=snimon"
+  },
+  "Starmon": {
+    "level": "成熟期",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "流星风暴"
+    ],
+    "summary": "最初在行星分析软件中被发现，穿着星形护甲，破旧的黄围巾见证了旅途。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=starmon"
+  },
+  "Strikedramon": {
+    "level": "成熟期",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "强袭獠牙"
+    ],
+    "summary": "以成为病毒克星为目标，平时本性温和，看到病毒种时驱除本能就会占上风。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=strikedramon"
+  },
+  "Submarimon": {
+    "level": "装甲体",
+    "type": "水栖型",
+    "attribute": "自由种",
+    "moves": [
+      "高压氧气",
+      "潜行攻击"
+    ],
+    "summary": "诚实装甲赋予水的力量，它在海中航行时才能发挥真正的本领。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sabmarimon"
+  },
+  "Sunflowmon": {
+    "level": "成熟期",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "阳光射线",
+      "微笑巴掌",
+      "仙人掌之尾"
+    ],
+    "summary": "阳光会增强体力与攻击力，晴朗时还能拍动背叶短暂飞翔。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sunflowmon"
+  },
+  "Symbare Angoramon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "捷舞",
+      "兰德勒舞者",
+      "霹雳舞气流"
+    ],
+    "summary": "为了爆发力而褪去护身长毛，少了缓冲，也换来更轻快的身手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=symbareangoramon"
+  },
+  "Tailmon": {
+    "level": "成熟期",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "猫猫拳",
+      "猫眼"
+    ],
+    "summary": "看似小巧顽皮，尾上的神圣之环却蕴藏与体型不相称的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tailmon"
+  },
+  "Tesla Jellymon": {
+    "level": "成熟期",
+    "type": "软体型",
+    "attribute": "数据种",
+    "moves": [
+      "僧帽拳",
+      "海刺惩罚",
+      "漩涡电光"
+    ],
+    "summary": "吸收擂台格斗数据后，将电击融入空手道和摔跤招式。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=teslajellymon"
+  },
+  "Thunderballmon": {
+    "level": "成熟期",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "闪电球"
+    ],
+    "summary": "体型虽小，却像带电的小磁铁一样经常放电，因此有发电机的绰号。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=thunderballmon"
+  },
+  "Thunderbirmon": {
+    "level": "装甲体",
+    "type": "巨鸟型",
+    "attribute": "数据种",
+    "moves": [
+      "闪光之翼",
+      "雷电风暴"
+    ],
+    "summary": "借友情装甲进化的巨鸟，会以高声鸣叫唤来雷云，用额角控制电流。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=thunderbirmon"
+  },
+  "Tia Ludomon": {
+    "level": "成熟期",
+    "type": "防具型",
+    "attribute": "数据种",
+    "moves": [
+      "抛掷飞盾",
+      "突袭之爪"
+    ],
+    "summary": "敏捷双腿专为驰援战场上的伤员，遇险时还可化成盾牌交给对方。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tialudomon"
+  },
+  "Tobiumon": {
+    "level": "成熟期",
+    "type": "水栖型",
+    "attribute": "疫苗种",
+    "moves": [
+      "飞鱼导弹",
+      "飞鱼终结"
+    ],
+    "summary": "发达的鳍供它飞行，巨大的前肢让它上岸，在海陆空都能追捕猎物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tobiumon"
+  },
+  "Tortamon": {
+    "level": "成熟期",
+    "type": "爬虫类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "甲壳飞刀"
+    ],
+    "summary": "甲壳长满利刃，身体密度极高，远远就能听见它沉重的脚步。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tortamon"
+  },
+  "Turuiemon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "岩兔烈斗"
+    ],
+    "summary": "在中国深山被发现的拳师，为追捕借邮件作恶的病毒四处旅行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=turuiemon"
+  },
+  "Tyranomon": {
+    "level": "成熟期",
+    "type": "恐龙型",
+    "attribute": "数据种",
+    "moves": [
+      "火焰吐息"
+    ],
+    "summary": "能用前臂与巨尾击倒对手，因性情沉稳又聪明，很受初学驯兽师喜爱。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tyranomon"
+  },
+  "V-dramon": {
+    "level": "成熟期",
+    "type": "幻龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "V疾风矢"
+    ],
+    "summary": "据传生活在文件夹大陆的古代种，即使在当地也罕有人能遇见。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=v-dramon"
+  },
+  "Vegimon": {
+    "level": "成熟期",
+    "type": "食虫植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "大便投掷"
+    ],
+    "summary": "用甜香引来小型猎物，再用长藤将它们卷进大嘴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vegimon"
+  },
+  "Waspmon": {
+    "level": "成熟期",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "涡轮螫针",
+      "灭熊蜂击"
+    ],
+    "summary": "巡守空中的皇家基地，利用头上触角搜寻靠近基地的目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=waspmon"
+  },
+  "Wendimon": {
+    "level": "成熟期",
+    "type": "兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "毁灭声波",
+      "棍棒手臂"
+    ],
+    "summary": "愤怒让黑大耳兽走上黑暗进化，狂暴之外仍保留昔日温柔的一面。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wendimon"
+  },
+  "Wezen Gammamon": {
+    "level": "成熟期",
+    "type": "角龙型",
+    "attribute": "数据种",
+    "moves": [
+      "赛德娜",
+      "阿尔比恩"
+    ],
+    "summary": "四足稳住炮击姿势，头顶双角成了远程炮，鼻角则专司对空射击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wezengammamon"
+  },
+  "Wizarmon": {
+    "level": "成熟期",
+    "type": "魔人型",
+    "attribute": "数据种",
+    "moves": [
+      "雷云闪光"
+    ],
+    "summary": "来自异次元的威彻尔尼，把高级程序当作魔法修习，专精火与大地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wizarmon"
+  },
+  "Wolfmon": {
+    "level": "混合体",
+    "type": "战士型",
+    "attribute": "可变种",
+    "moves": [
+      "雷射剑击",
+      "双重胜利斩击"
+    ],
+    "summary": "继承光之力量，身上淡紫色的水晶封存着与内心状态呼应的圣光。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wolfmon"
+  },
+  "Xiquemon": {
+    "level": "成熟期",
+    "type": "鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "瀑闪",
+      "鱼流炮",
+      "冰冻爪"
+    ],
+    "summary": "核心兼有鱼类数据，能从空中直接俯冲入水，以飞翔般的动作游猎。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=xiquemon"
+  },
+  "Youkomon": {
+    "level": "成熟期",
+    "type": "妖兽型",
+    "attribute": "数据种",
+    "moves": [
+      "狐焰",
+      "邪炎龙"
+    ],
+    "summary": "生有九尾的青狐，被视作带来灾祸的妖兽，比起蛮力更擅长精神之力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=youkomon"
+  },
+  "Yukidarumon": {
+    "level": "成熟期",
+    "type": "冰雪型",
+    "attribute": "疫苗种",
+    "moves": [
+      "绝对零度拳"
+    ],
+    "summary": "身体由冰雪结晶覆盖，行动悠缓、待人温和，也极少主动挑起争斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yukidarumon"
+  },
+  "Zassoumon": {
+    "level": "成熟期",
+    "type": "植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "压榨藤蔓"
+    ],
+    "summary": "全身保持绿色，旺盛的生命力让它即使遭到切割或重击也能生存。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zassoumon"
+  },
+  "Zubaeagermon": {
+    "level": "成熟期",
+    "type": "武器型",
+    "attribute": "疫苗种",
+    "moves": [
+      "Road T(w)o Decade",
+      "万神斩"
+    ],
+    "summary": "继承兹巴兽一往无前的信念，无论平原还是险道都坚持向前奔跑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zubaeagermon"
+  },
+  "Metal Greymon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "三叉戟腕击",
+      "究极破坏炮",
+      "究极风暴"
+    ],
+    "summary": "在强健肉体与机械改造之间取得平衡，以机械化武装延续暴龙兽的战斗力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgreymon-v"
+  },
+  "Metal Greymon (Virus)": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "究极破坏炮"
+    ],
+    "summary": "历经无数战斗与身体改造，半机械的躯体让它得以继续作战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgreymon-web"
+  },
+  "Were Garurumon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "凯撒锐爪"
+    ],
+    "summary": "改为双足行走后牺牲了一部分速度，却能更灵活地运用战术攻防。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=weregarrumon"
+  },
+  "Holy Angemon": {
+    "level": "完全体",
+    "type": "大天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "天国之门"
+    ],
+    "summary": "八片银翼象征它作为执法者的职责，负责监督其他天使和维护秩序。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=holyangemon"
+  },
+  "Lilimon": {
+    "level": "完全体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "花仙炮"
+    ],
+    "summary": "从花瓣中诞生，外表像孩子却有强大力量，尤其容易亲近性情相投的少女。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lilimon"
+  },
+  "Megalo Growmon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "双刃",
+      "原子爆焰"
+    ],
+    "summary": "体型庞大的生化龙，上半身覆有数码合金，以双臂和重装武器作战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=megalogrowmon"
+  },
+  "Aero V-dramon": {
+    "level": "完全体",
+    "type": "圣龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "V翼刃",
+      "神龙冲击"
+    ],
+    "summary": "少数身经百战的V龙兽才会长出双翼，将原本的战斗力带到空中。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=earov-dramon"
+  },
+  "Paildramon": {
+    "level": "完全体",
+    "type": "龙人型",
+    "attribute": "自由种",
+    "moves": [
+      "钉刺",
+      "死亡火箭炮"
+    ],
+    "summary": "XV兽与飞虫兽合体的龙战士，以龙的力量配合昆虫甲壳的防护。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=paildramon"
+  },
+  "Dinobeemon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "自由种",
+    "moves": [
+      "地狱舞踏"
+    ],
+    "summary": "飞虫兽与XV兽融合出的龙虫混合体，在它身上昆虫特征尤为突出。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dinobeemon"
+  },
+  "Ajatarmon": {
+    "level": "完全体",
+    "type": "植物型",
+    "attribute": "疫苗种",
+    "moves": [
+      "突袭手斧",
+      "紧捆常春藤",
+      "猎枪苔癣"
+    ],
+    "summary": "在密林深处建立小型聚落，狩猎时用手势联络，靠默契围捕猎物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ajatarmon"
+  },
+  "Aldamon": {
+    "level": "混合体",
+    "type": "魔人型",
+    "attribute": "可变种",
+    "moves": [
+      "梵天炎爆",
+      "梵天圣弹"
+    ],
+    "summary": "继承火之十斗士力量，又因未知能力而超越传说，性格粗犷而容易树敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=aldamon"
+  },
+  "Andiramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "冥想治癒",
+      "咒语赞歌"
+    ],
+    "summary": "能自由调动体内的气，在行云流水般的动作与刚猛拳击之间转换。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=andiramon_2"
+  },
+  "Andiramon (Deva)": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "数据种",
+    "moves": [
+      "万斧斩"
+    ],
+    "summary": "效忠青龙兽的十二神将之一，兔形外表下有一颗格外爱护弱小的心。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=andiramon"
+  },
+  "Andromon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "超级导弹",
+      "旋转能量剑"
+    ],
+    "summary": "以机械为基础制造的生化实验原型，人形躯体能一击击败许多低阶对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=andromon"
+  },
+  "Angewomon": {
+    "level": "完全体",
+    "type": "大天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神圣弓箭",
+      "天堂紫光"
+    ],
+    "summary": "实力令它从天使改列为大天使，女性外形与舒展的羽翼是醒目标志。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=angewomon"
+  },
+  "Anomalocarimon": {
+    "level": "完全体",
+    "type": "古代甲壳类型",
+    "attribute": "数据种",
+    "moves": [
+      "刺杀惊骇"
+    ],
+    "summary": "病毒吸收古生物研究数据后重现了远古捕食者的形态和食欲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=anomalocarimon"
+  },
+  "Anomalocarimon X": {
+    "level": "完全体",
+    "type": "古代甲壳类型",
+    "attribute": "数据种",
+    "moves": [
+      "刺杀惊骇"
+    ],
+    "summary": "甲壳吸收海中成分后获得光学伪装，在水下几乎看不见，一上岸却会失去这种能力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=anomalocarimon-x"
+  },
+  "Archnemon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "蜘蛛吐丝",
+      "掠食蜘蛛"
+    ],
+    "summary": "能化作人形的蜘蛛女王，用计谋统率蜘蛛兽，鲜少让人看清真面目。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=archnemon"
+  },
+  "Arkhai Angemon": {
+    "level": "完全体",
+    "type": "权天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神圣军团",
+      "天堂烈焰",
+      "英勇光辉"
+    ],
+    "summary": "实力足以比肩两位大天使，性格却平易近人，常与不同种类的数码兽来往。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arkhaiangemon"
+  },
+  "Arresterdramon: Superior Mode": {
+    "level": "完全体（合体战争）",
+    "type": "龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "烈焰扣掌",
+      "音速闪拳",
+      "分岔射击",
+      "旋转剑斩",
+      "螺旋粉碎斩",
+      "棱镜龙枪击"
+    ],
+    "summary": "渴求更强力量后再次戴上紧箍，双翼与利刃也随之得到强化。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arresterdramon_superior"
+  },
+  "Astamon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "地狱火焰",
+      "特立独行"
+    ],
+    "summary": "黑暗区域的军团首领，待敌严酷却厚待部下，力量远超自身等级。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=astamon"
+  },
+  "Asuramon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "阿修罗神拳"
+    ],
+    "summary": "古印度文献的数据分析中出现的神秘战士，三张面孔各自表现怒、慈与福。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=asuramon"
+  },
+  "Atlur Ballistamon": {
+    "level": "完全体（合体战争）",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "等离子爆裂"
+    ],
+    "summary": "厚重的电磁装甲既能用磁力抵消冲击，也能主动放电，适合在前线保护同伴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=atlurballistamon"
+  },
+  "Atlur Kabuterimon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "超大角炮"
+    ],
+    "summary": "热带网络区域发现的巨大昆虫，体型约为进化前的一倍半，以巨角迎战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=atlurkabuterimon"
+  },
+  "Baalmon": {
+    "level": "完全体（合体战争）",
+    "type": "魔人型",
+    "attribute": "自由种",
+    "moves": [
+      "神打",
+      "罪符",
+      "泄密"
+    ],
+    "summary": "以渊博的知识著称，传说一本红书收录了它掌握的学问。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=baalmon"
+  },
+  "Bastemon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "混乱",
+      "吸血鬼之舞"
+    ],
+    "summary": "猫形女神擅长用宝石与目光魅惑对手，令对方自愿听命。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bastemon"
+  },
+  "Beowolfmon": {
+    "level": "混合体",
+    "type": "战士型",
+    "attribute": "可变种",
+    "moves": [
+      "光袭",
+      "双剑斩"
+    ],
+    "summary": "把野兽本能与人的判断结合起来，单手就能挥舞双刃武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beowolfmon"
+  },
+  "Big Mamemon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "大笑炸弹"
+    ],
+    "summary": "在豆豆兽群中像首领一般，也有说法认为它是许多豆豆兽聚集而成。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bigmamemon"
+  },
+  "Black King Numemon": {
+    "level": "完全体",
+    "type": "软体型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗瞳孔",
+      "剧毒黏液"
+    ],
+    "summary": "垃圾数据界的王者，把捡来的王冠当壳背在背上，连举止都讲起威严。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blackkingnumemon"
+  },
+  "Blizzarmon": {
+    "level": "混合体",
+    "type": "兽型",
+    "attribute": "可变种",
+    "moves": [
+      "雪崩步",
+      "冰河鱼雷"
+    ],
+    "summary": "冰之斗士力量的继承者，行动极为冲动，强烈的好胜心往往先于判断。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blizzarmon"
+  },
+  "Blossomon": {
+    "level": "完全体",
+    "type": "植物型",
+    "attribute": "数据种",
+    "moves": [
+      "螺旋花"
+    ],
+    "summary": "身形是长满触手的巨花，性情却很温和，极少主动在人前出现。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blossomon"
+  },
+  "Bolgmon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "究极爆雷",
+      "大地毁灭者"
+    ],
+    "summary": "源自守护圣甲虫宝库的保全系统，因此即使掌握强雷之力也相当谨慎。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bolgmon"
+  },
+  "Bombermon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "连环爆击",
+      "极限爆破"
+    ],
+    "summary": "把爆破视作艺术，只在乎炸弹炸开的美感，很少顾及周围的损伤。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bombermon"
+  },
+  "Boutmon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "雷击踢",
+      "武电破弹",
+      "迅雷回天戟"
+    ],
+    "summary": "从多种格斗比赛数据中学习规则，愿意依照对手选择的赛制切磋。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=boutmon"
+  },
+  "Brachiomon": {
+    "level": "完全体",
+    "type": "蛇颈龙型",
+    "attribute": "数据种",
+    "moves": [
+      "腕龙泡泡"
+    ],
+    "summary": "古老的巨型植食恐龙，本性温和，庞大身躯的每一步却都有惊人分量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=brachiomon"
+  },
+  "Calamaramon": {
+    "level": "混合体",
+    "type": "水栖型",
+    "attribute": "可变种",
+    "moves": [
+      "乌贼墨汁",
+      "泰坦冲击"
+    ],
+    "summary": "水之斗士的触手既能高速旋转进攻，也能卷成盾墙保护本体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=calamaramon"
+  },
+  "Cannonbeemon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "硝基毒针",
+      "天空火箭∞"
+    ],
+    "summary": "守卫空中皇家基地，背上的大型武器库可以向多个方向同时开火。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cannonbeemon"
+  },
+  "Canoweissmon": {
+    "level": "完全体",
+    "type": "天龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "高卢星裂隙",
+      "Dragonia",
+      "亡神流星",
+      "宏伟新星"
+    ],
+    "summary": "胸中火焰令身体呈纯白色，拥有巨翼，却更重视堂堂正正的力量与速度较量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=canoweissmon"
+  },
+  "Cargodramon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "压制扫射",
+      "杀戮利刃"
+    ],
+    "summary": "融合倾转旋翼机的设计数据，能调整机翼，在空中运送机械化部队。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cargodramon"
+  },
+  "Caturamon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "数据种",
+    "moves": [
+      "食犬者"
+    ],
+    "summary": "白虎兽麾下的犬形神将，把同僚灵猴兽与铁鸡兽当作兄弟照料。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=caturamon"
+  },
+  "Cerberumon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "炼狱之门",
+      "地狱火焰"
+    ],
+    "summary": "地狱守门犬的钩爪能撕开低纯度数码合金，活体外壳负责承受反击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cerberumon"
+  },
+  "Chimairamon": {
+    "level": "完全体",
+    "type": "合成型",
+    "attribute": "数据种",
+    "moves": [
+      "灼热‧毒蛇"
+    ],
+    "summary": "四肢、躯干乃至尾巴都来自不同数码兽，这种拼合实验的目的仍是谜。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chimairamon"
+  },
+  "Climbmon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "拟遁阻隔",
+      "爆裂岩钉",
+      "动感十字镐"
+    ],
+    "summary": "攀岩路线数据演化出的昆虫，手镐既能钩住崖壁，也能敲入翼下收藏的岩钉。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=climbmon"
+  },
+  "Crescemon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "数据种",
+    "moves": [
+      "疯狂之舞",
+      "寒冰弩箭",
+      "黑暗之矢"
+    ],
+    "summary": "以柔软身段和舞步迷惑敌人，沐浴月光后战力据说还会增长。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=crescemon"
+  },
+  "Crys Paledramon": {
+    "level": "完全体",
+    "type": "龙人型",
+    "attribute": "数据种",
+    "moves": [
+      "冷冻之爪",
+      "冷酷次元"
+    ],
+    "summary": "只有少数苍龙兽能达到这个形态，冰壳长成全身甲胄，同时增强攻守。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cryspaledramon"
+  },
+  "Cyberdramon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "绝灭爪"
+    ],
+    "summary": "特制橡胶装甲护住身体，网络中出现病毒种时，它便会突然现身清除威胁。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cyberdramon"
+  },
+  "Cyberdramon (2010)": {
+    "level": "完全体（合体战争）",
+    "type": "异域型",
+    "attribute": "疫苗种",
+    "moves": [
+      "删除之爪",
+      "饕餮之牙",
+      "电子枪锋斩",
+      "死亡分割"
+    ],
+    "summary": "据说来自异世界，语言与思考方式如此陌生，其他数码兽几乎无法同它交流。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cyberdramon-xwars"
+  },
+  "DORUguremon": {
+    "level": "完全体",
+    "type": "兽龙型",
+    "attribute": "数据种",
+    "moves": [
+      "金属流星",
+      "血塔"
+    ],
+    "summary": "额前的接口解放了核心深处的龙之生命数据，使身体变成巨大的兽龙。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=doruguremon"
+  },
+  "Dagomon": {
+    "level": "完全体",
+    "type": "水栖兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "禁忌三叉戟"
+    ],
+    "summary": "可能源自干扰船舶导航的病毒，是徘徊在海底的邪神。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dagomon"
+  },
+  "Daipenmon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "蓝色夏威夷死亡",
+      "草莓死亡"
+    ],
+    "summary": "继承冰之力量，翅膀已经退化，巨大的冰块成了它格外醒目的装备。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=daipenmon"
+  },
+  "Dark Super Starmon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗爆炸",
+      "黑雾",
+      "黑暗洞窟"
+    ],
+    "summary": "黑洞观测数据诞生的星形战士，戴着墨镜避光，过去的梦想似乎已被遗忘。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=darksuperstarmon"
+  },
+  "Death Meramon": {
+    "level": "完全体",
+    "type": "火焰型",
+    "attribute": "数据种",
+    "moves": [
+      "重金属火焰",
+      "灼热锁链"
+    ],
+    "summary": "进化让火焰温度高到变成蓝色，蓝火包围着攻防都得到强化的身体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=deathmeramon"
+  },
+  "Death-X-Doruguremon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "血窟",
+      "金属流星"
+    ],
+    "summary": "延续多路系列进化实验的不死个体，外貌保留了该系列完全体的特征。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=death-x-doruguremon"
+  },
+  "Destromon": {
+    "level": "完全体",
+    "type": "不明",
+    "attribute": "不明",
+    "moves": [
+      "3连装炮",
+      "毁灭爆破",
+      "远程歼灭炮",
+      "化敌为己"
+    ],
+    "summary": "吸收战舰数据后，体型大到能运载战斗人员，也能亲自在目的地进行炮击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=destromon"
+  },
+  "Digitamamon": {
+    "level": "完全体",
+    "type": "完美型",
+    "attribute": "数据种",
+    "moves": [
+      "谜",
+      "恶梦症候群"
+    ],
+    "summary": "所有数码兽以蛋为起点，这种外形似蛋的生命却被视作进化的终点。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=digitamamon"
+  },
+  "Divemon": {
+    "level": "完全体",
+    "type": "水栖型",
+    "attribute": "数据种",
+    "moves": [
+      "片鱼斩",
+      "波纹刃",
+      "液态纱"
+    ],
+    "summary": "顶尖泳手的动作数据赋予它惊人的游速，离开水面还可以用双脚步行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=divemon"
+  },
+  "Doumon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "数据种",
+    "moves": [
+      "咒禁符",
+      "鬼门遁甲"
+    ],
+    "summary": "精研阴阳道的术士，隐于暗处，尤其善用符令与咒语。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=doumon"
+  },
+  "Duramon": {
+    "level": "完全体",
+    "type": "武器型",
+    "attribute": "疫苗种",
+    "moves": [
+      "草斩",
+      "调和"
+    ],
+    "summary": "朝着奔跑尽头所见的新世界前进，即使道路艰难，也一步一步向前。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=duramon"
+  },
+  "Eosmon (Perfect)": {
+    "level": "完全体",
+    "type": "不明",
+    "attribute": "不明",
+    "moves": [
+      "脉动迫压",
+      "六角闪雷",
+      "切断之刃"
+    ],
+    "summary": "前一形态执行任务受阻时会进化，展开透明翼板高速移动，以巨臂排除障碍。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=eosmon_lv5"
+  },
+  "Etemon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "爱心光线",
+      "黑暗死灵球"
+    ],
+    "summary": "来历不明的自封王者，实力惊人，还有传言说它在幕后操纵熊仔兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=etemon"
+  },
+  "Ex-Tyranomon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "疫苗种",
+    "moves": [
+      "漂亮攻击",
+      "黑物质"
+    ],
+    "summary": "真正的本体藏在巨龙兽外形的布偶里，选择这件外套的原因仍是个谜。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ex-tyranomon"
+  },
+  "Fantomon": {
+    "level": "完全体",
+    "type": "幽灵型",
+    "attribute": "病毒种",
+    "moves": [
+      "灵魂收割"
+    ],
+    "summary": "高阶幽灵手持巨大锁镰，胸前垂着眼球状水晶，被它缠上便很难脱身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fantomon"
+  },
+  "Flaremon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "红莲兽王波",
+      "红‧狮子之舞",
+      "痛快之咆哮"
+    ],
+    "summary": "威严的鬃毛与气势令人畏惧，但真正驱使它挺身而出的是对伙伴的关心。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=flaremon"
+  },
+  "Frozomon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "替换式神拳",
+      "除霜刃",
+      "冰冻飞弹"
+    ],
+    "summary": "在积雪区开道并救助遇难者，力气惊人，有时清除障碍的做法也很棘手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=frozomon"
+  },
+  "Fumamon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "燕",
+      "舍利弗",
+      "黄泉召还"
+    ],
+    "summary": "精通风魔流忍术的刺客，既擅长贴身进攻，也善用手里剑远袭。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fumamon"
+  },
+  "Garudamon": {
+    "level": "完全体",
+    "type": "鸟人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "影翼斩"
+    ],
+    "summary": "把正义与自然秩序看得很重，以巨爪和双翼守护大地与风。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=garudamon"
+  },
+  "Garummon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "流星快刀斩",
+      "灼热镭射"
+    ],
+    "summary": "在光纤网络中被发现的光之斗士，凭极速闪过弹雨再逼近敌人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=garummon"
+  },
+  "Ghilliedhumon": {
+    "level": "完全体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "洞悉之眼",
+      "核心射击"
+    ],
+    "summary": "利用全身伪装融入森林，是能在猎物察觉前完成狙击的猎手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ghilliedhumon"
+  },
+  "Gigadramon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "种族灭绝飞弹",
+      "罪恶钢爪"
+    ],
+    "summary": "与超蛇龙兽同期开发，进一步改造后，全副武装的身躯本身就像一种病毒。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gigadramon"
+  },
+  "Gigasmon": {
+    "level": "混合体",
+    "type": "矿物型",
+    "attribute": "可变种",
+    "moves": [
+      "大地怒震",
+      "飓风轰炸"
+    ],
+    "summary": "由土壤与大气物质凝成，高温烧结的外皮为大地巨人提供了保护。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gigasmon"
+  },
+  "Giromon": {
+    "level": "完全体",
+    "type": "机雷型",
+    "attribute": "疫苗种",
+    "moves": [
+      "死亡炸弹"
+    ],
+    "summary": "漂浮着巡视网络，把试图非法闯入的对象当作驱逐目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=giromon"
+  },
+  "Gogmamon": {
+    "level": "完全体",
+    "type": "矿石型",
+    "attribute": "疫苗种",
+    "moves": [
+      "巨人磨碎机",
+      "诅咒反射"
+    ],
+    "summary": "稀少的矿石巨兽常独居深洞，偶尔才把身上的水晶带到洞外。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gogmamon"
+  },
+  "Gold V-dramon": {
+    "level": "装甲体",
+    "type": "幻龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "V疾风矢"
+    ],
+    "summary": "V仔兽借命运装甲化成的金色幻龙，危急关头能爆发究极体级别的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=goldv-dramon"
+  },
+  "Grademon": {
+    "level": "完全体",
+    "type": "战士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神速十字剑",
+      "黄金流星斩"
+    ],
+    "summary": "经常冲在最前方，金色身影与极速双剑为它赢得战名，剑上的诅咒却难以驾驭。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grademon"
+  },
+  "Grappu Leomon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "狮子兽波斩",
+      "旋风涡轮踢"
+    ],
+    "summary": "吸收格斗游戏数据自创招式，手脚的涡轮能高速旋转以变化攻势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grappuleomon"
+  },
+  "Groundramon": {
+    "level": "完全体",
+    "type": "地龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "粉碎绞杀",
+      "兆吨锤之破碎",
+      "千兆碎裂"
+    ],
+    "summary": "背上由翅膀演变的巨臂专司掘土，它通常蜗居在自己挖出的深层隧道。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=groundramon"
+  },
+  "Gusokumon": {
+    "level": "完全体",
+    "type": "甲壳类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "冲击利爪",
+      "鱼群水雷"
+    ],
+    "summary": "栖息在无光海底，只需极少能量就能维持漫长的生命。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gusokumon"
+  },
+  "Gyukimon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "八束染缚",
+      "魔尘葫芦",
+      "千炮土蜘蛛"
+    ],
+    "summary": "牛首蛛身的魔兽，会连续数日跟踪目击者，等到夜间从背后发动袭击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gyukimon"
+  },
+  "Hangyomon": {
+    "level": "完全体",
+    "type": "水栖兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "强袭鱼叉"
+    ],
+    "summary": "穿潜水服的海中居民，性格开朗，作战时利用背后的马达加速穿梭。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hangyomon"
+  },
+  "Helloogarmon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "咆嚎烈炎",
+      "炽热烈爪",
+      "憎恶拥抱"
+    ],
+    "summary": "额上接口释放了神话魔狼的数据，体内魔力也随之失控，蔓延到周围。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=helloogarmon"
+  },
+  "Hippogriffomon": {
+    "level": "完全体",
+    "type": "幻兽型",
+    "attribute": "数据种",
+    "moves": [
+      "高热波"
+    ],
+    "summary": "像由多种动物拼合的猛兽，据说与狮鹫兽有关，却更依赖野性行动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hippogriffomon"
+  },
+  "Hisyaryumon": {
+    "level": "完全体",
+    "type": "兽龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "成龙刃",
+      "纵横车"
+    ],
+    "summary": "额前接口解放了关于龙与武将的战斗数据，全身随之披上闪亮的鳞甲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hisyaryumon"
+  },
+  "Huankunmon": {
+    "level": "完全体",
+    "type": "水栖型",
+    "attribute": "疫苗种",
+    "moves": [
+      "孤笼泡",
+      "冰乱结突",
+      "潮流漩涡"
+    ],
+    "summary": "温厚的湖中巨兽，鳞片坚如数码合金，会守护自己喜爱的清澈水域。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=huankunmon"
+  },
+  "Indaramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "倒逆"
+    ],
+    "summary": "隶属朱雀兽的马形神将，爱夸耀自己，也十分在意鬃毛和尾巴的光泽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=indaramon"
+  },
+  "Jaeger Dorulumon": {
+    "level": "完全体（合体战争）",
+    "type": "兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "白螺旋",
+      "黑指爪"
+    ],
+    "summary": "由独行山兽成长为双足骑士，钻枪负责突破，盾牌既能挡击也能斩切。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yaegerdorurumon"
+  },
+  "Jazarichmon": {
+    "level": "完全体",
+    "type": "机龙型",
+    "attribute": "数据种",
+    "moves": [
+      "螺旋飞刀",
+      "N‧S‧B‧M"
+    ],
+    "summary": "专为空中缠斗而生，能以音速飞行，在数码世界的空战记录极为出众。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jazarichmon"
+  },
+  "Jet Silphymon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "喷射冬季",
+      "终极乱流"
+    ],
+    "summary": "将吸收的风转为飞行动力，能像喷射机一样穿行在天空。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jetsilphymon"
+  },
+  "Jewelbeemon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "尖刺冲击波"
+    ],
+    "summary": "甲壳会随角度改变色泽，既能防身，也让对手难以看清它的格斗动作。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jewelbeemon"
+  },
+  "Jokermon": {
+    "level": "完全体（合体战争）",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "疯狂斩击",
+      "盖亚魔法阵"
+    ],
+    "summary": "常突然介入战场，从死角击倒能影响局势的关键目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jokermon"
+  },
+  "Jyagamon": {
+    "level": "完全体",
+    "type": "植物型",
+    "attribute": "疫苗种",
+    "moves": [
+      "马铃薯碎击"
+    ],
+    "summary": "伪装成马铃薯避敌，平日只喜欢吃睡，其实隐藏着出人意料的战斗能力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jyagamon"
+  },
+  "Kaiser Leomon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "黑轰雷",
+      "漆黑之王"
+    ],
+    "summary": "摆脱诅咒后显现的暗之兽斗士，是黑鹰兽所对应的真正姿态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kaiserleomon"
+  },
+  "Kongoumon": {
+    "level": "装甲体",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "铁炮"
+    ],
+    "summary": "奇迹装甲赋予它金色的金属身躯，六只手既可战斗，也能执行神事。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kongoumon"
+  },
+  "Kumbhiramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "食虫者"
+    ],
+    "summary": "玄武兽麾下的鼠形神将，学识足以和主人一同探讨禅问。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kumbhiramon"
+  },
+  "Kyukimon": {
+    "level": "完全体",
+    "type": "妖兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "刀刃龙卷风",
+      "三连星"
+    ],
+    "summary": "全身毛发都是利刃，疾奔时如同裹着刀锋的旋风掠过。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kyukimon"
+  },
+  "Lamortmon": {
+    "level": "完全体",
+    "type": "兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "灾祸爪",
+      "破击砍伐",
+      "风牙烈卷刃",
+      "豪怨毁永斩"
+    ],
+    "summary": "潜藏的野性在这个阶段尽数释放，对敌意尤其敏感，一受挑衅就会猛扑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lamortmon"
+  },
+  "Lavogaritamon": {
+    "level": "完全体",
+    "type": "岩龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "融化炸裂",
+      "野性爆风"
+    ],
+    "summary": "巨翼足以托起沉重身躯，强健的双脚便于站稳，平时潜伏于活火山熔岩层。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lavogaritamon"
+  },
+  "Lilamon": {
+    "level": "完全体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "丁香骤雨",
+      "美丽的一击",
+      "节拍花粉"
+    ],
+    "summary": "长得像紫丁香，性情天真，带毒的叶片与掌管生死的传说却为它增添神秘色彩。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lilamon"
+  },
+  "Loader Liomon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "钻孔暴风",
+      "装载晨星"
+    ],
+    "summary": "工程机械图纸与兽类数据意外融合，鬃毛化作凿岩机，适合挖隧道和采矿。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=loaderleomon"
+  },
+  "Locomon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "数据种",
+    "moves": [
+      "蒸气炸弹",
+      "车轮磨床"
+    ],
+    "summary": "沿网络运输数据的蒸汽火车，持续向前行驶就是它生活的意义。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=locomon"
+  },
+  "Mach Gaogamon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "迦奥迦台风",
+      "胜利拳击",
+      "燃烧大炮"
+    ],
+    "summary": "背上火箭只能短时间推进，却足以靠瞬间爆发接近目标，击中后迅速脱离。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=machgaogamon"
+  },
+  "Majiramon": {
+    "level": "完全体",
+    "type": "圣龙型",
+    "attribute": "数据种",
+    "moves": [
+      "刺穿"
+    ],
+    "summary": "青龙兽麾下的龙形神将，做事先算利害，看不到收益便不肯出力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=majiramon"
+  },
+  "Makuramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "数据种",
+    "moves": [
+      "恐怖"
+    ],
+    "summary": "白虎兽麾下的猴形神将，少说话，也很难从它脸上读出心思。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=makuramon"
+  },
+  "Mamemon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "微笑炸弹"
+    ],
+    "summary": "在严酷环境中成长，看似小巧可爱，出手时破坏力却十分惊人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mamemon"
+  },
+  "Mametyramon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "豆豆撕咬1000",
+      "头盔金臂勾"
+    ],
+    "summary": "小身体浓缩了巨龙兽的数据，凶猛程度使它赢得了小暴君的名号。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mametyramon"
+  },
+  "Mammon": {
+    "level": "完全体",
+    "type": "古代兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "长牙强袭",
+      "冻原吐息"
+    ],
+    "summary": "古代数据曾压缩封存在冰雪地带，气候变暖后，这只长毛巨兽才重新现身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mammon"
+  },
+  "Manticoremon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "三位一体福音",
+      "强酸注入"
+    ],
+    "summary": "执着于猎取病毒种的核心，天使系数码兽利用这个习性来引导它。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=manticoremon"
+  },
+  "Marin Chimairamon": {
+    "level": "完全体",
+    "type": "合成型",
+    "attribute": "疫苗种",
+    "moves": [
+      "波赛顿涡旋",
+      "水流毒蛇"
+    ],
+    "summary": "由多种水栖数码兽的部件合成，制造技术似与奇美拉兽同源。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=marinchimairamon"
+  },
+  "Marin Devimon": {
+    "level": "完全体",
+    "type": "水栖兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "罪恶黑墨"
+    ],
+    "summary": "长期独居深海，只留下憎恶的情感，为了取胜甚至不惜使出卑劣手段。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=marindevimon"
+  },
+  "Master Tyranomon": {
+    "level": "完全体",
+    "type": "恐龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "王者之焰"
+    ],
+    "summary": "历经战斗的巨龙兽留下满身伤痕，也承担起磨炼族中后辈的职责。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mastertyranomon"
+  },
+  "Matadrmon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "万千之箭",
+      "舞武独缲",
+      "蝶绝喇叭蹴"
+    ],
+    "summary": "源自博物馆的舞蹈数据库，这位吸血格斗家以衣摆和自创舞步扰乱对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=matadrmon"
+  },
+  "Mega Seadramon": {
+    "level": "完全体",
+    "type": "水栖型",
+    "attribute": "数据种",
+    "moves": [
+      "轰雷枪"
+    ],
+    "summary": "文件夹大陆附近的严苛环境迫使海龙兽壮大体格，并强化头部外壳。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=megaseadramon"
+  },
+  "Megadramon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "种族灭绝攻击",
+      "究极斩切"
+    ],
+    "summary": "被人为植入破坏程序的黑暗生化龙，完全体的力量围绕摧毁目标而设计。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=megadramon"
+  },
+  "Megalo Growmon (Orange)": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "双刃",
+      "原子爆焰"
+    ],
+    "summary": "数据种古拉兽成长的橙色重装形态，双推进器让它也能参与空战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=megalograwmon_orange"
+  },
+  "Mephismon": {
+    "level": "完全体",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑色安息日",
+      "死亡之云"
+    ],
+    "summary": "启示录兽残留的灭世意念化为公羊形的堕天使，继承了毁灭生命的执念。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mephismon"
+  },
+  "Mermaimon": {
+    "level": "完全体",
+    "type": "水栖兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "魅惑掠夺",
+      "北十字炸击"
+    ],
+    "summary": "出没在寒冷海域，最擅长用婉转歌声让听众入迷。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mermaimon"
+  },
+  "Metal Greymon (2010)": {
+    "level": "完全体（合体战争）",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "三叉戟腕击",
+      "究极破坏炮"
+    ],
+    "summary": "暴龙兽的近战能力与铠甲鸟龙兽的装甲结合，形成强化突击的战术形态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgreymon"
+  },
+  "Metal Greymon: Alterous Mode": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "正电子冲击波",
+      "变动刀刃",
+      "究极破坏炮",
+      "三叉戟腕击",
+      "究极风暴"
+    ],
+    "summary": "多次激战后在原有装甲上继续改造右臂，以应对越来越强的对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgreymon_alter"
+  },
+  "Metal Mamemon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "能量炸弹"
+    ],
+    "summary": "看起来仍像小巧的豆豆兽，实际上绝大部分身体已经接受机械改造。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalmamemon"
+  },
+  "Metal Tyranomon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "究极破坏炮Ⅱ",
+      "核子雷射光"
+    ],
+    "summary": "与针对空战设计的生化龙不同，这个改造型以厚重身躯专司陆地迎击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metaltyranomon"
+  },
+  "Metallife Kuwagamon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "追踪雷射",
+      "放射刃"
+    ],
+    "summary": "古加兽的武装亚种，人形身体令它能在硬甲保护下施展敏捷格斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metallifekuwagamon"
+  },
+  "Mihiramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "数据种",
+    "moves": [
+      "困惑"
+    ],
+    "summary": "青龙兽麾下的虎形神将，行事鲁莽，却很善于判断地形来争取优势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mihiramon"
+  },
+  "Monzaemon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "疫苗种",
+    "moves": [
+      "爱心一击"
+    ],
+    "summary": "看似普通的熊布偶，背后却有一条拉链，让人猜测里面究竟藏着什么。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=monzaemon"
+  },
+  "Mummymon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "蛇型绷带",
+      "死灵恐惧"
+    ],
+    "summary": "全身缠着绷带，能呼唤并操纵数码兽消亡后残留的数据。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mummymon"
+  },
+  "Nanomon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "插入式炸弹"
+    ],
+    "summary": "原为修复故障电脑的小型机械，思考回路被病毒破坏后失去了控制。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=nanomon"
+  },
+  "Neo Devimon": {
+    "level": "完全体",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "罪恶之爪"
+    ],
+    "summary": "被人为强化的恶魔兽，意志也受制于改造者，面具则用来压抑力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=neodevimon"
+  },
+  "Oboromon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "千万太刀",
+      "罗烧门",
+      "幽玄"
+    ],
+    "summary": "游荡墓地的幽灵战士，极端执着于胜利，遇到更强的对手也不肯退却。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=oboromon"
+  },
+  "Okuwamon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "亚米加剪刀臂"
+    ],
+    "summary": "在古加兽的基础上强化防御，触角更容易找出目标，夹钳也更加精准。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=okuwamon"
+  },
+  "Oleamon": {
+    "level": "完全体",
+    "type": "食虫植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "邪异美宴",
+      "叶刃碎斩"
+    ],
+    "summary": "花香专门吸引昆虫数码兽，等猎物靠近便用舌头将其捕获。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=oleamon"
+  },
+  "Omega Shoutmon": {
+    "level": "完全体（合体战争）",
+    "type": "龙人型",
+    "attribute": "数据种",
+    "moves": [
+      "重金属火神炮",
+      "胜利倾斜",
+      "劲爆摇滚之魂",
+      "剧烈冲击",
+      "奥米加融合"
+    ],
+    "summary": "高吼兽释放炽热斗志，在奥米加兽赋予的进化力量下获得新形态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=omegashoutmon"
+  },
+  "Orochimon": {
+    "level": "完全体",
+    "type": "魔龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "酒气",
+      "天丛云"
+    ],
+    "summary": "八颗龙头中只有中央的黑头是本体，其余七颗借来迷惑敌人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=orochimon"
+  },
+  "Pajiramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "火炎"
+    ],
+    "summary": "朱雀兽麾下的羊形神将，性情冷静，与其他神将疏远，却能支配梦境。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pajiramon"
+  },
+  "Pandamon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "数据种",
+    "moves": [
+      "动物爪子"
+    ],
+    "summary": "自认为是独行者，外表冷淡粗鲁，心里却羡慕熊仔兽受欢迎的样子。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pandamon"
+  },
+  "Panjyamon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "冰兽拳"
+    ],
+    "summary": "为守护正义而在极寒地带锻炼的狮子兽，把寒气融入拳法之中。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=panjyamon"
+  },
+  "Panjyamon X": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "冰兽拳",
+      "雪花火"
+    ],
+    "summary": "X抗体让这头白狮的攻势更加冷峻，手中的秘银战斧甚至能劈开冰山。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=panjyamon_x"
+  },
+  "Parrotmon": {
+    "level": "完全体",
+    "type": "巨鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "音速毁灭者",
+      "妙尔尼尔轰雷"
+    ],
+    "summary": "从时空缝隙误入这个世界的巨鸟，脚爪有力，头脑冷静，平时不爱争斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=parrotmon"
+  },
+  "Peacockmon": {
+    "level": "装甲体",
+    "type": "机械型",
+    "attribute": "自由种",
+    "moves": [
+      "彩虹飞雨"
+    ],
+    "summary": "少数鸟形个体借奇迹装甲才能达到的机械形态，出现概率很低。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=peacockmon"
+  },
+  "Petaldramon": {
+    "level": "混合体",
+    "type": "植物型",
+    "attribute": "可变种",
+    "moves": [
+      "树叶镟风",
+      "万千荆棘"
+    ],
+    "summary": "怪树兽表面的嫩芽迅速长大，覆盖了巨蜥般的身躯，表情依旧难以解读。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=petaldramon"
+  },
+  "Phelesmon": {
+    "level": "完全体",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑色雕像",
+      "恶魔呼啸"
+    ],
+    "summary": "以贵族形象示人的堕天使，据说会满足许愿者的愿望，再取走其灵魂。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=phelesmon"
+  },
+  "Piccolomon": {
+    "level": "完全体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "位元炸弹"
+    ],
+    "summary": "能够诵读异次元的高级程序，以近似魔法的方式穿梭在不同时间与空间。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=picklemon"
+  },
+  "Piranimon": {
+    "level": "完全体",
+    "type": "水栖型",
+    "attribute": "病毒种",
+    "moves": [
+      "残酷邀请",
+      "灾难之钳"
+    ],
+    "summary": "成群狩猎，头部外骨骼为下颚提供支撑，让一口咬合产生惊人力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=piranimon"
+  },
+  "Pistmon": {
+    "level": "完全体",
+    "type": "植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "荆棘射撃",
+      "绯红孢子",
+      "致命踏频"
+    ],
+    "summary": "公路单车训练数据与植物融合而生，身体虽连着车轮，原地也能站稳。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pistmon"
+  },
+  "Pucchiemon": {
+    "level": "装甲体",
+    "type": "妖精型",
+    "attribute": "自由种",
+    "moves": [
+      "爱心光束"
+    ],
+    "summary": "温柔装甲孕育的小妖精喜欢被摸头、聊悄悄话，碰它的尾巴却会惹恼它。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pucchiemon"
+  },
+  "Pucchiemon (Green)": {
+    "level": "装甲体",
+    "type": "妖精型",
+    "attribute": "自由种",
+    "moves": [
+      "爱心光束"
+    ],
+    "summary": "这种绿色个体非常罕见，温柔装甲带来的力量能平息对手的情绪，让争斗自然停下来。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pucchiemon-green"
+  },
+  "Pumpmon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "数据种",
+    "moves": [
+      "不给糖就捣蛋"
+    ],
+    "summary": "传说万圣节出现的病毒发生变异，成了这只顶着南瓜脑袋的布偶。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pumpmon"
+  },
+  "Raihimon": {
+    "level": "混合体",
+    "type": "战士型",
+    "attribute": "可变种",
+    "moves": [
+      "黑定理",
+      "红十字架"
+    ],
+    "summary": "继承黑暗之力的斗士，行动隐秘，几乎没有目击者能描述它战斗的样子。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raihimon"
+  },
+  "Raiji Ludomon": {
+    "level": "完全体",
+    "type": "防具型",
+    "attribute": "数据种",
+    "moves": [
+      "闪电重击",
+      "火箭飞刀"
+    ],
+    "summary": "机械化让盾牌更坚固，也获得飞行能力，代价是少了从前的敏捷。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raijiludomon"
+  },
+  "Rapidmon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "疾速火力",
+      "黄金三角"
+    ],
+    "summary": "从加鲁哥兽进化的猎犬，耳形雷达使它能在黑暗中高速追踪对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rapidmon"
+  },
+  "Rare Raremon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "消化",
+      "腐朽"
+    ],
+    "summary": "机械化勉强维持了生命，但身体不断溃散重组，刚长出的五官也会消失。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rareraremon"
+  },
+  "Rebellimon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "征服飞弹",
+      "极限摧毁"
+    ],
+    "summary": "吸收废零件从绝境中存活，装着高功率引擎，仍在寻找更强的部件。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rebellimon"
+  },
+  "Regulusmon": {
+    "level": "完全体",
+    "type": "邪龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "死咬裂盾",
+      "悲光刺击",
+      "绝境穿刺",
+      "幽深吞噬"
+    ],
+    "summary": "以恐惧与愤怒支配他者，虽为完全体，力量已经足以与破灭魔龙兽相比。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=regulusmon"
+  },
+  "Rhino Kabuterimon": {
+    "level": "混合体",
+    "type": "昆虫型",
+    "attribute": "可变种",
+    "moves": [
+      "聚光暴风",
+      "轰雷镭射"
+    ],
+    "summary": "继承雷之力，巨大身体包覆沉重甲壳，远看很容易被误认作恐龙。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rhinokabuterimon"
+  },
+  "Rhinomon": {
+    "level": "装甲体",
+    "type": "哺乳类型",
+    "attribute": "自由种",
+    "moves": [
+      "无限之光",
+      "原子爆破"
+    ],
+    "summary": "奇迹装甲化作覆盖全身的镜面数码合金，厚重外壳能抵御物理冲击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rhinomon"
+  },
+  "Rize Greymon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "三叉戟左轮",
+      "进昇毁灭击",
+      "强固打击"
+    ],
+    "summary": "庞大的半机械身躯仍能升空，左臂的巨型转轮炮兼具强大威力与后坐力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rizegreymon"
+  },
+  "Sagittarimon": {
+    "level": "装甲体",
+    "type": "幻兽型",
+    "attribute": "自由种",
+    "moves": [
+      "审判弓箭"
+    ],
+    "summary": "借希望装甲进化的罕见人马，被视作人马兽一族的上位种。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sagittarimon"
+  },
+  "Sistermon Noir": {
+    "level": "成熟期",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "米奇枪弹",
+      "神佑枪火",
+      "大修女十字"
+    ],
+    "summary": "戴着黑猫头巾的姐姐，常以开朗性格活跃气氛，也受托照顾哈克兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sistermonnoir"
+  },
+  "Sandiramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗鉾"
+    ],
+    "summary": "朱雀兽麾下的蛇形神将，性情狡猾残忍，喜欢缓慢逼迫对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sandiramon"
+  },
+  "Savior Hackmon": {
+    "level": "完全体",
+    "type": "龙人型",
+    "attribute": "数据种",
+    "moves": [
+      "抵抗突袭",
+      "流星烈焰",
+      "三叉戟剑"
+    ],
+    "summary": "在一次次相遇、离别与战斗中成长，愿以自身武力介入无休止的纷争。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=saviorhuckmon"
+  },
+  "Scorpiomon": {
+    "level": "完全体",
+    "type": "昆虫型",
+    "attribute": "数据种",
+    "moves": [
+      "黑出",
+      "剧毒矛枪"
+    ],
+    "summary": "悄悄绕到目标背后，用尾针注入剧毒，因此得名沙漠暗杀者。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=scorpiomon"
+  },
+  "Sephirothmon": {
+    "level": "混合体",
+    "type": "突然变异型",
+    "attribute": "可变种",
+    "moves": [
+      "隆隆混合数(1-10)"
+    ],
+    "summary": "钢之斗士的化身，以近似机械的冷静分析敌人，锁定弱点后精准出击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sephirothmon"
+  },
+  "Shakkoumon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "自由种",
+    "moves": [
+      "和御魂",
+      "荒御魂"
+    ],
+    "summary": "甲龙兽与天使兽合体而成，银色身体与白翼让人联想到古代降临的天使。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shakkoumon"
+  },
+  "Shootmon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "炮弹发射器",
+      "狂野投掷",
+      "监禁回合"
+    ],
+    "summary": "各类球赛的数据汇合而成，肩上扛着能发射不同球种的炮，四处推广运动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shootmon"
+  },
+  "Shutumon": {
+    "level": "混合体",
+    "type": "鸟人型",
+    "attribute": "可变种",
+    "moves": [
+      "吉尔伽美什切斩",
+      "苦痛之风"
+    ],
+    "summary": "继承风之力量，看似成熟冷淡，真实个性却像风一样任性难料。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shutumon"
+  },
+  "Silphymon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "自由种",
+    "moves": [
+      "冲上云霄",
+      "音速双冲击"
+    ],
+    "summary": "天鹰兽与迪路兽融合后具有非凡腿力，跳上高空便能张臂滑翔。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=silphymon"
+  },
+  "Sinduramon": {
+    "level": "完全体",
+    "type": "圣鸟型",
+    "attribute": "数据种",
+    "moves": [
+      "物质流"
+    ],
+    "summary": "白虎兽麾下的鸡形神将，酷爱闲谈和争辩，往往故意说话挑衅。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sinduramon"
+  },
+  "Sirenmon": {
+    "level": "完全体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "第一曲《复调》",
+      "第二曲《咏唱调》",
+      "第三曲《卡农》"
+    ],
+    "summary": "歌声横跨八个八度，外形兼有鱼鸟特征，无论天上海中都能听到它歌唱。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sirenmon"
+  },
+  "Skull Baluchimon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "数据种",
+    "moves": [
+      "坟墓之骨",
+      "致命恐惧"
+    ],
+    "summary": "以巨型哺乳类化石和数种伪造数据重构的骨兽，行动只靠神经反射。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=skullbaluchimon"
+  },
+  "Skull Greymon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "湮没猎鸟"
+    ],
+    "summary": "肉体已经消亡，对战斗的执念却支撑着骨架继续活动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=skullgreymon"
+  },
+  "Skull Satamon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "堕落骨爪"
+    ],
+    "summary": "执意追求破坏的堕天使坠入黑暗区域，黑暗之力进一步凝聚为骸骨姿态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=skullsatamon"
+  },
+  "Soloogarmon": {
+    "level": "完全体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "日珥雷射",
+      "灭世怒吼",
+      "嫌忌狂怒"
+    ],
+    "summary": "成功驾驭了核心中的魔狼数据，护甲内侧刻有特殊语言写成的系统代码。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=soloogarmon"
+  },
+  "Splashmon": {
+    "level": "完全体（合体战争）",
+    "type": "水栖兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "恶毒军团",
+      "超水压炮",
+      "水珠溺杀",
+      "水虎台风（真实形态）"
+    ],
+    "summary": "可在液体之间流动，还能变成人或数码兽，为自己的军团刺探情报。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=splashmon"
+  },
+  "Stiffilmon": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "千兆绯红俯冲",
+      "朱红涡旋"
+    ],
+    "summary": "少数将针毛锻炼到极致的个体，毛发硬如红数码合金，可兼作护盾与武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=stiffilmon"
+  },
+  "Super Starmon": {
+    "level": "完全体",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "哈雷风暴"
+    ],
+    "summary": "星星兽进化后盛装登场，戴着墨镜乔装，心里却把自己当作超级明星。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=superstarmon"
+  },
+  "Tankdramon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "奋发加农炮",
+      "爆风格林炮"
+    ],
+    "summary": "机械化旅团的前线重装单位，以强大火力同时压制众多目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tankdramon"
+  },
+  "Taomon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "数据种",
+    "moves": [
+      "梵笔闪"
+    ],
+    "summary": "擅长符令、咒术与暗器的阴阳师，能依战况灵活改变施术方式。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=taomon"
+  },
+  "Tempomon": {
+    "level": "完全体",
+    "type": "鸟人型",
+    "attribute": "数据种",
+    "moves": [
+      "节奏艺术",
+      "咆哮冲击波",
+      "上拍旋风"
+    ],
+    "summary": "诞生于舞曲数据，连出招都带节拍，从快舞到抒情曲都能配合。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tempomon"
+  },
+  "Thetismon": {
+    "level": "完全体",
+    "type": "水栖兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "麻痹碎击",
+      "巨鎚电击",
+      "黏合世界",
+      "带毒酵素"
+    ],
+    "summary": "最初在网络之海的深沟被记录，会让自己的广阔领地保持安宁。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=thetismon"
+  },
+  "Toropiamon": {
+    "level": "完全体",
+    "type": "植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "花瓣杀戮",
+      "热带毒气"
+    ],
+    "summary": "吸收不同树木与果实的数据后色彩鲜艳，混杂的果香浓到难以忽略。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=toropiamon"
+  },
+  "Triceramon": {
+    "level": "完全体",
+    "type": "角龙型",
+    "attribute": "数据种",
+    "moves": [
+      "三角突击"
+    ],
+    "summary": "双足行走的植食恐龙，头角、强壮身躯与坚硬外皮让它攻守兼备。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=triceramon"
+  },
+  "Tyilinmon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "疾风天翔剑",
+      "迅速之心得",
+      "改心之波动"
+    ],
+    "summary": "据说自创世时便已存在，力量足以抗衡究极体，本性却厌恶争斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tyilinmon"
+  },
+  "Vajramon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "障害"
+    ],
+    "summary": "玄武兽麾下的牛形武者，重视道义，以磨炼身心作为自己的修行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vajramon"
+  },
+  "Valvemon": {
+    "level": "完全体",
+    "type": "机械型",
+    "attribute": "数据种",
+    "moves": [
+      "疯狂脉动",
+      "八边形攻击"
+    ],
+    "summary": "庞大车体内部足以容纳四十只数码兽，承担将部队送到作战地点的任务。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=valvemon"
+  },
+  "Vamdemon": {
+    "level": "完全体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "夜魔飞袭"
+    ],
+    "summary": "原先是破坏数据的病毒，借黑暗法术复苏后，成为统领不死者的强者。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vamdemon"
+  },
+  "Velgrmon": {
+    "level": "混合体",
+    "type": "巨鸟型",
+    "attribute": "可变种",
+    "moves": [
+      "区域封灭",
+      "暗黑领主"
+    ],
+    "summary": "黑暗斗士力量所成的巨大异鸟，怪异身影使它有了吞噬亡者的传说。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=velgrmon"
+  },
+  "Vermillimon": {
+    "level": "完全体",
+    "type": "铠龙型",
+    "attribute": "数据种",
+    "moves": [
+      "火山强袭S",
+      "强硬突撞"
+    ],
+    "summary": "生活在火山附近的角龙进化而成，铠甲般的皮肤兼具硬度与耐热性。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vermillimon"
+  },
+  "Vikaralamon": {
+    "level": "完全体",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "野猪攻击"
+    ],
+    "summary": "玄武兽麾下的猪形神将，习惯带着冷笑旁观事态，很少表露立场。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vikaralamon"
+  },
+  "Volcamon": {
+    "level": "完全体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "大霹雳之音",
+      "大霹雳擒抱"
+    ],
+    "summary": "情绪高涨时背部火山会喷发，庞大的身躯与力量使它成为猿猴兽的劲敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=volcamon"
+  },
+  "Vritramon": {
+    "level": "混合体",
+    "type": "魔龙型",
+    "attribute": "可变种",
+    "moves": [
+      "日冕冲击波",
+      "烈焰风暴"
+    ],
+    "summary": "耐热表皮让它能穿过熔岩，还会用瞬间爆发的强焰扑灭火势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vritramon"
+  },
+  "Vulturemon": {
+    "level": "完全体",
+    "type": "鸟人型",
+    "attribute": "病毒种",
+    "moves": [
+      "荒漠之镰",
+      "沙漠之镰",
+      "凋零之翼"
+    ],
+    "summary": "习惯优先考虑自身利益，即使身处沙尘暴，也能靠敏锐目力击中目标。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vulturemon"
+  },
+  "Waru Monzaemon": {
+    "level": "完全体",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "心碎一击"
+    ],
+    "summary": "与熊仔兽截然不同的凶脸玩偶，和钢铁猿猴兽交好，还曾送它同款布偶。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=warumonzaemon"
+  },
+  "Waru Seadramon": {
+    "level": "完全体",
+    "type": "水栖型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗漩涡",
+      "邪恶冰柱",
+      "奇特迷雾"
+    ],
+    "summary": "以头上的刃角操纵黑暗力量，追逐猎物时比其他海龙兽更执拗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=waruseadramon"
+  },
+  "Were Garurumon (Black)": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "凯撒锐爪"
+    ],
+    "summary": "病毒种加鲁鲁兽直立行走后速度有所下降，换来了双臂挥爪的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=weregarurumon_black"
+  },
+  "Were Garurumon: Saggitarius Mode": {
+    "level": "完全体",
+    "type": "兽人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "斗宿重击",
+      "箕宿射击",
+      "凯撒锐爪"
+    ],
+    "summary": "机翼推进器弥补了双足形态的速度损失，同时赋予飞行和远程射击能力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=waregarurumon_sagittarius"
+  },
+  "Whamon": {
+    "level": "完全体",
+    "type": "水栖哺乳类型",
+    "attribute": "疫苗种",
+    "moves": [
+      "大海啸"
+    ],
+    "summary": "生活在深海，身体庞大到普通电脑无法处理构成它的全部数据。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=whamon"
+  },
+  "Wingdramon": {
+    "level": "完全体",
+    "type": "天龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "爆炎音速吐息",
+      "爆破音速枪",
+      "飞翼爆发"
+    ],
+    "summary": "翼鳞能抵消重力，即使不拍动翅膀也能长留天空，极少落地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wingdramon"
+  },
+  "Wisemon": {
+    "level": "完全体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "潘朵拉对话",
+      "永恒涅盘"
+    ],
+    "summary": "以书本为依托改变姿态，可以在与书相连的各个时空中现身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wisemon"
+  },
+  "Yatagaramon": {
+    "level": "完全体",
+    "type": "妖鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "瓮布都神",
+      "羽黑"
+    ],
+    "summary": "黑羽三足，看起来不祥，传说中却会为被选中的人引路。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yatagaramon"
+  },
+  "Zamielmon": {
+    "level": "完全体（合体战争）",
+    "type": "魔人型",
+    "attribute": "数据种",
+    "moves": [
+      "猎头射击",
+      "弓斩",
+      "猎足射击",
+      "箭头长矛",
+      "湍流箭",
+      "环球射击"
+    ],
+    "summary": "统率善于伪装为草地与林海的部下，尤其重视冷静调度和出其不意。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zamielmon"
+  },
+  "Zanmetsumon": {
+    "level": "完全体",
+    "type": "兽龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "伍连断灵斩",
+      "伍重螺旋断",
+      "狱门缚"
+    ],
+    "summary": "只为磨炼剑术而四处旅行，四只手加上一条尾巴能从各个方向挥动五把刀。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zanmetsumon"
+  },
+  "Zudomon": {
+    "level": "完全体",
+    "type": "海兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "重鎚火花"
+    ],
+    "summary": "由海狮兽成长为双足战士，用从对手身上取得的皮和壳亲手制作护具。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zudomon"
+  },
+  "Lucemon: Falldown Mode": {
+    "level": "完全体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "迷失乐园",
+      "生死交错"
+    ],
+    "summary": "兼具神圣与邪恶力量，曾在超古代发动叛乱，之后与其他魔王一同被封印。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rucemonfalldownmode"
+  },
+  "Lady Devimon": {
+    "level": "完全体",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗波",
+      "剧毒"
+    ],
+    "summary": "体内的黑暗力量纯度极高，强大到很少有人能长期在个人设备中培育它。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ladydevimon"
+  },
+  "War Greymon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "盖亚能量炮",
+      "神圣龙卷风"
+    ],
+    "summary": "暴龙兽系达到究极阶段的龙人战士，用数码合金铠甲兼顾防护与机动性。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=wargreymon"
+  },
+  "Blitz Greymon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "等离子刑柱",
+      "雷电推进器",
+      "电力防护"
+    ],
+    "summary": "搭载电热武装的龙战士，能在近身重击中叠加电流以突破防守。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blitzgreymon"
+  },
+  "Victory Greymon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "龙兽破碎剑",
+      "三叉戟盖亚",
+      "胜利冲击"
+    ],
+    "summary": "身披数码合金铠甲，能自如挥动巨大重剑，用独特剑术迎战强敌。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=victorygreymon"
+  },
+  "Metal Garurumon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "绝对冷冻气",
+      "加鲁鲁战斧",
+      "优雅十字冻结者"
+    ],
+    "summary": "全身几乎金属化却仍然敏捷，鼻尖的瞄准器配合散布全身的隐藏武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgarurumon"
+  },
+  "Seraphimon": {
+    "level": "究极体",
+    "type": "炽天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "七重天堂",
+      "圣约"
+    ],
+    "summary": "穿银白铠甲、长有十片金翼，位居天使系顶点，担任众天使的统领。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=seraphimon"
+  },
+  "Holydramon": {
+    "level": "究极体",
+    "type": "圣龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神圣火焰"
+    ],
+    "summary": "如天空王者般的神兽，平日栖身何处成谜，只有极少的目击记录。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=holydramon"
+  },
+  "Rosemon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "荆棘之鞭",
+      "蔷薇突刺剑",
+      "禁断诱惑"
+    ],
+    "summary": "蔷薇般的花草女王，希望永远保持美貌，也有与自信相称的战力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rosemon"
+  },
+  "Rosemon: Burst Mode": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "慈爱",
+      "诱惑之唇",
+      "提法雷特"
+    ],
+    "summary": "爆裂进化让它短暂发挥极限力量，围绕身体的爱与美的气场能化为披风。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rosemonburstmode"
+  },
+  "Shine Greymon": {
+    "level": "究极体",
+    "type": "光龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "辉煌爆破",
+      "闪光喷射",
+      "大地暴龙剑"
+    ],
+    "summary": "以日光储备能量，展开巨翼就能将蓄积的光集中释放。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shinegreymon"
+  },
+  "Imperialdramon: Dragon Mode": {
+    "level": "究极体",
+    "type": "古代龙型",
+    "attribute": "自由种",
+    "moves": [
+      "百万屠杀"
+    ],
+    "summary": "古代便已存在的究极龙，体内潜藏的能力还可能借其他形态进一步释放。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=imperialdramondragonmode"
+  },
+  "Ulforce V-dramon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "闪光V字斩"
+    ],
+    "summary": "古代预言提到的圣骑士之一，以守护网络的皇家骑士身份闻名。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ulforcevdramon"
+  },
+  "Gran Kuwagamon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "次元剪刀"
+    ],
+    "summary": "古加兽一系的究极形态，以险恶性情闻名，在栖息地与它相遇尤其危险。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grankuwagamon"
+  },
+  "Grandis Kuwagamon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "大杀手",
+      "巨大剪刀臂"
+    ],
+    "summary": "只有少数强大的巨大古加兽能达到这个形态，即使在族群中也极为罕见。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grandiskuwagamon"
+  },
+  "Achillesmon": {
+    "level": "究极体",
+    "type": "兽人型",
+    "attribute": "病毒种",
+    "moves": [
+      "狂风",
+      "小行星",
+      "无情之枪"
+    ],
+    "summary": "钻研各地竞技至极致，即使身心技巧趋于完备，也坚持训练而不自满。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=achillesmon"
+  },
+  "Amphimon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "冰晶冻击",
+      "水刃斩",
+      "雷电重击",
+      "伞盾防御"
+    ],
+    "summary": "全身甲胄能承受深海压力，平时巡游网络之海，与各地海洋居民交好。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=amphimon"
+  },
+  "Ancient Beatmon": {
+    "level": "究极体",
+    "type": "古代昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "灾难轰雷",
+      "万亿爆破"
+    ],
+    "summary": "掌握雷的古代十斗士，巨躯兼有独角仙和锹形虫等多种昆虫特征。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientbeatmon"
+  },
+  "Ancient Garurumon": {
+    "level": "究极体",
+    "type": "古代兽型",
+    "attribute": "数据种",
+    "moves": [
+      "锐利双刃",
+      "绝对零度"
+    ],
+    "summary": "传说中拯救古代世界的光之斗士，在最早一批究极体中以耀眼兽形闻名。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientgarurumon"
+  },
+  "Ancient Greymon": {
+    "level": "究极体",
+    "type": "古代龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "盖亚龙卷风",
+      "奥米加爆发"
+    ],
+    "summary": "最早的究极体之一，身为古代火之斗士，其力量据传超过许多现代究极体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientgreymon"
+  },
+  "Ancient Irismon": {
+    "level": "究极体",
+    "type": "古代鸟人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "风暴凝视",
+      "虹之交响曲"
+    ],
+    "summary": "风之十斗士拥有金色羽翼，飞行时全身呈现彩虹般的色泽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientirismon"
+  },
+  "Ancient Megatheriumon": {
+    "level": "究极体",
+    "type": "古代兽型",
+    "attribute": "数据种",
+    "moves": [
+      "极寒暴风雪",
+      "巨型除雪机"
+    ],
+    "summary": "古代冰之斗士，在极低温下仍能凭勇气与强健身体继续战斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientmegatheriumon"
+  },
+  "Ancient Mermaimon": {
+    "level": "究极体",
+    "type": "古代水栖兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "巨大漩涡",
+      "冰晶狂涛"
+    ],
+    "summary": "水之十斗士，同时也是网络之海的守护者，那片海被视作数码兽的发源地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientmermaimon"
+  },
+  "Ancient Sphinxmon": {
+    "level": "究极体",
+    "type": "古代幻兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗冲击波",
+      "死灵日蚀"
+    ],
+    "summary": "诞生于黑暗的古代十斗士之一，代表创世早期究极体中的暗之力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientsphinkmon"
+  },
+  "Ancient Troiamon": {
+    "level": "究极体",
+    "type": "古代植物型",
+    "attribute": "数据种",
+    "moves": [
+      "厄珀俄斯机关",
+      "奇袭大炮"
+    ],
+    "summary": "古代木之斗士的身躯格外巨大，木马般的内部还藏着机关。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancienttroiamon"
+  },
+  "Ancient Volcamon": {
+    "level": "究极体",
+    "type": "古代矿物型",
+    "attribute": "病毒种",
+    "moves": [
+      "原子轰炸",
+      "超新星"
+    ],
+    "summary": "土之十斗士，巨大的体魄即使在古代究极体中也以力量著称。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientvolcamon"
+  },
+  "Ancient Wisemon": {
+    "level": "究极体",
+    "type": "古代突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "拉普拉斯之魔",
+      "古神之印"
+    ],
+    "summary": "在古代十斗士中掌握钢之力量，最令人敬畏的武器却是过人的智慧。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ancientwisetmon"
+  },
+  "Anubimon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "金字塔之力",
+      "阿米特"
+    ],
+    "summary": "看守黑暗区域，数码兽消亡后抵达此处的数据都在它的监督下。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=anubimon"
+  },
+  "Arcturusmon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "病毒种",
+    "moves": [
+      "暗黑归天",
+      "暗黑悔悟"
+    ],
+    "summary": "将黑色能量高度浓缩而成的形态，研究者在模拟特殊分泌物的实验中发现了线索。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arcturusmon"
+  },
+  "Bancho Lilimon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "绝对领域",
+      "恶梦召集",
+      "双重花瓣"
+    ],
+    "summary": "穿着深红外套，昔日鲜艳的花瓣染黑，仍坚持为弱者出头。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bancholilimon"
+  },
+  "Bancho Stingmon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "自由种",
+    "moves": [
+      "血色终结",
+      "爆雷天",
+      "红色打击"
+    ],
+    "summary": "极其重视自尊的昆虫战士，在任何情况下都不肯容忍他人损伤它的骄傲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=banchostingmon"
+  },
+  "Big Ukkomon": {
+    "level": "究极体",
+    "type": "古代妖精型",
+    "attribute": "自由种",
+    "moves": [
+      "暴力处决"
+    ],
+    "summary": "传说与古代世界的灾变有关，为了挽回不断消逝的生命，甘愿付出自己。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bigukkomon"
+  },
+  "Black War Greymon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗盖亚能量炮"
+    ],
+    "summary": "漆黑的病毒种龙战士，遵循与战斗暴龙兽截然不同的信念，仍认为自己在伸张正义。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blackwargreymon"
+  },
+  "Blastmon": {
+    "level": "究极体（合体战争）",
+    "type": "矿物型",
+    "attribute": "疫苗种",
+    "moves": [
+      "钻石机关枪",
+      "钻石刺蝟",
+      "棱镜闪光",
+      "冰晶气息"
+    ],
+    "summary": "庞大的矿物身躯包着能够再生的水晶盔甲，即使甲面被破坏也能恢复。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blastmon"
+  },
+  "Bloom Lordmon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "疫苗种",
+    "moves": [
+      "复合之种",
+      "新芽突刺",
+      "宏伟太阳"
+    ],
+    "summary": "披植物甲胄守护自然的骑士，肩花会吸收阳光，将它储备为战力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bloomlordmon"
+  },
+  "Breakdramon": {
+    "level": "究极体",
+    "type": "机龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "毁灭突进",
+      "无限掘钻",
+      "重力碾压"
+    ],
+    "summary": "进化时吸收了工程重机的设计图，机械化的巨躯拥有足以摧毁地表设施的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=breakdramon"
+  },
+  "Brigadramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "灭绝弹雨",
+      "终极破坏弹"
+    ],
+    "summary": "D旅团的空中指挥官，在高处盘旋侦察，为地面部队下令并提供火力支援。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=brigadramon"
+  },
+  "Bryweludramon": {
+    "level": "究极体",
+    "type": "防具型",
+    "attribute": "数据种",
+    "moves": [
+      "红莲风暴",
+      "爆风突击"
+    ],
+    "summary": "吸收神话与游戏中的名盾数据，几乎由盾牌构成的龙躯是盾系传说武装的究极姿态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bryweludramon"
+  },
+  "Cannondramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "强力加农",
+      "榴弹暴风"
+    ],
+    "summary": "远处的目标用加农炮迎击，靠近的敌人则由厚甲和巨尾挡下。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cannondramon"
+  },
+  "Cherubimon (Vice)": {
+    "level": "究极体",
+    "type": "智天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "闪电之矛",
+      "天国审判"
+    ],
+    "summary": "原为守护核心的三大天使之一，倒向黑暗后仍能召来足以被视作天罚的雷击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cherubimon-vice"
+  },
+  "Cherubimon (Virtue)": {
+    "level": "究极体",
+    "type": "智天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "闪电之矛",
+      "天国审判"
+    ],
+    "summary": "兽形的三大天使之一，负责守护数码世界核心，雷云和闪电是它的武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cherubimon"
+  },
+  "Cres Garurumon": {
+    "level": "究极体",
+    "type": "兽骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "黄兽偃月刀",
+      "兽狼大回旋",
+      "激‧冰月牙"
+    ],
+    "summary": "与四足的钢铁加鲁鲁兽不同，这一人形战士身着能反弹攻击的金色铠甲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cresgarurumon"
+  },
+  "Cthyllamon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "病毒种",
+    "moves": [
+      "面部突击",
+      "深海地狱",
+      "水流磨灭"
+    ],
+    "summary": "深海黑暗中最先映入眼帘的是胸前骷髅，它惯于操控他者替自己战斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cthyllamon"
+  },
+  "DORUgoramon": {
+    "level": "究极体",
+    "type": "兽龙型",
+    "attribute": "数据种",
+    "moves": [
+      "勇者金属弹",
+      "多路审判"
+    ],
+    "summary": "额头的接口释放了核心自身的想象力，使原本只存在于幻想中的龙获得形体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorugoramon"
+  },
+  "Darkdramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "黑暗咆啸",
+      "千兆刺杀枪"
+    ],
+    "summary": "被传为机械化旅团秘密研制的决战兵器，身世与一次针对特定目标的行动有关。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=darkdramon"
+  },
+  "Deathmon": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "数据种",
+    "moves": [
+      "死亡飞箭",
+      "爆发之眼"
+    ],
+    "summary": "高阶天使堕落后的魔王，通常保持中立，以白色姿态静观局势。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=deathmon"
+  },
+  "Deathmon (Black)": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "数据种",
+    "moves": [
+      "死亡飞箭",
+      "爆发之眼"
+    ],
+    "summary": "决战时刻，死亡兽由白转黑，成为破坏之神，以手中邪眼和头部独眼发动攻击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=deathmon-black"
+  },
+  "Devitamamon": {
+    "level": "究极体",
+    "type": "突然变异型",
+    "attribute": "数据种",
+    "moves": [
+      "黑死云"
+    ],
+    "summary": "数码蛋兽黑暗进化后的姿态，蛋壳内仿佛封住了世界里的种种恶意。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=devitamamon"
+  },
+  "Diarbbitmon": {
+    "level": "究极体",
+    "type": "兽骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "特拉斯胜斩",
+      "赤黄双枪",
+      "迅兔冲袭"
+    ],
+    "summary": "守护兽群栖居的丰饶之地，平时更愿意与邻居交流，安稳度日。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=diarbbitmon"
+  },
+  "Dinorexmon": {
+    "level": "究极体",
+    "type": "恐龙型",
+    "attribute": "数据种",
+    "moves": [
+      "飞溅猎捕",
+      "恶鬼烈焰"
+    ],
+    "summary": "以粗暴的战斗方式和压倒其他恐龙的力量闻名，是令人畏惧的肉食猎手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dinorexmon"
+  },
+  "Dinotigermon": {
+    "level": "究极体",
+    "type": "古代兽型",
+    "attribute": "数据种",
+    "moves": [
+      "大地獠牙",
+      "高地獠牙"
+    ],
+    "summary": "历经生存竞争的剑狮兽吸收了土地中的金属，让全身硬化成古代猛兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dinotigermon"
+  },
+  "Dominimon": {
+    "level": "究极体",
+    "type": "主天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "最终圣剑Excalibur",
+      "零之天堂",
+      "奉献圣域"
+    ],
+    "summary": "独立于天使军的指挥体系，遇上强敌时也会与其他天使协力讨伐。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dominimon"
+  },
+  "Done Devimon": {
+    "level": "究极体",
+    "type": "堕天使型",
+    "attribute": "病毒种",
+    "moves": [
+      "毁灭之爪",
+      "究极爆炎炮",
+      "瘴气喷流"
+    ],
+    "summary": "吸收过量负面数据后，心智游走在清醒与失控之间，一旦暴怒便难以自持。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=donedevimon"
+  },
+  "Durandamon": {
+    "level": "究极体",
+    "type": "圣剑型",
+    "attribute": "疫苗种",
+    "moves": [
+      "双重境界",
+      "王座之刃"
+    ],
+    "summary": "将磨剑技艺推至极致，吸收传说之剑的数据后，自己也能化作究极圣剑。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=durandamon"
+  },
+  "Fenriloogamon": {
+    "level": "究极体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "末日咆哮",
+      "巨人烈风",
+      "恶狼分裂"
+    ],
+    "summary": "额前接口把数码核心的创造力释放出来，让神话魔狼的幻想成为实体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fenriloogamon"
+  },
+  "Fros Velgrmon": {
+    "level": "究极体",
+    "type": "巨鸟型",
+    "attribute": "病毒种",
+    "moves": [
+      "纯洁暴雪",
+      "冻结放射",
+      "破灭残响"
+    ],
+    "summary": "雪山传说中评断遇难者生命价值的巨鸟，平日罕在人前现身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=frosvelgrmon"
+  },
+  "Grand Locomon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "数据种",
+    "moves": [
+      "破坏崩溃"
+    ],
+    "summary": "为了更快而突破极限的火车头兽，能在网络上飞驰，却常因好胜而不顾后果。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=grandlocomon"
+  },
+  "Griffomon": {
+    "level": "究极体",
+    "type": "幻兽型",
+    "attribute": "数据种",
+    "moves": [
+      "超音波之声"
+    ],
+    "summary": "结合鸟类前身、兽身和蛇状尾巴，虽能翱翔天空，平时也会栖居于沙漠等地。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=griffomon"
+  },
+  "Gundramon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "闪电战",
+      "爆裂十字",
+      "暴力狂热者"
+    ],
+    "summary": "身负大量枪炮的射手，凭借精湛射术与另外两位枪手并称三剑客。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gundramon"
+  },
+  "Heavy Leomon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "弹幕扫荡者",
+      "休眠燃烧器",
+      "音速凿钻者"
+    ],
+    "summary": "狮子兽一族中格外沉重的机械形态，直线冲锋时能爆发出惊人的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=heavyleomon"
+  },
+  "Herakle Kabuterimon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "疫苗种",
+    "moves": [
+      "千兆爆破"
+    ],
+    "summary": "融合比多兽与古加兽的数据，以巨角和钳子弥补两支昆虫系各自的短处。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=heraklekabuterimon"
+  },
+  "Hexeblaumon": {
+    "level": "究极体",
+    "type": "魔法骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "召唤冰霜",
+      "冰剑暴风雪",
+      "绝对冲击波"
+    ],
+    "summary": "精通冰系高级程序的魔法骑士，据说曾在数码世界的冰河期保护其他生命。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hexeblaumon"
+  },
+  "Hi Andromon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "原子射线"
+    ],
+    "summary": "在机械人兽的原型基础上提高了数码合金的比例，攻守能力都更加完善。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hiandromon"
+  },
+  "Hououmon": {
+    "level": "究极体",
+    "type": "圣兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "星光爆破"
+    ],
+    "summary": "四片金翼象征鸟系数码兽的顶点，传说中统领着神圣系的同伴。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hououmon"
+  },
+  "Hydramon": {
+    "level": "究极体",
+    "type": "植物型",
+    "attribute": "病毒种",
+    "moves": [
+      "生物毒素",
+      "激烈幻灯",
+      "山崩地裂"
+    ],
+    "summary": "在沼泽扎根的食肉植物，靠全身分泌的毒液溶解接触它的猎物。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=hydramon"
+  },
+  "Justimon: Accel Arm": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "三位一体臂",
+      "审判飞脚"
+    ],
+    "summary": "红围巾英雄接上力量型右臂的装备，用强有力的打击阻止恶行。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=justimon"
+  },
+  "Justimon: Blitz Arm": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "三位一体臂",
+      "审判飞脚"
+    ],
+    "summary": "背部接口让右肩换装电击臂，能以带电拳击应对近身的敌人。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=justimon_blitzarm"
+  },
+  "Justimon: Critical Arm": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "三位一体臂",
+      "审判飞脚"
+    ],
+    "summary": "将右臂切换为刀刃形态，借锋利的临界臂施展斩击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=justimon_criticalarm"
+  },
+  "Kaiser Greymon": {
+    "level": "混合体",
+    "type": "龙战士型",
+    "attribute": "可变种",
+    "moves": [
+      "炎龙击",
+      "九头龙阵"
+    ],
+    "summary": "掌握超越斗士传说的火之力量，体内据说蕴藏着大地九条龙脉的能量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kaisergreymon"
+  },
+  "Kazuchimon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "二刀势雷",
+      "贯彻士道",
+      "神电召雷光"
+    ],
+    "summary": "历经极端修行，将战斗视为神圣仪式，每一次交手都要全身心投入。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kazuchimon"
+  },
+  "King Etemon": {
+    "level": "究极体",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "耍猴戏"
+    ],
+    "summary": "自称王中之王的猿猴兽究极形态，毫不掩饰自己对地位和排场的追求。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kingetemon"
+  },
+  "Kuzuhamon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "里饭纲",
+      "胎藏界曼荼罗"
+    ],
+    "summary": "传说由活过漫长岁月的狐形数码兽化为人形，擅长以神人之姿施术。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kuzuhamon"
+  },
+  "Lotusmon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "巨蛇治癒",
+      "巨蛇毁灭",
+      "七重幻想曲"
+    ],
+    "summary": "形如天界莲花，性情娴静，会赐予幸福的梦，使人暂时忘记现实的苦恼。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lotusmon"
+  },
+  "Magna Garurumon": {
+    "level": "混合体",
+    "type": "生化型",
+    "attribute": "可变种",
+    "moves": [
+      "机枪毁灭",
+      "星光闪速"
+    ],
+    "summary": "继承光明力量，能高速移动，装上飞行装备与射击组件后还可在远方狙击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=magnagarurumon"
+  },
+  "Magna Kidmon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "病毒种",
+    "moves": [
+      "约束红扳机",
+      "幸福弹丸喷洒",
+      "混沌三角"
+    ],
+    "summary": "全身装着枪械的流浪龙人，在寻找失散同伴的路上也常惹出事端。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=magnakidmon"
+  },
+  "Marin Angemon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "疫苗种",
+    "moves": [
+      "海洋之爱"
+    ],
+    "summary": "在网络之海生活的稀有小妖精，虽然带着天使之名，与天使兽家族却属于不同种群。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=marinangemon"
+  },
+  "Metal Etemon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "蕉皮滑行"
+    ],
+    "summary": "不断挑战强敌让它积累了战斗数据，也促使它用金属改造饱经战斗的身体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metaletemon"
+  },
+  "Metal Garurumon (Black)": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "绝对冷冻气",
+      "加鲁鲁战斧",
+      "优雅十字冻结者"
+    ],
+    "summary": "装备冷气系武器，鼻尖瞄准器一旦侦测到目标，甚至可能不分敌我地追击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalgarurumon_black"
+  },
+  "Metal Seadramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "究极波浪炮"
+    ],
+    "summary": "海龙兽一系的重装终点，兼有数码合金的防护与极快的水下速度。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metalseadramon"
+  },
+  "Metallicdramon": {
+    "level": "究极体",
+    "type": "天龙型",
+    "attribute": "数据种",
+    "moves": [
+      "雷射加农炮",
+      "雷射剑"
+    ],
+    "summary": "在极高空以光速飞行，连其他飞行数码兽也难以捕捉它的踪影。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=metallicdramon"
+  },
+  "Mirage Gaogamon": {
+    "level": "究极体",
+    "type": "兽骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "双影新月",
+      "满月冲击波",
+      "疾风爪"
+    ],
+    "summary": "以难以追踪的速度移动，让敌人看见海市蜃楼般的假象，身上覆有合金铠甲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=miragegaogamon"
+  },
+  "Mugendramon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "无限大炮"
+    ],
+    "summary": "以多种生化数码兽的零件组装而成，整个身体都是金属构造。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mugendramon"
+  },
+  "Murmukusmon": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "地狱业火"
+    ],
+    "summary": "曾是高阶天使，堕落后以伯爵身份率领众多魔军团。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=murmukusmon"
+  },
+  "Neo Vamdemon": {
+    "level": "究极体（合体战争）",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "恶梦飞袭",
+      "血流爪袭",
+      "心脏奇袭"
+    ],
+    "summary": "月光军团的将军，让不死部下潜伏各地，一旦行动便要彻底清除敌对势力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=neovamdemon"
+  },
+  "Nidhoggmon": {
+    "level": "究极体",
+    "type": "魔龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "歼灭",
+      "原基"
+    ],
+    "summary": "吸收过量能量使身体一直过热，翼光越红就代表它越接近危险状态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=nidhoggmon"
+  },
+  "Noble Pumpmon": {
+    "level": "究极体",
+    "type": "玩偶型",
+    "attribute": "数据种",
+    "moves": [
+      "不给糖就捣蛋‧华莱士",
+      "大西洋大坝",
+      "和寒杰克之环"
+    ],
+    "summary": "绅士装束的南瓜兽尽量保持中立，比起争论善恶，更希望所有人露出笑容。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=noblepumpmon"
+  },
+  "Olegmon": {
+    "level": "究极体（合体战争）",
+    "type": "海兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "双战回旋斧",
+      "海盗连环劈",
+      "大航海时代",
+      "梦想成真"
+    ],
+    "summary": "披钢甲的海上将军，率领水栖与海兽部众四处劫掠。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=olegmon"
+  },
+  "Parasimon": {
+    "level": "究极体",
+    "type": "寄生型",
+    "attribute": "病毒种",
+    "moves": [
+      "电气束缚"
+    ],
+    "summary": "尽管已是究极体，离开活体宿主却不能生存；集结之后更能弥补个体的弱小。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=parasimon"
+  },
+  "Pharaohmon": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "死灵魔雾"
+    ],
+    "summary": "传说由木乃伊系进化而来，金色身躯令人敬畏，曾统治古代世界的大片区域。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pharaohmon"
+  },
+  "Piemon": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "王牌飞剑"
+    ],
+    "summary": "装扮奇异、行踪难测的魔人，连身世与力量的来历也鲜有人知。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=piemon"
+  },
+  "Pinochimon": {
+    "level": "究极体",
+    "type": "玩偶型",
+    "attribute": "病毒种",
+    "moves": [
+      "爆炸铁鎚"
+    ],
+    "summary": "据说有人利用受诅咒的祖利兽数据制成了这个能独自行动的木偶。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pinochimon"
+  },
+  "Platinum Numemon": {
+    "level": "究极体",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "粪便",
+      "白金粪便",
+      "白金饱嗝"
+    ],
+    "summary": "最早发现铂金矿的鼻涕兽吸收矿物后变得罕见又张扬，爱收集珠宝装饰身体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=platinumnumemon"
+  },
+  "Plesiomon": {
+    "level": "究极体",
+    "type": "蛇颈龙型",
+    "attribute": "数据种",
+    "moves": [
+      "悲痛之蓝"
+    ],
+    "summary": "最初在英国的未知生物研究电脑中被发现，很少露面，据说会在雾中出现。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=plesiomon"
+  },
+  "Pukumon": {
+    "level": "究极体",
+    "type": "突然变异型",
+    "attribute": "病毒种",
+    "moves": [
+      "刺针暴风"
+    ],
+    "summary": "英国黑客制作的病毒变异出这只小型朋克，体型虽小却有强烈的反叛心。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=pukumon"
+  },
+  "Raijinmon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "电镀球",
+      "电光臂"
+    ],
+    "summary": "以东方雷神命名的生化拳手，双臂裹着电流，擅长近身连续出拳。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raijinmon"
+  },
+  "Ravmon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "螺旋渡鸦爪",
+      "爆风之翼",
+      "乌王丸"
+    ],
+    "summary": "一侧翅膀由数码合金构成，创世时期曾侍奉神人，被称为白银之鸦。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ravmon"
+  },
+  "Regalecusmon": {
+    "level": "究极体",
+    "type": "水栖型",
+    "attribute": "病毒种",
+    "moves": [
+      "贯穿强袭",
+      "反应堆放电"
+    ],
+    "summary": "深海中的独行海盗，常袭击别人的猎场与领地，凭实力站上食物链顶端。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=regalecusmon"
+  },
+  "Saber Leomon": {
+    "level": "究极体",
+    "type": "古代兽型",
+    "attribute": "数据种",
+    "moves": [
+      "粉碎之爪"
+    ],
+    "summary": "古代猛兽拥有传说中接近音速的爆发力，有人认为它是狮子兽进一步兽化的姿态。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=saberleomon"
+  },
+  "Saint Galgomon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "疫苗种",
+    "moves": [
+      "爆裂轰击",
+      "巨人飞弹"
+    ],
+    "summary": "巨型机械身躯几乎处处都是武器，装备规模足以同钢铁加鲁鲁兽相比。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=saintgalgomon"
+  },
+  "Sakuyamon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "饭纲",
+      "金刚界曼荼罗"
+    ],
+    "summary": "代表神意行事的巫女，掌握阴阳术，以腰带的四支筒子携带使役的灵兽。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sakuyamon"
+  },
+  "Shin Monzaemon": {
+    "level": "究极体",
+    "type": "玩偶型",
+    "attribute": "疫苗种",
+    "moves": [
+      "恶梦之雨",
+      "率性鬼才",
+      "甜心一击"
+    ],
+    "summary": "吸收噩梦分析数据的熊玩偶，外形柔软，身体兼有云与软泥的奇特性质。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shinmonzaemon"
+  },
+  "Shivamon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "数据种",
+    "moves": [
+      "不变之光",
+      "莲花之业",
+      "三摩地之和平"
+    ],
+    "summary": "通过瑜伽悟道，平日追求和平，但在礼法和秩序遭破坏时会表现得极为严厉。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shivamon"
+  },
+  "Shroudmon": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "鬼瞬轰拳",
+      "狱炎破回蹴",
+      "喰雷炎碎破"
+    ],
+    "summary": "在超越极限的修行中锤炼肉体，把一次又一次的战斗作为自己的道路。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shroudmon"
+  },
+  "Siriusmon": {
+    "level": "究极体",
+    "type": "光龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "光子冲击枪",
+      "宇宙之剑",
+      "类星体爆破",
+      "星球重拳"
+    ],
+    "summary": "能从远方感应恶意与呼救，像彗星一样飞往现场，是病毒克星的成员。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=siriusmon"
+  },
+  "Skull Mammon": {
+    "level": "究极体",
+    "type": "不死型",
+    "attribute": "疫苗种",
+    "moves": [
+      "螺旋之骨"
+    ],
+    "summary": "古代猛犸兽长期与病毒种交战，肉身受侵蚀只剩骨架，战斗意志仍未消失。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=skullmammon"
+  },
+  "Slayerdramon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "天龙斩破",
+      "昇龙斩波",
+      "咬龙斩刃"
+    ],
+    "summary": "传说只有通过四大龙试炼的龙才能成为这名龙人剑士，合金鳞片包覆全身。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=slayerdramon"
+  },
+  "Spinomon": {
+    "level": "究极体",
+    "type": "恐龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "音速斩雨",
+      "蓝色日珥"
+    ],
+    "summary": "密林中的大型恐龙，好战且体格强悍，据说有与恐龙王兽相当的实力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=spinomon"
+  },
+  "Tiger Vespamon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "马赫刺针V"
+    ],
+    "summary": "皇家基地的生化守卫，身形修长，在战斗中能一直保持高速运动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tigervespamon"
+  },
+  "Ultimate Brachiomon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "究极爆破",
+      "究极震荡"
+    ],
+    "summary": "陆地上的重型生化巨兽，必须以背部推进器向下喷射，才能承托自身体重。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ultimatebrakimon"
+  },
+  "Valkyrimon": {
+    "level": "究极体",
+    "type": "战士型",
+    "attribute": "自由种",
+    "moves": [
+      "芬里厄剑",
+      "奥尔万迪尔之矢"
+    ],
+    "summary": "穿着发光铠甲的女战士，随行的黄金鸟芙蕾雅会在危险逼近时预警。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=valkyrimon"
+  },
+  "Venom Vamdemon": {
+    "level": "究极体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "剧毒流注"
+    ],
+    "summary": "吸血魔兽解放深层力量后的兽形，破坏冲动压倒了原有的理智与风度。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=venomvamdemon"
+  },
+  "Vikemon": {
+    "level": "究极体",
+    "type": "兽人型",
+    "attribute": "自由种",
+    "moves": [
+      "北极暴风雪",
+      "妙尔尼尔"
+    ],
+    "summary": "统治永冻之地的兽人，结晶般的毛皮坚如数码合金，背着沉重的流星锤。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=vikemon"
+  },
+  "Volcanicdramon": {
+    "level": "究极体",
+    "type": "地龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "火山爆炎",
+      "滑翔烈焰"
+    ],
+    "summary": "在其他地下居民也难以抵达的深处游过熔岩，据说与数码世界一样古老。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=volcanicdramon"
+  },
+  "Xiangpengmon": {
+    "level": "究极体",
+    "type": "圣鸟型",
+    "attribute": "疫苗种",
+    "moves": [
+      "雷煌鞭",
+      "神碎牙",
+      "天星坏海"
+    ],
+    "summary": "圣鸟的身躯足以遮盖山脉，沉眠在网络之海底层时仍靠数据维护周围环境。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=xiangpengmon"
+  },
+  "Zanbamon": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "打首狱门",
+      "十文字斩"
+    ],
+    "summary": "率领武士兽军团的骑马将军，比起在阵后指挥，更喜欢亲赴前线。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zanbamon"
+  },
+  "Zeke Greymon": {
+    "level": "究极体（合体战争）",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "三叉戟獠牙",
+      "破坏击碎",
+      "胜利烈焰",
+      "等离子电磁炮",
+      "终结强袭"
+    ],
+    "summary": "机械暴龙兽为求取完整的胜利而获得新的进化，全身披上特殊的合金装甲。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zekegreymon"
+  },
+  "Aegisdramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "威力之水",
+      "吐息之力",
+      "万亿水电吐息",
+      "闪光破坏炮"
+    ],
+    "summary": "蛇颈龙兽与海龙兽系数据融合而生，金色甲胄据说具有净化邪恶的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ageisdramon"
+  },
+  "Alphamon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "圣剑初始阶段",
+      "灵魂数据化"
+    ],
+    "summary": "蓝披风的皇家骑士平日极少现身，其职责也包括对其他骑士形成制衡。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=alphamon"
+  },
+  "Apollomon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "太阳神爆裂",
+      "太阳神拳",
+      "阿波罗之箭"
+    ],
+    "summary": "奥林匹斯十二神之一，必须以强韧意志约束体内足以熔化万物的太阳火焰。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=apollomon"
+  },
+  "Beelzebumon": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "暗黑利爪",
+      "双重冲击"
+    ],
+    "summary": "虽有统率大批恶魔的实力，这位七大魔王成员却更愿意独自行动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelzebumon"
+  },
+  "Beelzebumon (2010)": {
+    "level": "究极体（合体战争）",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "死亡加农炮",
+      "暗黑利爪"
+    ],
+    "summary": "沉默寡言的独行魔战士，看起来冷淡，其实比谁都热衷战斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelzebumon-xwars"
+  },
+  "Belial Vamdemon": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "群魔殿火焰"
+    ],
+    "summary": "吸血魔兽的最终姿态兼顾了智慧与战力，能理性地运用究极形态的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=belialvamdemon"
+  },
+  "Belphemon: Rage Mode": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "日中花",
+      "暗黑天赋"
+    ],
+    "summary": "传说每千年才醒来一次，恢复原貌便化为愤怒本身，要摧毁视野内的一切。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=belphemonragemode"
+  },
+  "Chaos Dukemon": {
+    "level": "究极体",
+    "type": "黑暗骑士型",
+    "attribute": "病毒种",
+    "moves": [
+      "恶魔灾难",
+      "犹大环监狱"
+    ],
+    "summary": "公爵兽的病毒本能主导了意志，昔日骑士的力量转为威胁世界的灾祸。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chaosdukemon"
+  },
+  "Death-X-Dorugoramon": {
+    "level": "究极体",
+    "type": "不死型",
+    "attribute": "病毒种",
+    "moves": [
+      "金属冲击"
+    ],
+    "summary": "多路系列在死亡X进化实验中抵达的究极姿态，体现了为突破进化极限付出的代价。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=death-x-dorugoramon"
+  },
+  "Dianamon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "新月双鈎",
+      "月神之箭",
+      "晚安之月"
+    ],
+    "summary": "掌管冰与水的奥林匹斯神族，性情如月亮有明暗两面，在极寒中也能战斗。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dianamon"
+  },
+  "Dukemon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "病毒种",
+    "moves": [
+      "皇家枪击",
+      "极乐净土"
+    ],
+    "summary": "位列皇家骑士，承担守护网络防线的职责，以圣骑士身份与奥米加兽等并肩。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dukemon"
+  },
+  "Dynasmon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "龙之怒吼",
+      "飞龙之息"
+    ],
+    "summary": "有飞龙之力的皇家骑士，择主取决于自身认定的正义，一旦效忠便不会动摇。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dynasmon"
+  },
+  "Gaioumon": {
+    "level": "究极体",
+    "type": "龙人型",
+    "attribute": "病毒种",
+    "moves": [
+      "磷火斩",
+      "盖亚反应炉",
+      "磷火击"
+    ],
+    "summary": "在东方一台被遗弃的电脑里发现的龙人，是能在胜战中不断变强的暴龙兽亚种。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gaioumon"
+  },
+  "Giga Seadramon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "究极海洋破坏炮",
+      "天空波涛"
+    ],
+    "summary": "为扩展在网络之海的活动范围而秘密建造，继承了钢铁海龙兽的水下性能。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gigaseadramon"
+  },
+  "Grand Dracumon": {
+    "level": "究极体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "冰晶革命",
+      "戈尔贡之眼"
+    ],
+    "summary": "自古坐镇黑暗区域城堡的吸血鬼之王，待人看似绅士，力量连魔王都难以撼动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=granddracumon"
+  },
+  "Imperialdramon: Fighter Mode": {
+    "level": "究极体",
+    "type": "古代龙人型",
+    "attribute": "自由种",
+    "moves": [
+      "光子雷射",
+      "千兆屠杀"
+    ],
+    "summary": "龙形态彻底解放力量后化为龙人，高度智慧让它能够驾驭原本难以控制的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=imperialdramonfightermode"
+  },
+  "Jesmon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "辙剑制裁",
+      "剑灵",
+      "超越平凡"
+    ],
+    "summary": "救星哈克兽胸前水晶发光后进化成皇家骑士，能感知世界各地发生的异常。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jesmon"
+  },
+  "Kuzuhamon: Miko Mode": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "里饭纲",
+      "胎藏界曼荼罗"
+    ],
+    "summary": "葛叶兽在神事中倾听神意时的装束，强化了驱除邪气的能力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=kuzuhamon_miko"
+  },
+  "Lord Knightmon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "病毒种",
+    "moves": [
+      "螺旋假面舞蹈会",
+      "银色恐惧"
+    ],
+    "summary": "统率骑士兽的皇家骑士，为了贯彻自己认定的正义，不惜采取极端手段。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lordknightmon"
+  },
+  "Magnamon": {
+    "level": "装甲体",
+    "type": "圣骑士型",
+    "attribute": "自由种",
+    "moves": [
+      "等离子射击",
+      "闪金太阳风暴"
+    ],
+    "summary": "奇迹装甲凝成的金色数码合金提供卓越防护，让装甲体也能发挥圣骑士级战力。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=magnamon"
+  },
+  "Marsmon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "日冕制裁"
+    ],
+    "summary": "豹人形象的军神，作为奥林匹斯十二神族的一员，守护自己掌管的领域。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=marsmon"
+  },
+  "Medieval Dukemon": {
+    "level": "究极体",
+    "type": "战士型",
+    "attribute": "数据种",
+    "moves": [
+      "飞龙之怒",
+      "最终巅峰"
+    ],
+    "summary": "在异次元威彻尔尼被传为英雄，传说可追溯到那里的魔法尚未成熟的时代。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=medievaldukemon"
+  },
+  "Megidramon": {
+    "level": "究极体",
+    "type": "邪龙型",
+    "attribute": "病毒种",
+    "moves": [
+      "地狱咆哮",
+      "灭世烈焰"
+    ],
+    "summary": "四大龙中性情格外凶恶的一员，龙形数码兽也畏惧它所代表的破坏。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=megidramon"
+  },
+  "Mercurymon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "病毒种",
+    "moves": [
+      "万千拳打",
+      "灵异魔法"
+    ],
+    "summary": "以极速闻名的奥林匹斯神族，行踪难以捕捉，就连照片中留下的也往往只是残影。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mercurymon"
+  },
+  "Mirage Gaogamon: Burst Mode": {
+    "level": "究极体",
+    "type": "兽骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "满月流星冲击波",
+      "终极幻象攻击",
+      "月镰斩"
+    ],
+    "summary": "爆裂进化暂时释放极限战力，武器与周身气场中蓄有行星级别的能量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=miragegaogamon:burstmode"
+  },
+  "Neptunemon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "漩涡穿刺",
+      "深渊巨浪"
+    ],
+    "summary": "统率海中居民的奥林匹斯海神，蓝数码合金的鳞甲兼顾游速与防护。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=neptunemon"
+  },
+  "Ouryumon": {
+    "level": "究极体",
+    "type": "兽龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "永世龙王刃",
+      "黄铠"
+    ],
+    "summary": "额上接口释放了核心的想象力，使只在幻想中出现的王龙得到实体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ouryumon"
+  },
+  "Plutomon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "病毒种",
+    "moves": [
+      "集体吞噬",
+      "地狱之门",
+      "混沌之光"
+    ],
+    "summary": "在世界各地寻找应落入冥界的恶人，以恐惧与暴力执行自己的裁决。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=plutomon"
+  },
+  "Rafflesimon": {
+    "level": "究极体",
+    "type": "妖精型",
+    "attribute": "数据种",
+    "moves": [
+      "芭蕾枪",
+      "改变"
+    ],
+    "summary": "花姿美得让人愿意专程寻找，花朵散出的强烈恶臭却与外表形成反差。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rafflesimon"
+  },
+  "Ragnamon": {
+    "level": "究极体",
+    "type": "不明",
+    "attribute": "不明",
+    "moves": [
+      "末日浩劫炮",
+      "锐刺锥枪",
+      "宇宙雷射",
+      "寰宇裁杀",
+      "卫星导航炮",
+      "化敌为己"
+    ],
+    "summary": "吸收人造卫星数据的庞然大物，能从高空覆盖大范围目标，活动时也需要海量资源。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ragnamon"
+  },
+  "Raidenmon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "基尔良烙印",
+      "日昇"
+    ],
+    "summary": "以雷电供能的重型射手，靠装甲承受逼近的攻击，长处则是电磁武器的远射。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=raidenmon"
+  },
+  "Rapidmon (Armor)": {
+    "level": "装甲体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "疾速火力",
+      "黄金三角"
+    ],
+    "summary": "梗犬兽借命运装甲成为金色圣骑士，与经加鲁哥兽进化的完全体拉比兽走的是不同路线。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rapidmon_gold"
+  },
+  "Rasenmon: Fury Mode": {
+    "level": "究极体",
+    "type": "妖兽型",
+    "attribute": "数据种",
+    "moves": [
+      "绝望漩涡",
+      "掠夺者咬击",
+      "螺旋地狱"
+    ],
+    "summary": "进化时吸收了过多负面情感，九条尾巴与无法自控的黑暗力量一同显现。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rasenmon_f"
+  },
+  "Ravmon: Burst Mode": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "疫苗种",
+    "moves": [
+      "无双天翔翼之阵",
+      "怒涛闇供丧之舞",
+      "雷光一闪之突"
+    ],
+    "summary": "短暂汇集大气能量化作气场，双翼可以变得巨大，释放黑紫色的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ravmonburstmode"
+  },
+  "Sakuyamon X": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [
+      "金刚界曼荼罗",
+      "此花战姬万象",
+      "宇迦之御魂"
+    ],
+    "summary": "能把草木与岩石的数据变成花或狐狸形的式神，派去侦察，再趁夜行动。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sakuyamon_x"
+  },
+  "Sakuyamon: Miko Mode": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "数据种",
+    "moves": [],
+    "summary": "在仪式中倾听神意的形态，少用于交战，净化邪气的能力尤其突出。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sakuyamon:mikomode"
+  },
+  "Shine Greymon: Burst Mode": {
+    "level": "究极体",
+    "type": "光龙型",
+    "attribute": "疫苗种",
+    "moves": [
+      "日冕烈焰剑",
+      "终极闪光爆破",
+      "炽热白光"
+    ],
+    "summary": "爆裂进化把太阳级能量化作护身火焰，火焰盾还能与剑合为更大的武器。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shinegreymonburstmode"
+  },
+  "Shoutmon DX": {
+    "level": "究极体（合体战争）",
+    "type": "合成型",
+    "attribute": "数据种",
+    "moves": [
+      "三齿精准尖牙",
+      "超摇滚弹药桶",
+      "疾电爆风合体",
+      "胜利倾斜",
+      "摇滚勇者击双重合体"
+    ],
+    "summary": "奥米加高吼兽的速度与吉克暴龙兽的力量相结合，黄金数码合金构成强化的身躯。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shoutmondx"
+  },
+  "Z'd Garurumon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "数据种",
+    "moves": [
+      "终弩级炮",
+      "全金属烈焰",
+      "回爆气袭"
+    ],
+    "summary": "全身配置实弹武器的兽形战车，背负威力强大的决胜火炮。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zdgarurumon"
+  },
+  "Dukemon: Crimson Mode": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "病毒种",
+    "moves": [
+      "无敌剑",
+      "何去何从"
+    ],
+    "summary": "力量完全释放时铠甲因高温染成深红，这种状态也因此无法持久。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dukemoncrimsonmode"
+  },
+  "Lucemon: Larva": {
+    "level": "究极体",
+    "type": "魔神型",
+    "attribute": "病毒种",
+    "moves": [],
+    "summary": "藏在撒旦形态怀中的黑暗球体里，是在幕后操控庞大龙躯的本体。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lucemonlarva"
+  },
+  "Shoutmon X7": {
+    "level": "究极体（合体战争）",
+    "type": "合成型",
+    "attribute": "数据种",
+    "moves": [
+      "合体爆燃劲歌手",
+      "双炎爆风炮",
+      "七重必胜波"
+    ],
+    "summary": "高吼兽DX再与四位伙伴合体，各自的热情点亮了组成身躯的黄金合金。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shoutmonx7"
+  },
+  "Rasenmon": {
+    "level": "究极体",
+    "type": "兽人型",
+    "attribute": "数据种",
+    "moves": [
+      "陀螺重击",
+      "感质化爆风",
+      "螺旋无踪"
+    ],
+    "summary": "接纳自身负面情感后重拾信心，终于能驾驭曾经失控的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rasenmon"
+  },
+  "Armagemon": {
+    "level": "究极体",
+    "type": "种族不明",
+    "attribute": "不明",
+    "moves": [
+      "黑雨",
+      "究极爆炎炮"
+    ],
+    "summary": "大量幼年个体聚集融合后的突变体，将原本分散在复制体中的力量重新集中。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=armagemon"
+  },
+  "Chaosdramon": {
+    "level": "究极体",
+    "type": "机械型",
+    "attribute": "病毒种",
+    "moves": [
+      "超无限大炮"
+    ],
+    "summary": "以无限龙兽的成功实验为基础，对其机械构造再度改良强化而成。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=chaosdramon"
+  },
+  "Examon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "数据种",
+    "moves": [
+      "阿瓦隆之门",
+      "大龙头之光荣",
+      "龙魂冲击"
+    ],
+    "summary": "皇家骑士中的巨龙，数据量大到早期设备甚至无法完整显示它的外形。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=examon"
+  },
+  "Fenriloogamon: Takemikazuchi": {
+    "level": "究极体",
+    "type": "魔兽型",
+    "attribute": "病毒种",
+    "moves": [
+      "终极战刃建御雷神",
+      "终极舞刀建御雷神"
+    ],
+    "summary": "颈饰上的古代魔法使强烈意念成形，口中大刀兼具魔炎与雷，还能一分为二。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=fenriloogamon_takemikazuchi"
+  },
+  "Mitamamon": {
+    "level": "究极体",
+    "type": "神兽型",
+    "attribute": "疫苗种",
+    "moves": [
+      "轰炎轮",
+      "灰迅雷瞳",
+      "响香水月"
+    ],
+    "summary": "由火、水、雷、风四股能量聚成，除核心外没有实体，据说会引导行善者的灵魂。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mitamamon"
+  },
+  "Omegamon": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "加鲁鲁加农炮",
+      "暴龙飓风剑"
+    ],
+    "summary": "人们向善的心愿让战斗暴龙兽与钢铁加鲁鲁兽融合，成为兼备两者能力的皇家骑士。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=omegamon"
+  },
+  "Omegamon Zwart": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "加鲁鲁加农炮",
+      "暴龙飓风剑"
+    ],
+    "summary": "黑色数码粒子让奥米加兽暂时变黑并增强力量，双臂仍分别承担剑击与炮击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=omegamon_zwart"
+  },
+  "Proximamon": {
+    "level": "究极体",
+    "type": "特异型",
+    "attribute": "病毒种",
+    "moves": [
+      "灭绝之云",
+      "重现之光"
+    ],
+    "summary": "高速计算模拟推演出的形态，据说兼掌创造与破坏，在现实中是否存在仍待证实。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=proximamon"
+  },
+  "Ragna Lordmon": {
+    "level": "究极体",
+    "type": "特异型",
+    "attribute": "病毒种",
+    "moves": [
+      "直达撞击者",
+      "点燃日珥",
+      "双锋流"
+    ],
+    "summary": "传说武装中最强的剑与盾合体，杜兰达兽与布利维路德龙兽的力量由此并存。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=ragnaloardmon"
+  },
+  "Rust Tyranomon": {
+    "level": "究极体",
+    "type": "生化型",
+    "attribute": "病毒种",
+    "moves": [
+      "惊骇电磁炮",
+      "红锈吐息"
+    ],
+    "summary": "长期在恶劣环境下激战的巨龙兽究极形态，岁月在机械躯体上留下了锈迹。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=rusttyranomon"
+  },
+  "Beel Starmon": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "苍蝇弹丸",
+      "双重利爪",
+      "飓风乱射"
+    ],
+    "summary": "以华丽的双枪技巧闻名，爱用的两支手枪与别西卜兽的武器有着渊源。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelstarmon"
+  },
+  "Beel Starmon X": {
+    "level": "究极体",
+    "type": "魔人型",
+    "attribute": "病毒种",
+    "moves": [
+      "双重利爪",
+      "苍蝇弹丸Ⅱ",
+      "零距离射撃"
+    ],
+    "summary": "巨大的黑翼能以羽毛遮住对手视线，再以舞步般的身法贴近射击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelstarmon_x"
+  },
+  "Susanoomon": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "天羽羽斩",
+      "八雷神"
+    ],
+    "summary": "兼司毁灭与再生，传说会在网络系统异常时将旧世界归零，再重新创造。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=susanoomon"
+  },
+  "Tyrant Kabuterimon": {
+    "level": "究极体",
+    "type": "昆虫型",
+    "attribute": "病毒种",
+    "moves": [
+      "蜂之光",
+      "蜂之飓风"
+    ],
+    "summary": "栖身黑暗森林的地下深处，作为昆虫之王统率族群，据说只在夜间出没。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=tyrantkabuterimon"
+  },
+  "Alphamon: Ouryuken": {
+    "level": "究极体",
+    "type": "NO DATA",
+    "attribute": "疫苗种",
+    "moves": [
+      "究极战刃王龙剑"
+    ],
+    "summary": "阿尔法兽展开的文字法阵令王龙兽化为巨剑，让这位骑士得以挥动龙的力量。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=alphamon:ouryuken"
+  },
+  "Beelzebumon: Blast Mode": {
+    "level": "究极体",
+    "type": "魔王型",
+    "attribute": "病毒种",
+    "moves": [
+      "死亡枪击",
+      "混沌爆炎"
+    ],
+    "summary": "精神与力量都趋于稳定，三只红眼转绿，速度和威力也随着解放而提升。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelzebumonblastmode"
+  },
+  "Dukemon X": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "病毒种",
+    "moves": [
+      "胜利枪击",
+      "极乐净土"
+    ],
+    "summary": "X抗体令圣铠、枪与盾得到多种稀有合金强化，能以圣枪释放更巨大的光刃。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dukemon_x"
+  },
+  "Grace Novamon": {
+    "level": "究极体",
+    "type": "银河型",
+    "attribute": "疫苗种",
+    "moves": [
+      "蚀星之指",
+      "卡吕冬之弓"
+    ],
+    "summary": "传说伊利亚斯面临危机时，阿波罗兽与狄安娜兽合体，将日月能量聚成银河般的身躯。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gracenovamon"
+  },
+  "Lucemon: Satan Mode": {
+    "level": "究极体",
+    "type": "魔神型",
+    "attribute": "病毒种",
+    "moves": [
+      "涤罪之炎",
+      "神之赎罪"
+    ],
+    "summary": "形如启示录中的巨龙，冠冕象征七宗罪，黑暗球体则能吸收袭来的攻击。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lucemonsatanmode"
+  },
+  "Shakamon": {
+    "level": "究极体",
+    "type": "如来型",
+    "attribute": "疫苗种",
+    "moves": [
+      "悟遍路掌",
+      "灵光蜘蛛之丝",
+      "怠条真言"
+    ],
+    "summary": "自古守护东方世界，相传十分接近主机，慈爱之余也会借试炼促使他者成长。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shakamon"
+  },
+  "Imperialdramon: Paladin Mode": {
+    "level": "究极体",
+    "type": "古代圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "奥米加之剑"
+    ],
+    "summary": "帝皇龙甲兽的战士形态承接了奥米加兽之力，化为古老传说中的圣骑士。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=imperialdramonpaladinmode"
+  },
+  "Omegamon: Merciful Mode": {
+    "level": "究极体",
+    "type": "圣骑士型",
+    "attribute": "疫苗种",
+    "moves": [
+      "雅琉琉炮",
+      "虞玲刀"
+    ],
+    "summary": "拥有流动如披风的白翼，带着悲悯与决心战斗，以终结痛苦来救赎对手。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=omegamon_merciful"
+  }
+}

@@ -85,6 +85,15 @@ interface Catalog {
   species: Form[];
 }
 
+export interface DigimonProfile {
+  level: string;
+  type: string;
+  attribute: string;
+  moves: string[];
+  summary: string;
+  source: string | null;
+}
+
 export interface GameConfig {
   settings: Settings;
   forms: ReadonlyMap<string, Form>;
@@ -204,15 +213,16 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   return { settings, forms, eggs };
 }
 
-export async function loadConfig(): Promise<GameConfig> {
+export async function loadConfig() {
   const json = async <T>(path: string): Promise<T> => {
     const response = await fetch(path);
     if (!response.ok) throw new Error(`无法读取 ${path} (${response.status})`);
     return response.json() as Promise<T>;
   };
-  const [settings, catalog] = await Promise.all([
+  const [settings, catalog, profiles] = await Promise.all([
     json<Settings>("./data/game.json"),
-    json<Catalog>("./data/catalog.json")
+    json<Catalog>("./data/catalog.json"),
+    json<Record<string, DigimonProfile>>("./data/digimon-profiles.json")
   ]);
-  return createConfig(settings, catalog);
+  return { ...createConfig(settings, catalog), profiles };
 }

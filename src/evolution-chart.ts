@@ -70,7 +70,7 @@ export function drawEvolutionChart(
     const paintHeight = Math.min(boardHeight, viewport.clientHeight * 2);
     if (!paintWidth || !paintHeight) return;
     const left = Math.max(0, viewport.scrollLeft - board.offsetLeft);
-    const top = Math.max(0, Math.min(boardHeight - paintHeight, viewport.scrollTop - viewport.clientHeight / 2));
+    const top = Math.max(0, Math.min(boardHeight - paintHeight, viewport.scrollTop - board.offsetTop - viewport.clientHeight / 2));
     const ratio = window.devicePixelRatio || 1;
     const pixelWidth = Math.ceil(paintWidth * ratio);
     const pixelHeight = Math.ceil(paintHeight * ratio);

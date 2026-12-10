@@ -1,4 +1,4 @@
-import type { Form } from "./config.js";
+import type { DigimonProfile, Form } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionOptions } from "./evolution.js";
 import { drawEvolutionChart } from "./evolution-chart.js";
@@ -27,7 +27,8 @@ export class Bestiary {
   private detailRendered = -1;
   private detail: Form | undefined;
 
-  constructor(private readonly world: World, private readonly sprites: SpriteAssets, onTabChange: () => void) {
+  constructor(private readonly world: World, private readonly sprites: SpriteAssets,
+    private readonly profiles: Readonly<Record<string, DigimonProfile>>, onTabChange: () => void) {
     const tabs = [this.showcaseTab, this.dexTab];
     const selectTab = (tab: HTMLButtonElement) => {
       if (tab.getAttribute("aria-selected") !== "true") onTabChange();
@@ -116,16 +117,19 @@ export class Bestiary {
   branches(options: ReturnType<typeof evolutionOptions>) {
     return options.map(option => {
       const item = text("li", "", "dex-branch");
-      if (!this.isUnlocked(option.target.id)) {
-        item.append(this.portrait(option.target, false));
-        return { item };
+      const unlocked = this.isUnlocked(option.target.id);
+      const content = unlocked ? this.formButton(option.target) : item;
+      content.append(this.portrait(option.target, unlocked));
+      if (unlocked) {
+        const info = document.createElement("span");
+        info.append(text("strong", option.target.name));
+        if (option.target.dp !== null) info.append(text("small", `基础 DP ${formatData(option.target.dp)}`));
+        content.append(info);
+        item.append(content);
       }
-      const button = this.formButton(option.target);
-      const info = document.createElement("span");
-      const targetDp = option.target.dp === null ? "—" : formatData(option.target.dp);
-      info.append(text("strong", option.target.name), text("small", `基础 DP ${targetDp}`), text("small", requirementLabel(option)));
-      button.append(this.portrait(option.target, true), info);
-      item.append(button);
+      const condition = `数码资料 > ${formatData(option.threshold)}`;
+      content.append(text("span", condition, "branch-condition"));
+      if (unlocked) content.setAttribute("aria-description", condition);
       return { item, threshold: option.threshold };
     });
   }
@@ -186,21 +190,53 @@ export class Bestiary {
     };
   }
 
+  private profilePanel(form: Form) {
+    const profile = this.profiles[form.id];
+    const panel = document.createElement("details");
+    panel.className = "evolution-profile";
+    panel.open = this.body.querySelector<HTMLDetailsElement>(".evolution-profile")?.open ?? true;
+    panel.setAttribute("aria-label", form.name + "的详情");
+    const header = document.createElement("summary");
+    const screen = text("span", "", "profile-screen");
+    screen.append(this.sprites.portrait(form.frames[0], form, "", "icon"));
+    const identity = text("span", "", "profile-identity");
+    identity.append(text("strong", form.name), text("span", form.id, "profile-id"));
+    header.append(screen, identity);
+    const body = text("div", "", "profile-body");
+    const facts = document.createElement("dl");
+    const entries = [["等级", profile.level], ["类型", profile.type], ["属性", profile.attribute]];
+    if (form.dp !== null) entries.push(["基础 DP", formatData(form.dp)]);
+    for (const [label, value] of entries) {
+      const fact = document.createElement("div");
+      fact.append(text("dt", label), text("dd", value));
+      facts.append(fact);
+    }
+    body.append(facts, text("h3", "必杀技"), text("p", profile.moves.join("、") || "未标注", "profile-moves"),
+      text("h3", "简介"), text("p", profile.summary));
+    if (form.artProvider) {
+      const credit = text("small", "像素图由", "profile-credit");
+      credit.append(text("strong", form.artProvider), "提供");
+      body.append(credit);
+    }
+    if (profile.source) {
+      const link = document.createElement("a");
+      link.href = profile.source;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "官方图鉴 ↗";
+      body.append(link);
+    }
+    panel.append(header, body);
+    return panel;
+  }
+
   private renderDetails(form: Form, recenter = false) {
     this.detailRendered = this.world.state.discovered.length;
     const focusUnlocked = this.isUnlocked(form.id);
     const previous = this.body.querySelector<HTMLElement>(".evolution-viewport");
     const scrollTop = previous?.scrollTop ?? 0;
     const restoreFocus = previous?.contains(document.activeElement);
-    const identity = text("div", "", "dex-identity");
     const config = this.world.config;
-    identity.append(this.portrait(form, focusUnlocked));
-    if (focusUnlocked) {
-      const identityText = document.createElement("div");
-      const attr = form.attribute ? config.settings.combat.attributes[form.attribute].label : "";
-      identityText.append(text("strong", form.stageName), text("span", [attr, form.dp === null ? "" : `基础 DP ${formatData(form.dp)}`].filter(Boolean).join(" · "), "form-meta"));
-      identity.append(identityText);
-    }
     const outgoing = new Map((focusUnlocked ? evolutionOptions(config, form) : []).map(option => [option.target.id, option]));
     const { viewport, paintConnectors } = drawEvolutionChart(config.forms, form.id, (node, level) => {
       const unlocked = this.isUnlocked(node.id);
@@ -219,9 +255,7 @@ export class Bestiary {
       return tile;
     });
     this.chartObserver.disconnect();
-    const direction = text("p", "点击节点切换显示", "evolution-direction");
-    if (focusUnlocked && form.artProvider) direction.append(text("span", `由${form.artProvider}提供`, "evolution-credit"));
-    this.body.replaceChildren(identity, direction, viewport);
+    this.body.replaceChildren(viewport, ...(focusUnlocked ? [this.profilePanel(form)] : []));
     this.paintChart = paintConnectors;
     this.chartObserver.observe(viewport);
     if (recenter) {

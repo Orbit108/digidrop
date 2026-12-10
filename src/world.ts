@@ -131,7 +131,6 @@ export class World {
   private refundEnergy(amount: number) {
     const refund = Math.min(amount, Math.max(0, this.energyCapacity - this.state.energy));
     this.state.energy += refund;
-    return refund;
   }
 
   private gainExperience(amount: number) {
@@ -286,11 +285,10 @@ export class World {
     this.state.showcase.push({
       id, ...portrait(form), stageName: form.stageName, dp: this.combatDp(entity), data: entity.data, history: entity.history
     });
-    const refund = this.refundEnergy(this.config.settings.energy.retirementRefund);
+    this.refundEnergy(this.config.settings.energy.retirementRefund);
     this.gainExperience(this.config.settings.progression.showcaseXp);
     this.state.stats.retired++;
-    this.emit("retire", `${form.name} 已移入展示栏${refund ? ` · 能量 +${refund}` : ""}`,
-      entity, refund ? `+${refund} 能量` : "已入栏");
+    this.emit("retire", `${form.name} 已移入展示栏`, entity, "已入栏");
     return true;
   }
 
@@ -300,9 +298,8 @@ export class World {
     const { name } = this.form(entity);
     this.remove(entity);
     this.scatterRecycledMeat(entity);
-    const refund = this.refundEnergy(this.config.settings.energy.recycleRefund);
-    this.emit("recycle", `${name} 已回收${refund ? ` · 能量 +${refund}` : ""}`,
-      entity, refund ? `+${refund} 能量` : "已回收");
+    this.refundEnergy(this.config.settings.energy.recycleRefund);
+    this.emit("recycle", `${name} 已回收`, entity, "已回收");
     return true;
   }
 
@@ -477,9 +474,8 @@ export class World {
     if (loser.data === 0) {
       this.remove(loser);
       const egg = this.rebirthOnDefeat ? this.spawnEgg(from, this.state.tick) : undefined;
-      const refund = egg ? 0 : this.refundEnergy(this.config.settings.energy.deathRefund);
-      const result = egg ? "重孵" : refund ? `+${refund} 能量` : "战败";
-      this.emit("death", `${this.form(loser).name} 战败 · ${result}`, from, result, {
+      if (!egg) this.refundEnergy(this.config.settings.energy.deathRefund);
+      this.emit("death", `${this.form(loser).name} 战败${egg ? " · 重孵" : ""}`, from, egg ? "重孵" : "战败", {
         kind: "death", position: from, formId: loser.formId, entityId: loser.id, facing: loser.facing,
         egg: egg ? { id: egg.id, color: egg.color } : undefined
       });
