@@ -32,7 +32,7 @@ const add = (world, name, data, x = 480, y = 290) => {
 };
 const invariant = world => assert.equal(
   world.state.energy + world.state.entities.length * settings.energy.eggCost,
-  settings.energy.initial + world.state.stats.retired * (settings.energy.retirementRefund - settings.energy.eggCost)
+  settings.energy.initial + world.capacity - settings.progression.initialCapacity
 );
 
 test("下蛋固定扣费，孵化结果在落地前已确定，能量不足时不生成新蛋", () => {
@@ -49,6 +49,66 @@ test("下蛋固定扣费，孵化结果在落地前已确定，能量不足时�
   assert.ok(world.state.entities.every(creature => creature.kind === "creature" && world.form(creature).stage === 1
     && creature.data >= 2600 && creature.data <= 2800));
   invariant(world);
+});
+
+test("首次图鉴激活、完全体进化和展示分别加经验，达到扩容级时只发一次能量", () => {
+  const game = structuredClone(settings);
+  game.progression.firstLevelXp = 120;
+  game.progression.xpIncreasePerLevel = 20;
+  const singleEggCatalog = structuredClone(catalog);
+  const firstHatch = singleEggCatalog.species.find(form => form.eggWeight > 0);
+  for (const form of singleEggCatalog.species) {
+    if (form !== firstHatch) delete form.eggWeight;
+  }
+  const config = createConfig(game, singleEggCatalog);
+  const world = new World(config, 475849);
+  const { discoveryXp, evolutionXp, showcaseXp, initialCapacity } = game.progression;
+  assert.equal(world.drop({ x: 230, y: 365 }), true);
+  assert.equal(world.drop({ x: 300, y: 365 }), true);
+  stepFor(world, game.egg.fallSeconds + game.egg.hatchSeconds);
+  assert.equal(world.state.experience, discoveryXp);
+  assert.deepEqual(world.state.discovered, [firstHatch.id]);
+
+  const mature = add(world, "Greymon", 100, 700);
+  mature.target = { id: "Metal Greymon", completesAt: world.state.tick + 1 };
+  world.step();
+  assert.equal(world.state.experience, discoveryXp * 2 + evolutionXp);
+  assert.equal(world.progress.level, 2);
+  assert.equal(world.capacity, initialCapacity);
+
+  const before = world.usedCapacity;
+  assert.equal(world.retire(mature.id), false);
+  const emeritus = add(world, "Matadrmon", 200, 800);
+  assert.equal(world.retire(emeritus.id), true);
+  assert.equal(world.retire(emeritus.id), false);
+  assert.equal(world.state.experience, discoveryXp * 2 + evolutionXp + showcaseXp);
+  assert.equal(world.progress.level, 3);
+  assert.equal(world.capacity, initialCapacity + 1);
+  assert.equal(world.usedCapacity, before + 1);
+
+  const resumed = new World(config, 0, decodeSave(JSON.stringify(world.state), config));
+  assert.deepEqual(resumed.progress, world.progress);
+  assert.equal(resumed.state.energy, world.state.energy);
+  const second = add(resumed, "Greymon", 100, 850);
+  second.target = { id: "Metal Greymon", completesAt: resumed.state.tick + 1 };
+  resumed.step();
+  assert.equal(resumed.state.experience, world.state.experience + evolutionXp);
+});
+
+test("旧档保留已占容量，容量封顶后仍可升级", () => {
+  const world = make();
+  const old = { ...world.state, version: 6, energy: settings.field.capacity - 2, discovered: ["Agumon"] };
+  const restored = new World(world.config, 0, decodeSave(JSON.stringify(old), world.config));
+  assert.equal(restored.state.experience, 0);
+  assert.equal(restored.capacity, old.energy);
+  assert.equal(restored.state.energy, old.energy);
+
+  const late = { ...restored.state, experience: 10_000_000 };
+  const highLevel = new World(world.config, 0, decodeSave(JSON.stringify(late), world.config));
+  const lastCapacityLevel = 1 + (settings.field.capacity - settings.progression.initialCapacity) * settings.progression.levelsPerSlot;
+  assert.ok(highLevel.progress.level > lastCapacityLevel);
+  assert.equal(highLevel.capacity, settings.field.capacity);
+  assert.equal(highLevel.nextCapacityLevel, undefined);
 });
 
 test("投肉冷却两秒，刷新后延续且不影响投蛋", () => {
@@ -299,7 +359,7 @@ test("完全平局无掠夺，仍弹开且双方冷却，新接触才能结算",
   assert.equal(world.state.stats.battles, 2);
 });
 
-test("胜利后先掠夺再进化，死亡返还 1 点，有容量时展示入栏返还 2 点", () => {
+test("胜利后先掠夺再进化，死亡和展示入栏分别返还一个蛋的能量", () => {
   const world = make(config => { config.evolution.stages["3"].chance = 1; });
   const survivor = add(world, "Agumon", 7420);
   const loser = add(world, "Guilmon", 100, 491);
@@ -314,7 +374,7 @@ test("胜利后先掠夺再进化，死亡返还 1 点，有容量时展示入�
   assert.equal(world.retire(survivor.id), false);
   assert.equal(world.retire(terminal.id), true);
   assert.equal(world.retire(terminal.id), false);
-  assert.equal(world.state.energy, startingEnergy + 3);
+  assert.equal(world.state.energy, startingEnergy + 2);
   assert.equal(world.state.stats.retired, 1);
   assert.equal(world.state.showcase.length, 1);
   assert.equal(world.state.showcase[0].id, terminal.id);
@@ -403,12 +463,12 @@ test("能量和蛋共用养成容量，到 20 后仍可投放现有能量", () =
 });
 
 test("战败和展示只返还离场后容量能容纳的能量", () => {
-  const world = make(game => { game.energy.initial = game.field.capacity - 1; });
+  const world = make(game => { game.energy.initial = game.field.capacity; });
   const { capacity } = world.config.settings.field;
   const first = add(world, "Blitz Greymon", 2000);
   assert.equal(world.retire(first.id), true);
   assert.equal(world.usedCapacity, capacity);
-  assert.equal(world.state.events.at(-1).marker, "+2 能量");
+  assert.equal(world.state.events.at(-1).marker, "+1 能量");
   const second = add(world, "Blitz Greymon", 2000);
   assert.equal(world.retire(second.id), true);
   assert.equal(world.usedCapacity, capacity);
@@ -450,7 +510,7 @@ test("手动回收在场数码兽返还 1 点，保留图鉴且不占展示栏",
 test("旧档超出容量时回收超出的能量并保留场上已有个体", () => {
   const original = make();
   const { capacity } = original.config.settings.field;
-  const restore = () => new World(original.config, 0, decodeSave(JSON.stringify(original.state), original.config));
+  const restore = () => new World(original.config, 0, decodeSave(JSON.stringify({ ...original.state, version: 6 }), original.config));
   add(original, "Blitz Greymon", 2000);
   original.state.energy = capacity + 10;
   assert.equal(restore().state.energy, capacity - 1);
@@ -521,7 +581,7 @@ test("拖住数码兽时停止移动和碰撞，场内松手后恢复战斗", ()
 test("普通个体拖到场外会留在边缘，符合展示资格才会入栏", () => {
   const world = make();
   const ordinary = add(world, "Greymon", 5000);
-  const terminal = add(world, "Ukkomon", 4000);
+  const terminal = add(world, "Matadrmon", 4000);
   assert.equal(world.drop({ x: 550, y: 280 }), true);
   assert.equal(world.beginDrag(world.state.entities.at(-1).id), false);
   const energy = world.state.energy;

@@ -4,7 +4,8 @@ import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, S
 export const SAVE_KEY = "digidrop.save";
 
 type FixedDpCreature = Omit<Creature, "dpBonus">;
-type FixedDpSnapshot = Omit<Snapshot, "version" | "entities"> & {
+type PreviousSnapshot = Omit<Snapshot, "version" | "experience" | "capacityFloor"> & { version: 6 };
+type FixedDpSnapshot = Omit<PreviousSnapshot, "version" | "entities"> & {
   version: 5;
   entities: (Exclude<Entity, Creature> | FixedDpCreature)[];
 };
@@ -27,10 +28,10 @@ function validHistory(value: EvolutionHistory) {
 }
 
 export function decodeSave(input: string, config: GameConfig): Snapshot {
-  const stored = JSON.parse(input) as Snapshot | FixedDpSnapshot | DiscoverySnapshot | HistorySnapshot | LegacySnapshot;
-  if (!stored || ![1, 2, 3, 4, 5, 6].includes(stored.version) || !Array.isArray(stored.entities)
+  const stored = JSON.parse(input) as Snapshot | PreviousSnapshot | FixedDpSnapshot | DiscoverySnapshot | HistorySnapshot | LegacySnapshot;
+  if (!stored || ![1, 2, 3, 4, 5, 6, 7].includes(stored.version) || !Array.isArray(stored.entities)
     || (stored.version !== 1 && !Array.isArray(stored.showcase))) throw new Error("无法识别存档");
-  const withHistory = stored.version === 3 || stored.version === 4 || stored.version === 5 || stored.version === 6 ? stored : {
+  const withHistory = stored.version === 3 || stored.version === 4 || stored.version === 5 || stored.version === 6 || stored.version === 7 ? stored : {
     ...stored,
     version: 3 as const,
     entities: stored.entities.map(entity => entity.kind === "egg" ? entity : {
@@ -41,18 +42,24 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
       ...entry, history: { complete: false, ancestors: [] }
     }))
   };
-  const state: Snapshot = withHistory.version === 6 ? withHistory : {
+  const withDp: Snapshot | PreviousSnapshot = withHistory.version === 6 || withHistory.version === 7 ? withHistory : {
     ...withHistory,
     version: 6,
     discovered: withHistory.version === 3 ? [] : withHistory.discovered,
     entities: withHistory.entities.map(entity => entity.kind === "creature" ? { ...entity, dpBonus: 0 } : entity)
+  };
+  const state: Snapshot = withDp.version === 7 ? withDp : {
+    ...withDp,
+    version: 7,
+    experience: 0,
+    capacityFloor: Math.min(config.settings.field.capacity, withDp.entities.length + withDp.energy)
   };
   const isCount = (value: number) => Number.isSafeInteger(value) && value >= 0;
   const legacy = stored.version < 6;
   const validData = (value: number) => legacy
     ? Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER
     : isCount(value);
-  const scalars = [state.tick, state.nextId, state.seed, state.energy, state.nextMeatDropAt ?? 0];
+  const scalars = [state.tick, state.nextId, state.seed, state.energy, state.nextMeatDropAt ?? 0, state.experience, state.capacityFloor];
   if (state.tickRate !== config.settings.simulation.ticksPerSecond ||
     !scalars.every(isCount) || (state.rebirthOnDefeat !== undefined && typeof state.rebirthOnDefeat !== "boolean") || !Array.isArray(state.events) ||
     !Array.isArray(state.discovered) || state.discovered.some(id => typeof id !== "string" || !id)

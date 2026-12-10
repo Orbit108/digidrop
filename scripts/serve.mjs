@@ -28,4 +28,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end("File not found");
   }
-}).listen(port, host, () => console.log(`Digidrop · http://${host}:${port}`));
+}).listen(port, host, () => console.log(`数码放置牧场 · http://${host}:${port}`));

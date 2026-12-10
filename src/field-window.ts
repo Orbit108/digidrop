@@ -13,9 +13,11 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
   let floating: Window | undefined;
 
   function setDetached(detached: boolean) {
+    const buttonHost = detached ? mask : viewport;
+    buttonHost.append(button);
     mask.hidden = !detached;
     button.toggleAttribute("data-detached", detached);
-    button.title = detached ? "收回养成场" : "弹出养成场";
+    button.title = detached ? "收回数码牧场" : "弹出数码牧场";
     button.setAttribute("aria-label", button.title);
   }
 
@@ -46,7 +48,7 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
         if (floating === child) restore();
       }, { once: true });
       const doc = child.document;
-      doc.title = "Digidrop · 养成场";
+      doc.title = `${document.title} · 数码牧场`;
       doc.documentElement.lang = document.documentElement.lang;
       const base = doc.createElement("base");
       base.href = document.baseURI;
@@ -61,14 +63,14 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
       doc.body.className = "floating-field";
       const panel = field.cloneNode(false) as HTMLElement;
       const heading = field.querySelector(".field-heading")!.cloneNode(true) as HTMLElement;
+      setDetached(true);
       panel.append(heading, viewport, field.querySelector(".controls")!.cloneNode(true));
       doc.body.append(panel, ...overlays);
-      setDetached(true);
       onMove(child);
     } catch {
       floating?.close();
       restore();
-      report("未能打开养成场小窗，请检查浏览器的小窗或弹窗权限后重试。");
+      report("未能打开数码牧场小窗，请检查浏览器的小窗或弹窗权限后重试。");
     } finally {
       button.disabled = false;
     }

@@ -2,6 +2,7 @@ import { movementTactics, type Form, type GameConfig, type Tactic } from "./conf
 import { chooseMovementTarget, nearestMeat } from "./behavior.js";
 import { resolveCombat } from "./combat.js";
 import { evolutionOptions } from "./evolution.js";
+import { levelProgress } from "./progression.js";
 
 export interface Point { x: number; y: number }
 export interface Meat extends Point {
@@ -57,12 +58,14 @@ export interface ShowcaseEntry extends FormPortrait {
   history: EvolutionHistory;
 }
 export interface Snapshot {
-  version: 6;
+  version: 7;
   tickRate: number;
   seed: number;
   tick: number;
   nextId: number;
   energy: number;
+  experience: number;
+  capacityFloor: number;
   rebirthOnDefeat?: boolean;
   meat?: Meat[];
   nextMeatDropAt?: number;
@@ -89,18 +92,31 @@ export class World {
   private readonly recentEffects: TimedEffect[] = [];
   private recentContacts: Set<string>;
   private dragState?: CreatureDrag;
+  private levelState: ReturnType<typeof levelProgress>;
 
   constructor(readonly config: GameConfig, seed: number, snapshot?: Snapshot) {
     this.state = snapshot ? structuredClone(snapshot) : {
-      version: 6, tickRate: config.settings.simulation.ticksPerSecond, seed: (seed >>> 0) || 1,
-      tick: 0, nextId: 1, energy: config.settings.energy.initial, entities: [], showcase: [], discovered: [], contacts: [], events: [],
+      version: 7, tickRate: config.settings.simulation.ticksPerSecond, seed: (seed >>> 0) || 1,
+      tick: 0, nextId: 1, energy: config.settings.energy.initial, experience: 0, capacityFloor: 0,
+      entities: [], showcase: [], discovered: [], contacts: [], events: [],
       stats: { hatched: 0, battles: 0, retired: 0 }
     };
+    this.levelState = levelProgress(this.state.experience, config.settings.progression);
     this.state.energy = Math.min(this.state.energy, this.energyCapacity);
     this.recentContacts = new Set(this.state.contacts);
   }
 
   get usedCapacity() { return this.state.entities.length + this.state.energy; }
+  get progress(): Readonly<ReturnType<typeof levelProgress>> { return this.levelState; }
+  get capacity() {
+    const { progression, energy, field } = this.config.settings;
+    const fromLevel = progression.initialCapacity + Math.floor((this.progress.level - 1) / progression.levelsPerSlot);
+    return Math.min(field.capacity, Math.max(energy.initial, this.state.capacityFloor, fromLevel));
+  }
+  get nextCapacityLevel() {
+    const { progression, field } = this.config.settings;
+    return this.capacity < field.capacity ? 1 + (this.capacity - progression.initialCapacity + 1) * progression.levelsPerSlot : undefined;
+  }
   get meat(): readonly Meat[] { return this.state.meat ?? []; }
   get meatCooldownTicks() { return Math.max(0, (this.state.nextMeatDropAt ?? 0) - this.state.tick); }
   get rebirthOnDefeat() { return this.state.rebirthOnDefeat ?? this.config.settings.egg.rebirthByDefault; }
@@ -110,12 +126,19 @@ export class World {
   get draggingOut() {
     return Boolean(this.dragState?.outside && this.canRetire(this.dragState.entity));
   }
-  private get energyCapacity() { return Math.max(0, this.config.settings.field.capacity - this.state.entities.length); }
+  private get energyCapacity() { return Math.max(0, this.capacity - this.state.entities.length); }
 
   private refundEnergy(amount: number) {
-    const refund = Math.min(amount, this.energyCapacity - this.state.energy);
+    const refund = Math.min(amount, Math.max(0, this.energyCapacity - this.state.energy));
     this.state.energy += refund;
     return refund;
+  }
+
+  private gainExperience(amount: number) {
+    const capacity = this.capacity;
+    this.state.experience = Math.min(this.state.experience + amount, Number.MAX_SAFE_INTEGER);
+    this.levelState = levelProgress(this.state.experience, this.config.settings.progression);
+    this.refundEnergy(this.capacity - capacity);
   }
 
   ticks(seconds: number) { return Math.max(1, Math.round(seconds * this.state.tickRate)); }
@@ -169,7 +192,9 @@ export class World {
   private pick<T>(entries: readonly T[]) { return entries[Math.floor(this.random() * entries.length)]; }
 
   private discover(formId: string) {
-    if (!this.state.discovered.includes(formId)) this.state.discovered.push(formId);
+    if (this.state.discovered.includes(formId)) return;
+    this.state.discovered.push(formId);
+    this.gainExperience(this.config.settings.progression.discoveryXp);
   }
 
   private emit(kind: EventKind, text: string, point?: Point, marker?: string, effect?: Effect) {
@@ -262,6 +287,7 @@ export class World {
       id, ...portrait(form), stageName: form.stageName, dp: this.combatDp(entity), data: entity.data, history: entity.history
     });
     const refund = this.refundEnergy(this.config.settings.energy.retirementRefund);
+    this.gainExperience(this.config.settings.progression.showcaseXp);
     this.state.stats.retired++;
     this.emit("retire", `${form.name} 已移入展示栏${refund ? ` · 能量 +${refund}` : ""}`,
       entity, refund ? `+${refund} 能量` : "已入栏");
@@ -392,6 +418,8 @@ export class World {
     entity.dpBonus = 0;
     this.discover(entity.formId);
     const form = this.form(entity);
+    const progression = this.config.settings.progression;
+    if (form.stage >= progression.minimumEvolutionStage) this.gainExperience(progression.evolutionXp);
     if (form.dp !== null) entity.nextGrowth = this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds);
     this.emit("evolved", `${from.name} 进化为 ${form.name}`, entity, "进化完成");
   }

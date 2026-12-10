@@ -1,5 +1,6 @@
+import { bindAbout } from "./about.js";
 import { Bestiary } from "./bestiary.js";
-import { loadConfig } from "./config.js";
+import { loadConfig, type Form } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionOptions } from "./evolution.js";
 import { enableFieldWindow } from "./field-window.js";
@@ -8,7 +9,7 @@ import { decodeSave, SAVE_KEY } from "./save.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { SoundEffects } from "./sound.js";
 import { SpriteAssets } from "./sprites.js";
-import { clamp, formatData, World, type Entity, type Point, type ShowcaseEntry } from "./world.js";
+import { clamp, formatData, World, type Creature, type Entity, type Point, type ShowcaseEntry } from "./world.js";
 
 type Placement = "egg" | "meat";
 
@@ -24,7 +25,8 @@ function fieldControls(doc: Document) {
     creatureCount: doc.getElementById("creature-count")!,
     eggCount: doc.getElementById("egg-count")!,
     capacity: doc.getElementById("capacity")!,
-    usedCapacity: doc.getElementById("used-capacity")!
+    usedCapacity: doc.getElementById("used-capacity")!,
+    totalCapacity: doc.getElementById("total-capacity")!
   };
 }
 
@@ -69,9 +71,9 @@ async function start() {
   const empty = get("empty");
   const layer = get("paused-layer");
   const totalEnergy = get("energy");
-  const energyTrack = get("energy-track");
-  energyTrack.style.setProperty("--energy-cell", `${100 / Math.min(field.capacity, 20)}%`);
-  get("total-capacity").textContent = String(field.capacity);
+  const levelLabel = get("pasture-level");
+  const experience = get<HTMLProgressElement>("pasture-xp");
+  const experienceCount = get("pasture-xp-count");
   const fieldCountDigits = String(Math.max(field.capacity, world.usedCapacity)).length;
   get("field-status").style.setProperty("--field-count-width", `${fieldCountDigits}ch`);
   const saved = get("saved");
@@ -99,8 +101,16 @@ async function start() {
   let backgroundTimer: number | undefined;
   let lastSavedEvent = world.state.events.at(-1)?.id;
   let lastSave = world.state.tick;
-  let selectedKey = "";
   let inspectedId: number | undefined;
+  let inspectionView: {
+    formId: string;
+    evolution: HTMLElement;
+    updateStats: ReturnType<typeof renderIndividual>;
+    target?: string;
+    discoveries?: number;
+    data?: number;
+    updateEvolution?: (data: number) => void;
+  } | undefined;
   let shownEntries = 0;
   let pointer: {
     id: number; entity?: Entity; x: number; y: number; canceledTap: boolean;
@@ -183,12 +193,13 @@ async function start() {
 
     const stats = document.createElement("dl");
     stats.className = "form-stats";
-    const dp = individual.dp === null ? "—" : formatData(individual.dp);
-    for (const [label, value] of [["战斗 DP", dp], ["数码资料", formatData(individual.data)]]) {
+    const [dpValue, dataValue] = ["战斗 DP", "数码资料"].map(label => {
       const item = document.createElement("div");
-      item.append(text("dt", label), text("dd", value));
+      const value = document.createElement("dd");
+      item.append(text("dt", label), value);
       stats.append(item);
-    }
+      return value;
+    });
 
     const skills = text("section", "", "individual-skills");
     skills.append(text("h3", "技能"));
@@ -200,6 +211,20 @@ async function start() {
       skills.append(text("p", "暂无技能记录。", "muted"));
     }
     container.replaceChildren(identity, stats, skills);
+    let lastDp: number | null | undefined;
+    let lastData: number | undefined;
+    function updateStats(dp: number | null, data: number) {
+      if (dp !== lastDp) {
+        dpValue.textContent = dp === null ? "—" : formatData(dp);
+        lastDp = dp;
+      }
+      if (data !== lastData) {
+        dataValue.textContent = formatData(data);
+        lastData = data;
+      }
+    }
+    updateStats(individual.dp, individual.data);
+    return updateStats;
   }
 
   function updateInspection() {
@@ -239,84 +264,132 @@ async function start() {
     if (selected === undefined) return;
     selected = undefined;
     inspectedId = undefined;
-    selectedKey = "";
+    inspectionView = undefined;
     inspectionPopup.hidden = true;
     renderer.draw();
   }
 
   function renderInspection(entity: Entity) {
-    const form = world.form(entity);
-    const key = entity.kind === "creature" ? `${entity.id}|${entity.formId}|${entity.dpBonus}|${entity.data}|${entity.target?.id}|${world.state.discovered.length}` :
-      `egg|${entity.id}`;
-    if (key === selectedKey) return;
-    selectedKey = key;
-    const branchesOpen = entity.id === inspectedId && inspection.querySelector("details")?.open;
-    inspectedId = entity.id;
-    recycleButton.hidden = entity.kind !== "creature";
     if (entity.kind === "egg") {
+      if (entity.id === inspectedId && !inspectionView) return;
+      inspectedId = entity.id;
+      inspectionView = undefined;
+      recycleButton.hidden = true;
       inspection.replaceChildren(text("strong", "数码蛋"), text("p", "落地后会自动孵化。", "muted"));
       return;
     }
-    renderIndividual(inspection, {
-      formId: form.id, name: form.name, frame: form.frames[0], stageName: form.stageName,
-      dp: world.combatDp(entity), data: entity.data
-    });
+    const form = world.form(entity);
+    const discoveries = world.state.discovered.length;
+    const target = entity.target?.id;
+    const sameIndividual = entity.id === inspectedId;
+    const previousEvolution = inspectionView?.evolution;
+    if (!sameIndividual || inspectionView?.formId !== form.id) {
+      const evolution = document.createElement("div");
+      const updateStats = renderIndividual(inspection, {
+        formId: form.id, name: form.name, frame: form.frames[0], stageName: form.stageName,
+        dp: world.combatDp(entity), data: entity.data
+      });
+      inspection.append(evolution);
+      inspectionView = { formId: form.id, evolution, updateStats };
+      inspectedId = entity.id;
+      recycleButton.hidden = false;
+    }
+    const view = inspectionView;
+    if (view.target !== target || view.discoveries !== discoveries) {
+      const branchesOpen = sameIndividual && previousEvolution?.querySelector("details")?.open === true;
+      view.updateEvolution = renderInspectionEvolution(view.evolution, entity, form, branchesOpen);
+      view.target = target;
+      view.discoveries = discoveries;
+      view.data = undefined;
+    }
+    view.updateStats(world.combatDp(entity), entity.data);
+    if (view.data !== entity.data) {
+      view.updateEvolution?.(entity.data);
+      view.data = entity.data;
+    }
+  }
+
+  function renderInspectionEvolution(container: HTMLElement, entity: Creature, form: Form, branchesOpen: boolean) {
+    container.replaceChildren();
     if (entity.target) {
       const targetName = bestiary.isUnlocked(entity.target.id) ? ` · ${config.forms.get(entity.target.id)!.name}` : "";
-      inspection.append(text("p", `进化中${targetName}`, "muted"));
+      container.append(text("p", `进化中${targetName}`, "muted"));
       return;
     }
     if (world.canRetire(entity)) {
-      inspection.append(text("p", `拖出即可移入展示栏，最多返还 ${energy.retirementRefund} 点能量`, "muted"));
+      container.append(text("p", `拖出可获得 ${config.settings.progression.showcaseXp} XP，并返还 ${energy.retirementRefund} 点能量`, "muted"));
     }
-    if (form.evolutions.length) {
-      const rule = config.settings.evolution.stages[form.stage];
-      const visibleOptions = evolutionOptions(config, form).filter(option => bestiary.isUnlocked(option.target.id))
-        .sort((a, b) => a.threshold - b.threshold);
-      const available = visibleOptions.filter(option => entity.data >= option.threshold).length;
+    if (!form.evolutions.length) return;
+    const rule = config.settings.evolution.stages[form.stage];
+    const options = evolutionOptions(config, form);
+    const visibleOptions = options.filter(option => bestiary.isUnlocked(option.target.id))
+      .sort((a, b) => a.threshold - b.threshold);
+    const row = text("div", "", "progress");
+    const caption = text("p", "", "muted");
+    const progress = document.createElement("progress");
+    progress.setAttribute("aria-label", "进化资料进度");
+    row.append(caption);
+    if (rule.trigger === "growth" || visibleOptions.length) row.append(progress);
+    container.append(row);
+
+    const branches = rule.trigger === "win" ? bestiary.branches(options) : [];
+    if (branches.length) {
+      const details = document.createElement("details");
+      details.className = "evolution-options";
+      details.open = branchesOpen;
+      const list = text("ul", "", "dex-branches");
+      list.append(...branches.map(branch => branch.item));
+      details.append(text("summary", "分支与消耗"), list);
+      container.append(details);
+    }
+    return (data: number) => {
+      const available = visibleOptions.filter(option => data >= option.threshold).length;
       const nextThreshold = rule.trigger === "growth" ? rule.threshold : (visibleOptions[available] ?? visibleOptions.at(-1))?.threshold;
-      const row = document.createElement("div");
-      row.className = "progress";
-      const caption = rule.trigger === "growth"
+      const label = rule.trigger === "growth"
         ? `攒到 ${formatData(rule.threshold)} 自动抽取 · 消耗 ${formatData(rule.cost)}`
         : visibleOptions.length
           ? `已激活分支达标 ${available}/${visibleOptions.length} 条 · 胜利进化率 ${Math.round(rule.chance * 100)}%`
           : "后续分支等待激活";
-      row.append(text("p", caption, "muted"));
+      if (caption.textContent !== label) caption.textContent = label;
       if (nextThreshold !== undefined) {
-        const progress = document.createElement("progress");
-        progress.max = nextThreshold || 1;
-        progress.value = clamp(entity.data, 0, progress.max);
-        progress.setAttribute("aria-label", "进化资料进度");
-        row.append(progress);
+        const max = nextThreshold || 1;
+        if (progress.max !== max) progress.max = max;
+        progress.value = clamp(data, 0, max);
       }
-      inspection.append(row);
-      if (rule.trigger === "win") {
-        const details = document.createElement("details");
-        details.className = "evolution-options";
-        details.open = Boolean(branchesOpen);
-        const list = text("ul", "", "dex-branches");
-        list.append(...bestiary.branches(form, entity.data));
-        details.append(text("summary", "分支与消耗"), list);
-        inspection.append(details);
+      for (const { item, threshold } of branches) {
+        if (threshold === undefined) continue;
+        const ready = String(data >= threshold);
+        if (item.dataset.ready !== ready) item.dataset.ready = ready;
       }
-    }
+    };
   }
 
   function refresh() {
-    totalEnergy.textContent = String(world.state.energy);
-    energyTrack.style.setProperty("--energy-fill", `${100 * world.state.energy / field.capacity}%`);
+    const energyValue = String(world.state.energy);
+    if (totalEnergy.textContent !== energyValue) totalEnergy.textContent = energyValue;
+    const maxCapacity = world.capacity;
     const eggs = world.state.entities.filter(entity => entity.kind === "egg").length;
     const creatures = world.state.entities.length - eggs;
     const occupied = world.usedCapacity;
     const remainingMeatTicks = world.meatCooldownTicks;
     const meatCooldown = Math.ceil(remainingMeatTicks / world.state.tickRate);
     const meatLabel = meatCooldown > 0 ? `冷却 ${meatCooldown} 秒` : "投放肉";
-    for (const { creatureCount, eggCount, usedCapacity, capacity, spawn, dropMeat, dropMeatLabel } of panels) {
+    const { level, current, required } = world.progress;
+    if (experience.value !== current || experience.max !== required || levelLabel.textContent !== `Lv. ${level}`) {
+      levelLabel.textContent = `Lv. ${level}`;
+      experience.max = required;
+      experience.value = current;
+      experienceCount.textContent = `${formatData(current)} / ${formatData(required)} XP`;
+      const nextCapacityLevel = world.nextCapacityLevel;
+      experience.setAttribute("aria-description", nextCapacityLevel === undefined ? "投放容量已达上限" : `Lv. ${nextCapacityLevel} 投放容量 +1`);
+    }
+    for (const panel of panels) {
+      const { creatureCount, eggCount, usedCapacity, capacity, totalCapacity, spawn, dropMeat, dropMeatLabel } = panel;
       creatureCount.textContent = String(creatures);
       eggCount.textContent = String(eggs);
       usedCapacity.textContent = String(occupied);
-      capacity.dataset.full = String(occupied >= field.capacity);
+      if (totalCapacity.textContent !== String(maxCapacity)) totalCapacity.textContent = String(maxCapacity);
+      capacity.dataset.full = String(occupied >= maxCapacity);
       spawn.disabled = dropMeat.disabled = !active;
       spawn.title = world.state.energy < energy.eggCost ? "能量不足" : `消耗 ${energy.eggCost} 点能量`;
       dropMeat.toggleAttribute("data-cooling", remainingMeatTicks > 0);
@@ -442,7 +515,7 @@ async function start() {
     if (item === "meat") {
       if (!world.placeMeat(point)) return;
     } else if (!world.drop(point)) {
-      energyToast.textContent = world.usedCapacity >= field.capacity
+      energyToast.textContent = world.usedCapacity >= world.capacity
         ? "养成容量已满，场上个体离场后可回收能量。"
         : "能量不足。可在个体资料中回收数码兽，或将可展示的个体移入展示栏。";
       window.clearTimeout(energyToastTimeout);
@@ -632,6 +705,7 @@ async function start() {
   syncRunState();
 }
 
+bindAbout();
 void start().catch((error: unknown) => {
   get("session").textContent = "加载失败";
   report(error instanceof Error ? error.message : "无法加载养成区");

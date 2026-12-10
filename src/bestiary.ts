@@ -113,21 +113,20 @@ export class Bestiary {
     }
   }
 
-  branches(form: Form, data?: number) {
-    return evolutionOptions(this.world.config, form).map(option => {
+  branches(options: ReturnType<typeof evolutionOptions>) {
+    return options.map(option => {
       const item = text("li", "", "dex-branch");
       if (!this.isUnlocked(option.target.id)) {
         item.append(this.portrait(option.target, false));
-        return item;
+        return { item };
       }
       const button = this.formButton(option.target);
       const info = document.createElement("span");
       const targetDp = option.target.dp === null ? "—" : formatData(option.target.dp);
       info.append(text("strong", option.target.name), text("small", `基础 DP ${targetDp}`), text("small", requirementLabel(option)));
       button.append(this.portrait(option.target, true), info);
-      if (data !== undefined) item.dataset.ready = String(data >= option.threshold);
       item.append(button);
-      return item;
+      return { item, threshold: option.threshold };
     });
   }
 
@@ -220,7 +219,9 @@ export class Bestiary {
       return tile;
     });
     this.chartObserver.disconnect();
-    this.body.replaceChildren(identity, text("p", "点击节点切换显示", "evolution-direction"), viewport);
+    const direction = text("p", "点击节点切换显示", "evolution-direction");
+    if (focusUnlocked && form.artProvider) direction.append(text("span", `由${form.artProvider}提供`, "evolution-credit"));
+    this.body.replaceChildren(identity, direction, viewport);
     this.paintChart = paintConnectors;
     this.chartObserver.observe(viewport);
     if (recenter) {

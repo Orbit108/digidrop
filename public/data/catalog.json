@@ -780,6 +780,30 @@
       ]
     },
     {
+      "id": "Poyomon",
+      "name": "浮游兽",
+      "artProvider": "北小瓜",
+      "stage": 1,
+      "stageName": "幼年期Ⅰ",
+      "dp": null,
+      "attribute": null,
+      "eggWeight": 1,
+      "frames": [
+        "dmdd-assets/player-dim-v26/666-poyomon/00.png",
+        "dmdd-assets/player-dim-v26/666-poyomon/01.png"
+      ],
+      "evolutions": [
+        "Tokomon"
+      ],
+      "skills": [
+        {
+          "name": "酸性泡泡",
+          "fx": 14,
+          "v": "default"
+        }
+      ]
+    },
+    {
       "id": "Koromon",
       "name": "滚球兽",
       "stage": 2,
@@ -1578,6 +1602,30 @@
         {
           "name": "涂料飞溅",
           "fx": 15,
+          "v": "default"
+        }
+      ]
+    },
+    {
+      "id": "Tokomon",
+      "name": "迪哥兽",
+      "artProvider": "北小瓜",
+      "stage": 2,
+      "stageName": "幼年期Ⅱ",
+      "dp": null,
+      "attribute": null,
+      "frames": [
+        "dmdd-assets/player-dim-v26/667-tokomon/00.png",
+        "dmdd-assets/player-dim-v26/667-tokomon/01.png"
+      ],
+      "evolutions": [
+        "Sistermon Blanc",
+        "Patamon"
+      ],
+      "skills": [
+        {
+          "name": "泡泡",
+          "fx": 14,
           "v": "default"
         }
       ]
@@ -3664,7 +3712,7 @@
         "dmdd-assets/vital/f87cae31d772bd65/00.png",
         "dmdd-assets/vital/f87cae31d772bd65/01.png"
       ],
-      "evolutions": [],
+      "evolutions": ["Big Ukkomon"],
       "skills": [
         {
           "name": "漩涡回旋",
@@ -3724,6 +3772,29 @@
           "name": "二十俯冲",
           "fx": 81,
           "v": "default"
+        }
+      ]
+    },
+    {
+      "id": "Sistermon Blanc",
+      "name": "修女兽白",
+      "artProvider": "北小瓜",
+      "stage": 3,
+      "stageName": "成长期",
+      "dp": 3000,
+      "attribute": "vaccine",
+      "frames": [
+        "dmdd-assets/player-dim-v26/668-sistermon-blanc/00.png",
+        "dmdd-assets/player-dim-v26/668-sistermon-blanc/01.png"
+      ],
+      "evolutions": [
+        "Sistermon Noir"
+      ],
+      "skills": [
+        {
+          "name": "神圣穿刺",
+          "fx": 72,
+          "v": "light"
         }
       ]
     },
@@ -3848,7 +3919,8 @@
         "Chimairamon",
         "Baalmon",
         "Jokermon",
-        "Death Meramon"
+        "Death Meramon",
+        "Lady Devimon"
       ],
       "skills": [
         {
@@ -4364,7 +4436,8 @@
       "evolutions": [
         "Digitamamon",
         "Piccolomon",
-        "Manticoremon"
+        "Manticoremon",
+        "Lady Devimon"
       ],
       "skills": [
         {
@@ -5209,7 +5282,8 @@
         "Digitamamon",
         "Death Meramon",
         "Holy Angemon",
-        "Paildramon"
+        "Paildramon",
+        "Magnamon"
       ],
       "skills": [
         {
@@ -6235,7 +6309,8 @@
         "Dinobeemon",
         "Digitamamon",
         "Aero V-dramon",
-        "Holy Angemon"
+        "Holy Angemon",
+        "Magnamon"
       ],
       "skills": [
         {
@@ -8945,7 +9020,10 @@
         "dmdd-assets/vital/089b3aca7074fce1/01.png"
       ],
       "evolutions": [
-        "Noble Pumpmon"
+        "Noble Pumpmon",
+        "Beelzebumon (2010)",
+        "Beelzebumon",
+        "Beel Starmon"
       ],
       "skills": [
         {
@@ -9998,9 +10076,10 @@
       "evolutions": [
         "Deathmon",
         "Anubimon",
-        "Ancient Sphinxmon",
         "Black War Greymon",
-        "Pinochimon"
+        "Pinochimon",
+        "Rust Tyranomon",
+        "Shin Monzaemon"
       ],
       "skills": [
         {
@@ -11198,7 +11277,9 @@
         "dmdd-assets/vital/24468e4930f544e3/00.png",
         "dmdd-assets/vital/24468e4930f544e3/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "Rust Tyranomon"
+      ],
       "skills": [
         {
           "name": "豆豆撕咬1000",
@@ -11342,7 +11423,8 @@
       "evolutions": [
         "Cannondramon",
         "Volcanicdramon",
-        "Shine Greymon"
+        "Shine Greymon",
+        "Rust Tyranomon"
       ],
       "skills": [
         {
@@ -11622,12 +11704,11 @@
       ],
       "evolutions": [
         "Mugendramon",
-        "Grand Locomon",
-        "Ancient Wisemon",
         "Gundramon",
         "Blitz Greymon",
         "War Greymon",
-        "Black War Greymon"
+        "Black War Greymon",
+        "Rust Tyranomon"
       ],
       "skills": [
         {
@@ -12584,11 +12665,34 @@
         "dmdd-assets/vital/bcc2e092f51d3a9e/00.png",
         "dmdd-assets/vital/bcc2e092f51d3a9e/01.png"
       ],
-      "evolutions": [],
+      "evolutions": ["Magnamon"],
       "skills": [
         {
           "name": "裁决之箭",
           "fx": 51,
+          "v": "default"
+        }
+      ]
+    },
+    {
+      "id": "Sistermon Noir",
+      "name": "修女兽黑",
+      "artProvider": "北小瓜",
+      "stage": 4,
+      "stageName": "成熟期",
+      "dp": 5000,
+      "attribute": "virus",
+      "frames": [
+        "dmdd-assets/player-dim-v26/669-sistermon-noir/00.png",
+        "dmdd-assets/player-dim-v26/669-sistermon-noir/01.png"
+      ],
+      "evolutions": [
+        "Lady Devimon"
+      ],
+      "skills": [
+        {
+          "name": "米奇子弹",
+          "fx": 43,
           "v": "default"
         }
       ]
@@ -13884,6 +13988,29 @@
           "name": "生或死",
           "fx": 39,
           "v": "default"
+        }
+      ]
+    },
+    {
+      "id": "Lady Devimon",
+      "name": "妖女兽",
+      "artProvider": "北小瓜",
+      "stage": 5,
+      "stageName": "完全体",
+      "dp": 8000,
+      "attribute": "virus",
+      "frames": [
+        "dmdd-assets/player-dim-v26/670-lady-devimon/00.png",
+        "dmdd-assets/player-dim-v26/670-lady-devimon/01.png"
+      ],
+      "evolutions": [
+        "Beel Starmon"
+      ],
+      "skills": [
+        {
+          "name": "黑暗波动",
+          "fx": 38,
+          "v": "dark"
         }
       ]
     },
@@ -15227,9 +15354,7 @@
         "dmdd-assets/vital/3e81b2e6f32195cc/00.png",
         "dmdd-assets/vital/3e81b2e6f32195cc/01.png"
       ],
-      "evolutions": [
-        "Beelzebumon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "毁灭之爪",
@@ -15809,9 +15934,7 @@
         "dmdd-assets/vital/f5f09293ad354d60/00.png",
         "dmdd-assets/vital/f5f09293ad354d60/01.png"
       ],
-      "evolutions": [
-        "Beelzebumon (2010)"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "约束红扳机",
@@ -18282,7 +18405,7 @@
     {
       "id": "Rust Tyranomon",
       "name": "终极巨龙兽",
-      "stage": 7,
+      "stage": 6,
       "stageName": "究极体",
       "dp": 13000,
       "attribute": "virus",
@@ -18301,6 +18424,50 @@
           "name": "红锈吐息",
           "fx": 3,
           "v": "rock"
+        }
+      ]
+    },
+    {
+      "id": "Beel Starmon",
+      "name": "贝尔斯塔兽",
+      "artProvider": "北小瓜",
+      "stage": 6,
+      "stageName": "究极体",
+      "dp": 12000,
+      "attribute": "virus",
+      "frames": [
+        "dmdd-assets/player-dim-v26/671-beel-starmon/00.png",
+        "dmdd-assets/player-dim-v26/671-beel-starmon/01.png"
+      ],
+      "evolutions": [
+        "Beel Starmon X"
+      ],
+      "skills": [
+        {
+          "name": "飞弹",
+          "fx": 43,
+          "v": "default"
+        }
+      ]
+    },
+    {
+      "id": "Beel Starmon X",
+      "name": "贝尔斯塔兽X抗体",
+      "artProvider": "北小瓜",
+      "stage": 6,
+      "stageName": "究极体",
+      "dp": 17000,
+      "attribute": "virus",
+      "frames": [
+        "dmdd-assets/player-dim-v26/672-beel-starmon-x/00.png",
+        "dmdd-assets/player-dim-v26/672-beel-starmon-x/01.png"
+      ],
+      "evolutions": [],
+      "skills": [
+        {
+          "name": "飞弹·第二",
+          "fx": 46,
+          "v": "dark"
         }
       ]
     },

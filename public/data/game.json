@@ -1,6 +1,10 @@
 {
   "simulation": { "ticksPerSecond": 30, "autosaveSeconds": 5, "backgroundUpdateSeconds": 1 },
-  "energy": { "initial": 6, "eggCost": 1, "deathRefund": 1, "retirementRefund": 2, "recycleRefund": 1 },
+  "energy": { "initial": 6, "eggCost": 1, "deathRefund": 1, "retirementRefund": 1, "recycleRefund": 1 },
+  "progression": {
+    "initialCapacity": 6, "levelsPerSlot": 2, "firstLevelXp": 300, "xpIncreasePerLevel": 75,
+    "minimumEvolutionStage": 5, "discoveryXp": 100, "showcaseXp": 70, "evolutionXp": 40
+  },
   "showcase": { "minimumStage": 6 },
   "egg": { "fallSeconds": 0.8, "hatchSeconds": 1.2, "dropHeight": 145, "initialDataMin": 2600, "initialDataMax": 2800, "rebirthByDefault": false },
   "growth": {
@@ -29,8 +33,8 @@
       "vaccine": { "label": "疫苗种", "color": "#8df6b7", "beats": ["virus"], "lossMultiplier": 1 },
       "virus": { "label": "病毒种", "color": "#ff947e", "beats": ["data"], "lossMultiplier": 1 },
       "data": { "label": "数据种", "color": "#77d9ff", "beats": ["vaccine"], "lossMultiplier": 1 },
-      "free": { "label": "自由种", "color": "#e8b4ff", "beats": ["vaccine", "virus", "data", "unclassified"], "lossMultiplier": 1.2 },
-      "unclassified": { "label": "属性未确认", "color": "#d5e0dc", "beats": [], "lossMultiplier": 1 }
+      "free": { "label": "自由", "color": "#e8b4ff", "beats": ["vaccine", "virus", "data", "unclassified"], "lossMultiplier": 1.2 },
+      "unclassified": { "label": "未确认", "color": "#d5e0dc", "beats": [], "lossMultiplier": 1 }
     }
   },
   "evolution": {

@@ -33,6 +33,10 @@ export interface SoundSettings {
 export interface Settings {
   simulation: { ticksPerSecond: number; autosaveSeconds: number; backgroundUpdateSeconds: number };
   energy: { initial: number; eggCost: number; deathRefund: number; retirementRefund: number; recycleRefund: number };
+  progression: {
+    initialCapacity: number; levelsPerSlot: number; firstLevelXp: number; xpIncreasePerLevel: number;
+    minimumEvolutionStage: number; discoveryXp: number; showcaseXp: number; evolutionXp: number;
+  };
   showcase: { minimumStage: number };
   egg: { fallSeconds: number; hatchSeconds: number; dropHeight: number; initialDataMin: number; initialDataMax: number; rebirthByDefault: boolean };
   growth: {
@@ -70,6 +74,7 @@ export interface Form {
   dp: number | null;
   attribute: string | null;
   eggWeight?: number;
+  artProvider?: string;
   frames: string[];
   evolutions: string[];
   skills: { name: string; fx: number; v: string }[];
@@ -94,14 +99,18 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   const invalid = (name: string): never => { throw new Error(`游戏配置无效：${name}`); };
   const positive = (num: number) => Number.isFinite(num) && num > 0;
   const count = (num: number) => Number.isSafeInteger(num) && num >= 0;
-  const { simulation, energy, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation, sound } = settings;
-  for (const [name, section] of Object.entries({ simulation, energy, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation })) {
+  const { simulation, energy, progression, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation, sound } = settings;
+  for (const [name, section] of Object.entries({ simulation, energy, progression, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation })) {
     if (!section) invalid(name);
   }
   if (!count(simulation.ticksPerSecond) || !positive(simulation.ticksPerSecond)
     || !positive(simulation.autosaveSeconds) || !positive(simulation.backgroundUpdateSeconds)) invalid("simulation");
   if (!Object.values(energy).every(count) || !count(energy.recycleRefund) || !positive(energy.eggCost)
-    || energy.initial < energy.eggCost || energy.initial > field.capacity) invalid("energy");
+    || energy.initial < energy.eggCost || energy.initial > field.capacity || energy.retirementRefund > energy.eggCost) invalid("energy");
+  if (![progression.initialCapacity, progression.levelsPerSlot, progression.firstLevelXp, progression.xpIncreasePerLevel,
+    progression.minimumEvolutionStage, progression.discoveryXp, progression.showcaseXp, progression.evolutionXp]
+    .every(value => count(value) && value > 0) || progression.initialCapacity > field.capacity
+    || progression.discoveryXp <= progression.showcaseXp || progression.showcaseXp <= progression.evolutionXp) invalid("progression");
   if (!count(showcase.minimumStage) || !positive(showcase.minimumStage)) invalid("showcase.minimumStage");
   if (!positive(egg.fallSeconds) || !positive(egg.hatchSeconds) || !positive(egg.dropHeight)
     || typeof egg.rebirthByDefault !== "boolean" || !count(egg.initialDataMin) || !count(egg.initialDataMax) || egg.initialDataMax < egg.initialDataMin) invalid("egg");
@@ -170,6 +179,9 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (typeof form.name !== "string" || !form.name.trim() || typeof form.stageName !== "string" || !form.stageName.trim()
       || !count(form.stage) || !Array.isArray(form.frames) || !form.frames.length || !form.frames.every(isLocalSpritePath)
       || !Array.isArray(form.evolutions) || !Array.isArray(form.skills)) invalid(form.id);
+    if (form.artProvider !== undefined && (typeof form.artProvider !== "string" || !form.artProvider.trim())) {
+      invalid(`${form.id}.artProvider`);
+    }
     if (form.eggWeight !== undefined) {
       if (!positive(form.eggWeight) || form.stage !== 1) invalid(`${form.id}.eggWeight 只用于幼年期 I`);
       eggs.push([form.id, form.eggWeight]);
