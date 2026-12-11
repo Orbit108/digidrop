@@ -2,10 +2,15 @@ import { readFile } from "node:fs/promises";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { createConfig } from "../dist/js/config.js";
+import { spriteScaleForData } from "../dist/js/body-size.js";
 import { resolveCombat } from "../dist/js/combat.js";
-import { evolutionOptions } from "../dist/js/evolution.js";
+import { evolutionBranches, evolutionOptions } from "../dist/js/evolution.js";
+import { evolutionGraph } from "../dist/js/evolution-graph.js";
+import { jogressPhase, jogressPosition, jogressScale } from "../dist/js/field-effects.js";
+import { executeGmCommand, gmCompletions } from "../dist/js/gm-console.js";
 import { decodeSave } from "../dist/js/save.js";
 import { SimulationClock } from "../dist/js/simulation-clock.js";
+import { spriteGlowColor } from "../dist/js/sprites.js";
 import { World } from "../dist/js/world.js";
 
 const [settings, catalog] = await Promise.all(["game", "catalog"].map(async name =>
@@ -34,6 +39,43 @@ const invariant = world => assert.equal(
   world.state.energy + world.state.entities.length * settings.energy.eggCost,
   settings.energy.initial + world.capacity - settings.progression.initialCapacity
 );
+
+test("GM 命令按名称或形态 ID 添加个体，保留容量和存档规则", () => {
+  const world = make();
+  assert.equal(executeGmCommand(world, "addDigimon XV兽 --data 20000").ok, true);
+  assert.equal(executeGmCommand(world, "addDigimon metal greymon").ok, true);
+  const [exVeemon, metalGreymon] = world.state.entities;
+  assert.equal(exVeemon.formId, "XV-mon");
+  assert.equal(exVeemon.data, 20_000);
+  assert.equal(exVeemon.history.complete, false);
+  assert.equal(metalGreymon.formId, "Metal Greymon");
+  assert.ok(metalGreymon.data >= settings.egg.initialDataMin && metalGreymon.data <= settings.egg.initialDataMax);
+  assert.ok(world.state.discovered.includes("XV-mon"));
+  assert.equal(world.state.stats.hatched, 0);
+  assert.equal(world.state.energy, 4);
+  const saved = JSON.stringify(world.state);
+  assert.deepEqual(decodeSave(saved, world.config).entities, world.state.entities);
+  assert.match(executeGmCommand(world, "addDigimon 拉比兽").message, /Rapidmon \(Armor\)/);
+  assert.equal(executeGmCommand(world, "addDigimon 未知形态").ok, false);
+  assert.equal(executeGmCommand(world, "addDigimon Agumon --data -1").ok, false);
+  assert.equal(JSON.stringify(world.state), saved);
+  for (let i = 2; i < world.capacity; i++) assert.equal(executeGmCommand(world, "addDigimon XV-mon").ok, true);
+  assert.equal(world.state.energy, 0);
+  assert.equal(world.state.entities.length, world.capacity);
+  assert.equal(executeGmCommand(world, "addDigimon XV-mon").ok, false);
+  assert.equal(executeGmCommand(make(game => { game.gm.enabled = false; }), "addDigimon XV-mon").ok, false);
+});
+
+test("GM 行内补全只提供命令、名称、形态 ID 或参数的剩余文字", () => {
+  const { forms } = make().config;
+  assert.deepEqual(gmCompletions(forms, " AD"), ["dDigimon "]);
+  assert.equal(gmCompletions(forms, "addDigimon  飞虫")[0], "兽 ");
+  assert.equal(gmCompletions(forms, "addDigimon metal grey")[0], "mon ");
+  assert.deepEqual(gmCompletions(forms, "addDigimon 拉比兽"), []);
+  assert.deepEqual(gmCompletions(forms, "addDigimon Rapidm"), ["on ", "on (Armor) "]);
+  assert.equal(gmCompletions(forms, "addDigimon Rapidmon (Armor) --d")[0], "ata ");
+  assert.deepEqual(gmCompletions(forms, "addDigimon 飞虫兽 --data 20000"), []);
+});
 
 test("下蛋固定扣费，孵化结果在落地前已确定，能量不足时不生成新蛋", () => {
   const world = make();
@@ -133,7 +175,6 @@ test("投肉冷却两秒，刷新后延续且不影响投蛋", () => {
 test("手动投放的肉从空中落下，落地后每块提供 1000 整数资料", () => {
   const world = make();
   const eater = add(world, "Gabumon", 100);
-  const baby = add(world, "Botamon", 2200);
   const energy = world.state.energy;
   const capacity = world.usedCapacity;
   assert.ok(world.placeMeat(eater));
@@ -148,7 +189,6 @@ test("手动投放的肉从空中落下，落地后每块提供 1000 整数资�
   assert.equal(dropped.data, 1000);
   stepFor(world, .5);
   assert.equal(eater.data, 600);
-  assert.equal(baby.data, 2200);
   assert.equal(world.meat[0].data, 500);
   assert.equal(world.state.energy, energy);
   assert.equal(world.usedCapacity, capacity);
@@ -158,6 +198,30 @@ test("手动投放的肉从空中落下，落地后每块提供 1000 整数资�
   assert.equal(resumed.state.entities.find(entity => entity.id === eater.id).data, 1100);
   assert.equal(resumed.meat.length, 0);
   assert.equal(resumed.state.stats.battles, 0);
+});
+
+test("幼年期Ⅰ和Ⅱ会靠近落地的肉，并以一半速度获得整数资料", () => {
+  for (const formId of ["Botamon", "Koromon"]) {
+    const world = make(game => { game.behavior.tacticChance.forage = 1; });
+    const baby = add(world, formId, 100, 440);
+    assert.ok(world.placeMeat({ x: 480, y: 290 }));
+    const { landsAt } = world.meat[0].flight;
+    while (world.state.tick < landsAt - 1) world.step();
+    assert.equal(baby.data, 100);
+    assert.equal(baby.vx, 0);
+    world.step();
+    assert.ok(baby.vx > 0);
+    while (baby.data === 100 && world.state.tick < landsAt + world.ticks(2)) world.step();
+    const atFirstBite = baby.data;
+    assert.ok(atFirstBite > 100 && Number.isInteger(atFirstBite));
+    assert.equal(world.combatDp(baby), null);
+    stepFor(world, 1);
+    assert.equal(baby.data - atFirstBite, 500);
+    assert.equal(world.meat[0].data + baby.data - 100, 1000);
+    stepFor(world, 1);
+    assert.equal(baby.data, 1100);
+    assert.equal(world.meat.length, 0);
+  }
 });
 
 test("多个个体共享肉的剩余资料，拖拽和进化时不进食", () => {
@@ -180,7 +244,7 @@ test("多个个体共享肉的剩余资料，拖拽和进化时不进食", () =>
   assert.equal(world.meat.length, 0);
 });
 
-test("数据种避开强敌后找肉，病毒找低阶，疫苗找同阶，自由种保存已抽取的策略", () => {
+test("数据种避战找肉，病毒找低阶，疫苗找同阶，自由与可变种随机选择并保存策略", () => {
   const game = () => make(config => { config.behavior.tacticChance = { forage: 1, huntLower: 1, duel: 1 }; });
   const forage = game();
   const gatherer = add(forage, "Gabumon", 100);
@@ -206,16 +270,18 @@ test("数据种避开强敌后找肉，病毒找低阶，疫苗找同阶，自�
     assert.ok(Math.abs(actor[axis === "vx" ? "vy" : "vx"]) < 1e-9);
   }
 
-  const free = game();
-  const individual = add(free, "V-mon", 100);
-  individual.nextTurn = 0;
-  free.step();
-  assert.ok(["forage", "huntLower", "duel"].includes(individual.tactic?.kind));
-  const resumed = new World(free.config, 0, decodeSave(JSON.stringify(free.state), free.config));
-  assert.deepEqual(resumed.state.entities[0].tactic, individual.tactic);
-  resumed.state.entities[0].nextTurn = resumed.state.tick;
-  resumed.step();
-  assert.deepEqual(resumed.state.entities[0].tactic, individual.tactic);
+  for (const formId of ["V-mon", "Agnimon"]) {
+    const world = game();
+    const individual = add(world, formId, 100);
+    individual.nextTurn = 0;
+    world.step();
+    assert.ok(["forage", "huntLower", "duel"].includes(individual.tactic?.kind));
+    const resumed = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+    assert.deepEqual(resumed.state.entities[0].tactic, individual.tactic);
+    resumed.state.entities[0].nextTurn = resumed.state.tick;
+    resumed.step();
+    assert.deepEqual(resumed.state.entities[0].tactic, individual.tactic);
+  }
 });
 
 test("幼年期依次完成两次自然进化，进化期间不可交战", () => {
@@ -297,7 +363,7 @@ test("所有阶段按基础 DP 结算整数成长，幼年期只增加资料", (
   }
 });
 
-test("DP、属性克制、自由种倍数与平局", () => {
+test("DP、属性克制、自由和可变种的败方倍率与平局", () => {
   const world = make();
   const fight = (a, b, attrA, attrB, baseA = 3000, baseB = 3000) => {
     const form = (dp, attribute) => ({ ...world.config.forms.get("Agumon"), dp, attribute });
@@ -313,6 +379,12 @@ test("DP、属性克制、自由种倍数与平局", () => {
   assert.deepEqual(fight(1000, 1000, "virus", "virus"), { result: "draw" });
   assert.deepEqual(fight(1000, 1000, "unclassified", "data", 3000, 3200), { result: "win", winner: "b", loot: 500 });
   assert.deepEqual(fight(1000, 1000, "free", "unclassified", 3000, 3200), { result: "win", winner: "a", loot: 500 });
+  for (const attribute of ["vaccine", "virus", "data", "unclassified"]) {
+    assert.deepEqual(fight(1000, 1000, "variable", attribute, 3000, 3200), { result: "win", winner: "a", loot: 500 });
+  }
+  assert.deepEqual(fight(5000, 1000, "virus", "variable"), { result: "win", winner: "a", loot: 1800 });
+  assert.deepEqual(fight(1000, 1000, "free", "variable", 3200, 3000), { result: "win", winner: "a", loot: 600 });
+  assert.deepEqual(fight(1000, 1000, "variable", "free"), { result: "draw" });
 });
 
 test("成长后的低基础 DP 个体可以获胜进化，按实际败方的基础 DP 限制掠夺", () => {
@@ -382,6 +454,219 @@ test("胜利后先掠夺再进化，死亡和展示入栏分别返还一个蛋�
   assert.equal(world.state.showcase[0].data, terminal.data);
   assert.equal(world.state.entities.includes(terminal), false);
   invariant(world);
+});
+
+test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并只返还一个蛋的能量", () => {
+  const world = make(game => { game.energy.initial = game.field.capacity; });
+  const sting = add(world, "Stingmon", 20_000, 480);
+  const xv = add(world, "XV-mon", 20_000, 500);
+  const energy = world.state.energy;
+  const xp = world.state.experience;
+  const restore = world => new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+
+  world.step();
+  assert.equal(world.state.stats.battles, 1);
+  assert.equal(sting.target.jogress.partnerId, xv.id);
+  assert.equal(xv.target.jogress.partnerId, sting.id);
+  assert.equal(sting.data + xv.data, 40_000 - 17_200);
+  assert.equal(world.beginDrag(xv.id), false);
+  assert.equal(world.recycle(sting.id), false);
+  assert.equal(world.state.energy, energy);
+  assert.ok(!world.state.discovered.includes("Paildramon"));
+
+  const charge = restore(world);
+  assert.equal(charge.jogressPartner(charge.state.entities[0]).id, xv.id);
+  while (charge.state.tick < sting.target.completesAt) charge.step();
+  const [result] = charge.state.entities;
+  assert.equal(charge.state.entities.length, 1);
+  assert.equal(result.formId, "Paildramon");
+  assert.equal(result.data, 40_000 - 17_200);
+  assert.equal(charge.state.energy, energy + charge.config.settings.energy.eggCost);
+  assert.equal(charge.usedCapacity, charge.capacity);
+  assert.deepEqual(charge.state.discovered, ["Paildramon"]);
+  assert.equal(charge.state.experience, xp + settings.progression.evolutionXp + settings.progression.discoveryXp);
+  assert.equal(result.history.ancestors[0].formId, "Stingmon");
+  assert.equal(result.history.jogress[0].partner.formId, "XV-mon");
+  assert.ok(result.landing.height > 0);
+
+  const falling = restore(charge);
+  const [airborne] = falling.state.entities;
+  assert.equal(falling.beginDrag(airborne.id), false);
+  assert.equal(falling.recycle(airborne.id), false);
+  while (falling.state.tick < result.landing.landsAt) falling.step();
+  assert.equal(airborne.landing, undefined);
+  assert.equal(falling.beginDrag(airborne.id), true);
+  assert.equal(falling.state.energy, charge.state.energy);
+});
+
+test("联展需要双方结算后都达标，图谱保留合体入口并兼容已开始的旧单体路线", () => {
+  const world = make();
+  const xv = add(world, "XV-mon", 5000, 480);
+  const sting = add(world, "Stingmon", 5000, 500);
+  world.step();
+  assert.equal(world.state.stats.battles, 1);
+  assert.ok(!xv.target?.jogress && !sting.target?.jogress);
+  const { forms, jogressEvolutions } = world.config;
+  const columns = evolutionGraph(forms, "Paildramon", jogressEvolutions);
+  assert.deepEqual(columns[0].forms.map(form => form.id), ["XV-mon", "Stingmon"]);
+  assert.ok([...forms.values()].every(form => !form.evolutions.includes("Paildramon")));
+  const outgoing = evolutionGraph(forms, "XV-mon", jogressEvolutions).find(column => column.level === 1);
+  assert.ok(outgoing.forms.some(form => form.id === "Paildramon"));
+  xv.target = { id: "Paildramon", completesAt: world.state.tick + 1 };
+  const old = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+  old.step();
+  assert.equal(old.state.entities.find(entity => entity.id === xv.id).formId, "Paildramon");
+});
+
+test("个体资料合并普通与联展分支，沿用双方独立计算的资料需求", () => {
+  const edited = structuredClone(catalog);
+  const [recipe] = edited.species.find(form => form.id === "Paildramon").jogressEvolutions;
+  recipe.materials[0].dataCostPercent = 25;
+  recipe.materials[1].dataCostPercent = 75;
+  const config = createConfig(settings, edited);
+  const xv = config.forms.get("XV-mon");
+  const normal = evolutionOptions(config, xv);
+  const branches = evolutionBranches(config, xv);
+  assert.ok(normal.length);
+  assert.deepEqual(branches.slice(0, normal.length), normal);
+  assert.deepEqual(branches.slice(normal.length).map(({ target }) => target.id).sort(), ["Dinobeemon", "Paildramon"]);
+  const joint = branches.find(branch => branch.target.id === "Paildramon");
+  assert.deepEqual([joint.threshold, joint.partner.form.id, joint.partner.dataCost], [4300, "Stingmon", 12900]);
+
+  xv.evolutions = [];
+  assert.equal(evolutionBranches(config, xv).length, 2);
+  assert.deepEqual(evolutionOptions(config, xv), []);
+});
+
+test("五个新增联展形态只能由指定搭档合体，图谱没有普通进化入口", () => {
+  const routes = [
+    ["Dinobeemon", "Shadramon", "XV-mon", 8600],
+    ["Shakkoumon", "Angemon", "Ankylomon", 8600],
+    ["Silphymon", "Tailmon", "Aquilamon", 8600],
+    ["Omegamon", "War Greymon", "Metal Garurumon", 18500],
+    ["Examon", "Slayerdramon", "Breakdramon", 18500]
+  ];
+  for (const [target, firstForm, secondForm, materialCost] of routes) {
+    const world = make();
+    const { forms, jogressEvolutions } = world.config;
+    const incoming = jogressEvolutions.filter(recipe => recipe.target === target);
+    assert.deepEqual(incoming.map(recipe => recipe.materials), [[
+      { formId: firstForm, dataCost: materialCost }, { formId: secondForm, dataCost: materialCost }
+    ]], target);
+    assert.ok([...forms.values()].every(form => !form.evolutions.includes(target)), target);
+    const previous = evolutionGraph(forms, target, jogressEvolutions).find(column => column.level === -1);
+    assert.deepEqual(new Set(previous.forms.map(form => form.id)), new Set([firstForm, secondForm]), target);
+
+    const first = add(world, firstForm, 30_000, 480);
+    const second = add(world, secondForm, 30_000, 500);
+    const energy = world.state.energy;
+    world.step();
+    assert.equal(first.target?.id, target);
+    assert.equal(first.target?.jogress?.partnerId, second.id);
+    assert.equal(first.data + second.data, 60_000 - 2 * materialCost);
+    stepFor(world, settings.evolution.durationSeconds);
+    assert.deepEqual(world.state.entities.map(body => body.formId), [target]);
+    assert.equal(world.state.energy, energy + settings.energy.eggCost);
+  }
+});
+
+test("联展配方按素材比例计算资料消耗，随目标 DP 和普通进化费用曲线调整", () => {
+  const edited = structuredClone(catalog);
+  const target = edited.species.find(form => form.id === "Paildramon");
+  const [recipe] = target.jogressEvolutions;
+  const getRecipe = (game = settings) => createConfig(game, edited).jogressEvolutions.find(route => route.target === target.id);
+  assert.deepEqual(getRecipe().materials.map(material => material.dataCost), [8600, 8600]);
+  recipe.materials[0].dataCostPercent = 25;
+  recipe.materials[1].dataCostPercent = 75;
+  assert.deepEqual(getRecipe(), { target: target.id, materials: [
+    { formId: "XV-mon", dataCost: 4300 }, { formId: "Stingmon", dataCost: 12900 }
+  ] });
+  target.dp = 8001;
+  assert.deepEqual(getRecipe().materials.map(material => material.dataCost), [4301, 12903]);
+  const game = structuredClone(settings);
+  game.evolution.targetDpCosts.find(point => point.dp === 7000).cost = 16000;
+  assert.deepEqual(getRecipe(game).materials.map(material => material.dataCost), [4501, 13502]);
+  target.jogressEvolutions.push({ materials: recipe.materials.toReversed() });
+  assert.throws(() => createConfig(settings, edited), /Paildramon\.jogressEvolutions 重复路线/);
+  target.jogressEvolutions.pop();
+  recipe.materials[0].dataCostPercent = 0;
+  assert.throws(() => createConfig(settings, edited), /Paildramon\.jogressEvolutions/);
+  recipe.materials[0].dataCostPercent = 25;
+  recipe.materials[0].formId = "missing";
+  assert.throws(() => createConfig(settings, edited), /Paildramon\.jogressEvolutions/);
+});
+
+test("联展旋升从各自原位开始，并在空中的同一点会合", () => {
+  const a = { x: 480, y: 290 }, b = { x: 520, y: 300 };
+  assert.deepEqual(jogressPosition(a, b, 0, 112, 2), a);
+  const rising = jogressPosition(a, b, .35, 112, 2);
+  assert.ok(rising.y < a.y && rising.x > 500);
+  assert.deepEqual(jogressPosition(a, b, 1, 112, 2), { x: 500, y: 183 });
+  assert.deepEqual(jogressPosition(a, b, 1, 112, 2), jogressPosition(b, a, 1, 112, 2));
+});
+
+test("联展使用先快后慢的缩小曲线，相撞闪光完成后才开始进化", () => {
+  const { riseShare, burstShare, endScale } = settings.presentation.effects.jogress;
+  assert.equal(jogressScale(0, endScale), 1);
+  assert.equal(jogressScale(1, endScale), endScale);
+  const midpoint = jogressScale(.5, endScale);
+  assert.ok(1 - midpoint > midpoint - endScale);
+  assert.deepEqual(jogressPhase(0, riseShare, burstShare), { phase: "rise", progress: 0 });
+  assert.deepEqual(jogressPhase(riseShare, riseShare, burstShare), { phase: "burst", progress: 0 });
+  assert.deepEqual(jogressPhase(riseShare + burstShare, riseShare, burstShare), { phase: "evolve", progress: 0 });
+  assert.deepEqual(jogressPhase(1, riseShare, burstShare), { phase: "evolve", progress: 1 });
+});
+
+test("联展泛光按精灵图里的有色像素取色，忽略透明像素和灰色轮廓", () => {
+  const color = (r, g, b) => spriteGlowColor(new Uint8ClampedArray([255, 0, 0, 0, 10, 10, 10, 255, r, g, b, 255]));
+  assert.match(color(20, 100, 220), /^hsl\(210,/);
+  assert.match(color(20, 170, 20), /^hsl\(120,/);
+  assert.equal(color(100, 100, 100), undefined);
+});
+
+test("艾可萨兽的体型门槛逐段翻倍，精灵与碰撞范围在门槛之间同步增长", () => {
+  const world = make();
+  const { forms } = world.config;
+  const examon = forms.get("Examon");
+  assert.deepEqual([0, 29_999, 30_000, 60_000, 120_000, 240_000, 480_000, 600_000].map(data => spriteScaleForData(examon, data)), [1, 1, 1, 2, 3, 4, 5, 5]);
+  assert.equal(spriteScaleForData(examon, 45_000), 1.5);
+  assert.equal(spriteScaleForData(examon, 360_000), 4.5);
+  const creature = add(world, "Examon", 360_000);
+  assert.equal(world.bodyRadius(creature), 60.5);
+  creature.data = 120_000;
+  assert.equal(spriteScaleForData(examon, creature.data), 3);
+  assert.equal(world.bodyRadius(creature), 44);
+  assert.equal(spriteScaleForData(forms.get("Omegamon"), 100_000), 1);
+});
+
+test("长大的艾可萨兽以扩大的地面范围触发战斗，拖拽期间不接触", () => {
+  const world = make();
+  const examon = add(world, "Examon", 480_000, 400, 330);
+  const agumon = add(world, "Agumon", 10_000, 470, 330);
+  assert.equal(world.bodyRadius(examon), 66);
+  assert.equal(world.bodyRadius(agumon), 22);
+  assert.equal(world.beginDrag(examon.id), true);
+  world.step();
+  assert.equal(world.state.stats.battles, 0);
+  world.cancelDrag();
+  world.step();
+  assert.equal(world.state.stats.battles, 1);
+  assert.ok(agumon.x - examon.x >= world.bodyRadius(examon) + world.bodyRadius(agumon));
+  world.step();
+  assert.equal(world.state.stats.battles, 1);
+});
+
+test("放大的地面碰撞在冷却和遇到幼年期时也推开重叠个体", () => {
+  for (const formId of ["Agumon", "Botamon"]) {
+    const world = make();
+    const examon = add(world, "Examon", 480_000, 160, 330);
+    const other = add(world, formId, 3_000, 175, 330);
+    examon.coolUntil = 100;
+    world.step();
+    assert.equal(examon.x, 160);
+    assert.ok(other.x - examon.x >= world.bodyRadius(examon) + world.bodyRadius(other));
+    assert.equal(world.state.stats.battles, 0);
+  }
 });
 
 test("满容量时战败重孵替换败方，保留容量并兼容开关和蛋的存档", () => {
@@ -834,6 +1119,13 @@ test("同一养成阶段保留各形态的图鉴等级", () => {
   assert.equal(world.canRetire(rapidmon), true);
   assert.equal(world.config.forms.get("Cyberdramon (2010)").stageName, "完全体（合体战争）");
   assert.equal(world.config.forms.get("Omegamon").stageName, "究极体");
+});
+
+test("图鉴中所有混合体的战斗属性都是可变种", () => {
+  const { forms } = make().config;
+  const hybrids = [...forms.values()].filter(form => form.stageName === "混合体");
+  assert.ok(hybrids.length > 0);
+  assert.ok(hybrids.every(form => form.attribute === "variable"));
 });
 
 test("数码蛋排除幼年期 II，幼年路线禁止跳阶段", () => {

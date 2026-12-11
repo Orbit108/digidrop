@@ -5,6 +5,9 @@ const eventCues = new Map<EventKind, SoundCue>([
   ["fight", "battle"], ["draw", "battle"], ["hatch", "hatch"], ["death", "death"]
 ]);
 
+type EvolutionTrack = "evolution" | "jogressAscent";
+interface AudioPhase { progress: number; seconds: number }
+
 export class SoundEffects {
   private context?: AudioContext;
   private output?: GainNode;
@@ -12,9 +15,9 @@ export class SoundEffects {
   private resuming = false;
   private readonly pending = new Set<SoundCue>();
   private readonly lastPlayed = new Map<SoundCue, number>();
-  private evolutionClip?: AudioBuffer;
-  private loadingClip = false;
-  private evolution?: { source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
+  private readonly clips = new Map<EvolutionTrack, AudioBuffer>();
+  private readonly loadingClips = new Set<EvolutionTrack>();
+  private evolution?: { track: EvolutionTrack; source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
   private voices = 0;
 
   constructor(private readonly config: SoundSettings,
@@ -35,7 +38,9 @@ export class SoundEffects {
         return;
       }
     }
-    if (!this.evolutionClip && !this.loadingClip) void this.loadEvolutionClip(this.context);
+    for (const track of ["evolution", "jogressAscent"] as const) {
+      if (!this.clips.has(track) && !this.loadingClips.has(track)) void this.loadEvolutionClip(this.context, track);
+    }
     if (this.context.state === "running" || this.resuming) return;
     this.resuming = true;
     void this.context.resume().then(() => {
@@ -48,18 +53,18 @@ export class SoundEffects {
     });
   }
 
-  private async loadEvolutionClip(context: AudioContext) {
-    this.loadingClip = true;
+  private async loadEvolutionClip(context: AudioContext, track: EvolutionTrack) {
+    this.loadingClips.add(track);
     try {
-      const response = await fetch(this.config.evolution.clip);
+      const response = await fetch(this.config[track].clip);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const clip = await context.decodeAudioData(await response.arrayBuffer());
-      if (clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
-      this.evolutionClip = clip;
+      if (track === "evolution" && clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
+      this.clips.set(track, clip);
     } catch (error) {
-      console.warn("进化音效加载失败", error);
+      console.warn(`进化音效加载失败 · ${this.config[track].clip}`, error);
     } finally {
-      this.loadingClip = false;
+      this.loadingClips.delete(track);
     }
   }
 
@@ -87,30 +92,44 @@ export class SoundEffects {
   }
 
   updateEvolution(progress?: number, revealProgress = 0) {
+    const before = progress === undefined ? undefined : { progress, seconds: this.timing.chargeSeconds };
+    const after = { progress: revealProgress, seconds: this.timing.revealSeconds };
+    const volume = this.config.evolution.gain * (.32 + .68 * (progress ?? 0)) * (1 - revealProgress);
+    this.syncEvolutionTrack("evolution", before, volume, after);
+  }
+
+  updateJogressAscent(rise: AudioPhase) {
+    this.syncEvolutionTrack("jogressAscent", rise, this.config.jogressAscent.gain);
+  }
+
+  private syncEvolutionTrack(track: EvolutionTrack, before: AudioPhase | undefined, volume: number, after?: AudioPhase) {
     const context = this.context;
     const output = this.output;
     if (!context || !output) return;
     const now = context.currentTime;
-    if (progress === undefined || revealProgress >= 1 || this.isHidden() || context.state !== "running" || this.config.volume === 0) {
+    const clip = this.clips.get(track);
+    if (!before || !clip || (after ?? before).progress >= 1 || this.isHidden() || context.state !== "running" || this.config.volume === 0) {
       this.stopEvolution(now);
       return;
     }
 
-    const clip = this.evolutionClip;
-    if (!clip) return;
-    const { chargeSeconds, revealSeconds } = this.timing;
-    const elapsed = chargeSeconds * progress + revealSeconds * revealProgress;
+    const elapsed = before.seconds * before.progress + (after ? after.seconds * after.progress : 0);
     const timelineStart = now - elapsed;
-    if (this.evolution && Math.abs(this.evolution.timelineStart - timelineStart) > .15) this.stopEvolution(now);
+    if (this.evolution && (this.evolution.track !== track || Math.abs(this.evolution.timelineStart - timelineStart) > .15)) {
+      this.stopEvolution(now);
+    }
     if (!this.evolution) {
       const source = context.createBufferSource();
       const level = context.createGain();
-      const revealOffset = this.config.evolution.revealOffsetSeconds;
-      const endingLength = clip.duration - revealOffset;
-      const offset = progress * revealOffset + revealProgress * endingLength;
+      const firstLength = after ? this.config.evolution.revealOffsetSeconds : clip.duration;
+      let offset = before.progress * firstLength;
       source.buffer = clip;
-      if (progress < 1) source.playbackRate.setValueAtTime(revealOffset / chargeSeconds, now);
-      source.playbackRate.setValueAtTime(endingLength / revealSeconds, now + (1 - progress) * chargeSeconds);
+      if (before.progress < 1) source.playbackRate.setValueAtTime(firstLength / before.seconds, now);
+      if (after) {
+        const endingLength = clip.duration - firstLength;
+        source.playbackRate.setValueAtTime(endingLength / after.seconds, now + (1 - before.progress) * before.seconds);
+        offset += after.progress * endingLength;
+      }
       level.gain.value = 0;
       source.connect(level).connect(output);
       source.onended = () => {
@@ -118,10 +137,9 @@ export class SoundEffects {
         level.disconnect();
       };
       source.start(now, offset);
-      this.evolution = { source, level, timelineStart };
+      this.evolution = { track, source, level, timelineStart };
     }
 
-    const volume = this.config.evolution.gain * (.32 + .68 * progress) * (1 - revealProgress);
     this.evolution.level.gain.setTargetAtTime(volume, now, .012);
   }
 

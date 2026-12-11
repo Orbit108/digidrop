@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101417">
   <title>数码放置牧场</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./items/energy-egg.png">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./js/main.js"></script>
 </head>
@@ -32,14 +33,14 @@
             <div id="field-title" class="field-label"><span aria-hidden="true"></span>数码牧场</div>
             <div id="field-status" class="field-status mono">
               <span id="population"><span class="field-number" id="creature-count">—</span> 只数码兽 · <span class="field-number" id="egg-count">—</span> 枚蛋</span>
-              <span id="capacity" title="包含场上的数码兽、待孵化的数码蛋和未投放的能量">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>
+              <span id="capacity" title="场上的数码兽和待孵化的数码蛋">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>
             </div>
           </div>
           <div class="viewport" id="viewport">
             <canvas id="field" aria-label="点击空地投放数码蛋，点击个体查看资料"></canvas>
             <div class="pasture-level mono">
               <span class="pasture-energy" role="group" aria-label="投放能量">
-                <span class="energy-egg" aria-hidden="true">ϟ</span>
+                <img src="./items/energy-egg.png" width="17" height="17" alt="">
                 <strong id="energy">—</strong>
               </span>
               <strong id="pasture-level">Lv. 1</strong>
@@ -72,7 +73,7 @@
                   <span class="drop-hint-showcase">松手移入展示栏</span>
                 </span>
               </div>
-              <label class="field-switch" title="战败消失时原地生成一枚数码蛋">
+              <label class="field-switch" title="死亡后退化为蛋">
                 <input id="rebirth-on-defeat" type="checkbox" role="switch" disabled>
                 <span>能量循环</span>
               </label>
@@ -114,16 +115,19 @@
     </div>
     </div>
     <footer>
-      <button id="open-about" type="button" aria-label="关于" aria-haspopup="dialog" aria-controls="about-dialog" title="关于">
-        <span class="about-icon" aria-hidden="true">!</span>
-      </button>
+      <div class="footer-actions">
+        <button id="open-about" type="button" aria-label="关于" aria-haspopup="dialog" aria-controls="about-dialog" title="关于">
+          <span class="about-icon" aria-hidden="true">!</span>
+        </button>
+        <button id="open-announcements" type="button" aria-haspopup="dialog" aria-controls="announcements-dialog">公告</button>
+      </div>
       <span id="saved" class="mono">本地存档</span>
     </footer>
   </main>
   <section id="inspection-popup" aria-labelledby="inspection-title" hidden>
     <div class="inspection-heading">
       <h2 id="inspection-title">个体资料</h2>
-      <button id="recycle-creature" type="button" aria-label="回收数码兽" title="回收数码兽" hidden>
+      <button id="recycle-creature" type="button" aria-label="回收数码兽" title="回收数码兽" aria-haspopup="dialog" aria-controls="recycle-dialog" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
@@ -133,6 +137,19 @@
     <div id="inspection"></div>
   </section>
   <div class="energy-toast" role="status" aria-atomic="true"><span id="energy-toast"></span></div>
+  <dialog id="recycle-dialog" aria-labelledby="recycle-title" aria-describedby="recycle-message">
+    <header class="history-heading">
+      <h2 id="recycle-title">确认回收</h2>
+    </header>
+    <div class="history-body">
+      <p id="recycle-message"></p>
+      <p id="recycle-status" role="status" hidden></p>
+      <div class="recycle-actions">
+        <button id="cancel-recycle" type="button" autofocus>取消</button>
+        <button id="confirm-recycle" type="button">确认回收</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="history-dialog" aria-labelledby="history-title">
     <div class="history-heading">
       <h2 id="history-title">个体资料</h2>
@@ -165,6 +182,26 @@
       <div id="about-content"></div>
     </div>
   </dialog>
+  <dialog id="announcements-dialog" aria-labelledby="announcements-title">
+    <div class="history-heading">
+      <h2 id="announcements-title">公告</h2>
+      <button id="close-announcements" type="button" class="subtle" aria-label="关闭公告" autofocus>×</button>
+    </div>
+    <div class="history-body">
+      <p id="announcements-status" class="muted" role="status"></p>
+      <div id="announcements-content"></div>
+    </div>
+  </dialog>
+  <form id="gm-console" aria-label="GM 命令" hidden>
+    <div class="gm-line">
+      <span class="gm-prompt" aria-hidden="true">GM ›</span>
+      <div class="gm-entry">
+        <div id="gm-preview" aria-hidden="true"><span id="gm-prefix"></span><span id="gm-completion"></span></div>
+        <input id="gm-command" type="text" aria-label="GM 命令输入" aria-autocomplete="inline" placeholder="addDigimon …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      </div>
+    </div>
+    <p id="gm-status" role="status"></p>
+  </form>
   <div id="drag-preview" hidden><img alt=""><span>可展示</span></div>
 </body>
 </html>

@@ -6,7 +6,11 @@ interface EvolutionOption {
   cost: number;
 }
 
-function costForTargetDp(dp: number, curve: TargetDpCost[]) {
+interface EvolutionBranch extends EvolutionOption {
+  partner?: { form: Form; dataCost: number };
+}
+
+export function costForTargetDp(dp: number, curve: readonly TargetDpCost[]) {
   const last = curve.length - 1;
   const upper = curve.findIndex(point => point.dp >= dp);
   const index = upper < 0 ? last : Math.max(1, upper);
@@ -24,4 +28,19 @@ export function evolutionOptions(config: GameConfig, form: Form): EvolutionOptio
     const cost = costForTargetDp(target.dp!, config.settings.evolution.targetDpCosts);
     return { target, threshold: cost, cost };
   });
+}
+
+export function evolutionBranches(config: GameConfig, form: Form): EvolutionBranch[] {
+  const branches: EvolutionBranch[] = evolutionOptions(config, form);
+  for (const recipe of config.jogressEvolutions) {
+    const index = recipe.materials.findIndex(material => material.formId === form.id);
+    if (index === -1) continue;
+    const { dataCost } = recipe.materials[index];
+    const partner = recipe.materials[1 - index];
+    branches.push({
+      target: config.forms.get(recipe.target)!, threshold: dataCost, cost: dataCost,
+      partner: { form: config.forms.get(partner.formId)!, dataCost: partner.dataCost }
+    });
+  }
+  return branches;
 }

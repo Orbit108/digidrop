@@ -22,9 +22,11 @@ function validPortrait(value: FormPortrait) {
     && isLocalSpritePath(value.frame);
 }
 
-function validHistory(value: EvolutionHistory) {
+function validHistory(value: EvolutionHistory): boolean {
   return value && typeof value.complete === "boolean" && Array.isArray(value.ancestors)
-    && value.ancestors.every(validPortrait);
+    && value.ancestors.every(validPortrait) && (value.jogress === undefined || (Array.isArray(value.jogress)
+      && value.jogress.every(merge => merge && Number.isSafeInteger(merge.sourceIndex) && merge.sourceIndex >= 0
+        && merge.sourceIndex < value.ancestors.length && validPortrait(merge.partner) && validHistory(merge.history))));
 }
 
 export function decodeSave(input: string, config: GameConfig): Snapshot {
@@ -69,6 +71,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     throw new Error("无法识别存档");
   }
   const ids = new Set<number>();
+  const jogressParticipants = new Map<number, Creature>();
   for (const body of state.entities) {
     const form = config.forms.get(body.formId);
     if (!form || !isCount(body.id) || body.id >= state.nextId || ids.has(body.id)
@@ -87,16 +90,44 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         const previousTargetId = body.target.id;
         body.target.id = form.evolutions.find(id => config.forms.get(id)!.evolutions.includes(previousTargetId)) ?? form.evolutions[0];
       }
+      if (body.target !== null) {
+        const target = config.forms.get(body.target.id);
+        const jogress = body.target.jogress;
+        // Older saves may already have paid for a direct route converted to a joint evolution.
+        const convertedRoute = form.dp !== null && target && target.stage > form.stage
+          && config.jogressEvolutions.some(recipe => recipe.target === target.id);
+        if (!target || !isCount(body.target.completesAt) || (jogress === undefined
+          ? !form.evolutions.includes(target.id) && !convertedRoute
+          : !jogress || form.dp === null || !isCount(jogress.partnerId) || jogress.partnerId === body.id
+            || !isCount(jogress.startsAt) || jogress.startsAt > state.tick || body.target.completesAt <= state.tick)) {
+          throw new Error("存档内的进化状态无效");
+        }
+        if (jogress) jogressParticipants.set(body.id, body);
+      }
+      const landing = body.landing;
+      if (landing !== undefined && (!landing || body.target !== null || form.dp === null
+        || !isCount(landing.startsAt) || !isCount(landing.landsAt) || landing.startsAt > state.tick || landing.landsAt <= state.tick
+        || !Number.isFinite(landing.height) || landing.height <= 0)) throw new Error("存档内的联展落地状态无效");
       if (!validData(body.data) || !isCount(body.dpBonus) || (form.dp === null && body.dpBonus > 0)
         || !Number.isSafeInteger((form.dp ?? 0) + body.dpBonus) || ![body.vx, body.vy, body.facing].every(Number.isFinite)
         || ![body.nextGrowth, body.nextTurn, body.coolUntil].every(isCount)
         || (body.tactic !== undefined && (!body.tactic || !movementTactics.includes(body.tactic.kind) || !isCount(body.tactic.until)))
-        || !validHistory(body.history)
-        || (body.target !== null && (!form.evolutions.includes(body.target.id) || !isCount(body.target.completesAt)))) {
+        || !validHistory(body.history)) {
         throw new Error("存档内的数码兽无效");
       }
       if (legacy) body.data = Math.round(body.data);
     } else throw new Error("存档内的个体类型无效");
+  }
+  for (const body of jogressParticipants.values()) {
+    const { id, completesAt, jogress } = body.target!;
+    const partner = jogressParticipants.get(jogress!.partnerId);
+    const other = partner?.target;
+    if (other?.jogress?.partnerId !== body.id || other.id !== id || other.completesAt !== completesAt
+      || other.jogress.startsAt !== jogress!.startsAt || !config.jogressEvolutions.some(recipe =>
+        recipe.target === id && ((recipe.materials[0].formId === body.formId && recipe.materials[1].formId === partner!.formId)
+          || (recipe.materials[1].formId === body.formId && recipe.materials[0].formId === partner!.formId)))) {
+      throw new Error("存档内的联展搭档无效");
+    }
   }
   for (const entry of state.showcase) {
     if (!validPortrait(entry) || !isCount(entry.id) || entry.id >= state.nextId || ids.has(entry.id)

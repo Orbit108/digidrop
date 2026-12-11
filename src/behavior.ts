@@ -22,16 +22,15 @@ export function chooseMovementTarget(
   tick: number, draggedId: number | undefined, random: () => number
 ): Point | undefined {
   const form = config.forms.get(creature.formId)!;
-  if (form.dp === null) return;
   const { behavior, food, field, movement } = config.settings;
-  const profile = behavior.profiles[form.attribute!];
+  const profile = form.attribute === null ? undefined : behavior.profiles[form.attribute];
   const tactic = profile === "random" ? creature.tactic?.kind : profile;
   const nearbyMeat = nearestMeat(creature, meat, behavior.perceptionRadius, tick);
   let rival: Creature | undefined;
   let closest = (tactic === "forage" ? behavior.threatRadius : behavior.perceptionRadius) ** 2;
-  if (tactic) {
+  if (tactic && form.dp !== null) {
     for (const other of entities) {
-      if (other.kind !== "creature" || other.id === creature.id || other.id === draggedId || other.target) continue;
+      if (other.kind !== "creature" || other.id === creature.id || other.id === draggedId || other.target || other.landing) continue;
       const opponent = config.forms.get(other.formId)!;
       if (opponent.dp === null) continue;
       const distance = distanceSquared(creature, other);

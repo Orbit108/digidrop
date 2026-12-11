@@ -1,3 +1,5 @@
+import { costForTargetDp } from "./evolution.js";
+
 export interface Attribute {
   label: string;
   color: string;
@@ -9,6 +11,16 @@ export type EvolutionRule = { trigger: "growth"; threshold: number; cost: number
   | { trigger: "win"; chance: number };
 
 export interface TargetDpCost { dp: number; cost: number }
+interface JogressMaterial { formId: string; dataCostPercent: number }
+interface JogressRecipe {
+  materials: [JogressMaterial, JogressMaterial];
+}
+
+interface PricedMaterial { formId: string; dataCost: number }
+export interface JogressEvolution {
+  materials: [PricedMaterial, PricedMaterial];
+  target: string;
+}
 export const movementTactics = ["forage", "huntLower", "duel"] as const;
 export type Tactic = typeof movementTactics[number];
 
@@ -28,9 +40,11 @@ export interface SoundSettings {
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
   evolution: { gain: number; clip: string; revealOffsetSeconds: number };
+  jogressAscent: { gain: number; clip: string };
 }
 
 export interface Settings {
+  gm: { enabled: boolean; maxInitialData: number };
   simulation: { ticksPerSecond: number; autosaveSeconds: number; backgroundUpdateSeconds: number };
   energy: { initial: number; eggCost: number; deathRefund: number; retirementRefund: number; recycleRefund: number };
   progression: {
@@ -48,7 +62,8 @@ export interface Settings {
     bodyRadius: number; knockbackSpeed: number; knockbackSeconds: number;
   };
   food: {
-    data: number; intakePerSecond: number; reach: number; cooldownSeconds: number; sprite: string; spriteSize: number;
+    data: number; intakePerSecond: number; juvenileIntakePercent: number;
+    reach: number; cooldownSeconds: number; sprite: string; spriteSize: number;
     recycleScatter: { radius: number; height: number; seconds: number };
   };
   behavior: {
@@ -62,9 +77,22 @@ export interface Settings {
   presentation: {
     spriteSize: number; spriteSourceFacing: "left" | "right"; spriteVisibleSizeByStage: Record<string, number>;
     animationSeconds: number; effectSeconds: number; energyToastSeconds: number; recentEvents: number; eggColors: string[];
-    effects: { lootSeconds: number; deathSeconds: number; rebirthSeconds: number };
+    effects: { lootSeconds: number; deathSeconds: number; rebirthSeconds: number;
+      jogress: { riseHeight: number; orbitTurns: number; riseShare: number; burstShare: number; endScale: number; fallSeconds: number } };
   };
 }
+
+interface SpriteGrowthBounds {
+  maxScale: number;
+  spriteWidth: number;
+  spriteHeight: number;
+  maxBodyRadius: number;
+}
+
+export type SpriteGrowth = SpriteGrowthBounds & (
+  { dataAtMax: number; dataAtBase?: never; dataStepMultiplier?: never }
+  | { dataAtBase: number; dataStepMultiplier: number; dataAtMax?: never }
+);
 
 export interface Form {
   id: string;
@@ -75,8 +103,10 @@ export interface Form {
   attribute: string | null;
   eggWeight?: number;
   artProvider?: string;
+  spriteGrowth?: SpriteGrowth;
   frames: string[];
   evolutions: string[];
+  jogressEvolutions?: JogressRecipe[];
   skills: { name: string; fx: number; v: string }[];
 }
 
@@ -98,6 +128,7 @@ export interface GameConfig {
   settings: Settings;
   forms: ReadonlyMap<string, Form>;
   eggs: readonly [id: string, weight: number][];
+  jogressEvolutions: readonly JogressEvolution[];
 }
 
 export function isLocalSpritePath(path: unknown): path is string {
@@ -108,10 +139,11 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   const invalid = (name: string): never => { throw new Error(`游戏配置无效：${name}`); };
   const positive = (num: number) => Number.isFinite(num) && num > 0;
   const count = (num: number) => Number.isSafeInteger(num) && num >= 0;
-  const { simulation, energy, progression, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation, sound } = settings;
+  const { gm, simulation, energy, progression, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation, sound } = settings;
   for (const [name, section] of Object.entries({ simulation, energy, progression, showcase, egg, growth, field, movement, food, behavior, combat, evolution, presentation })) {
     if (!section) invalid(name);
   }
+  if (!gm || typeof gm.enabled !== "boolean" || !count(gm.maxInitialData)) invalid("gm");
   if (!count(simulation.ticksPerSecond) || !positive(simulation.ticksPerSecond)
     || !positive(simulation.autosaveSeconds) || !positive(simulation.backgroundUpdateSeconds)) invalid("simulation");
   if (!Object.values(energy).every(count) || !count(energy.recycleRefund) || !positive(energy.eggCost)
@@ -128,6 +160,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     || ![growth.minimumDpGain, growth.dpGainBonus, growth.dataGainBonus].every(count)) invalid("growth");
   if (!Object.values(movement).every(positive) || movement.speedMax < movement.speedMin || movement.turnSecondsMax < movement.turnSecondsMin) invalid("movement");
   if (!count(food.data) || !positive(food.data) || !count(food.intakePerSecond) || !positive(food.intakePerSecond)
+    || !count(food.juvenileIntakePercent) || !positive(food.juvenileIntakePercent) || food.juvenileIntakePercent > 100
     || !positive(food.reach) || !positive(food.cooldownSeconds) || !positive(food.spriteSize) || !isLocalSpritePath(food.sprite)
     || !food.recycleScatter || ![food.recycleScatter.radius, food.recycleScatter.height, food.recycleScatter.seconds].every(positive)) invalid("food");
   if (!positive(behavior.perceptionRadius) || !positive(behavior.threatRadius) || !positive(behavior.recheckSeconds) || !positive(behavior.randomTacticSeconds)
@@ -154,7 +187,12 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     || !positive(presentation.animationSeconds) || !positive(presentation.effectSeconds) || !positive(presentation.energyToastSeconds)
     || !count(presentation.recentEvents) || !presentation.eggColors.length
     || !positive(presentation.effects?.lootSeconds) || !positive(presentation.effects?.deathSeconds)
-    || !positive(presentation.effects?.rebirthSeconds)) invalid("presentation");
+    || !positive(presentation.effects?.rebirthSeconds) || !positive(presentation.effects.jogress?.riseHeight)
+    || !positive(presentation.effects.jogress?.orbitTurns) || !positive(presentation.effects.jogress?.fallSeconds)) invalid("presentation");
+  const { riseShare, burstShare, endScale } = presentation.effects.jogress;
+  if (!positive(riseShare) || !positive(burstShare) || riseShare + burstShare >= 1 || !positive(endScale) || endScale > 1) {
+    invalid("presentation.effects.jogress");
+  }
   if (!sound || !Number.isFinite(sound.volume) || sound.volume < 0 || sound.volume > 1
     || !count(sound.maxVoices) || sound.maxVoices < 1 || !sound.cues) invalid("sound");
   for (const key of soundCues) {
@@ -168,6 +206,9 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
     || !positive(evolutionSound.revealOffsetSeconds)
     || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(evolutionSound.clip)) invalid("sound.evolution");
+  const jogressSound = sound.jogressAscent;
+  if (!jogressSound || !positive(jogressSound.gain) || jogressSound.gain > 1
+    || typeof jogressSound.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(jogressSound.clip)) invalid("sound.jogressAscent");
   if (soundCues.some(key => sound.cues[key].notes.length + 1 > sound.maxVoices)) invalid("sound.maxVoices");
   for (const [key, attr] of Object.entries(combat.attributes)) {
     if (!attr.label || !attr.color || !positive(attr.lossMultiplier)
@@ -191,6 +232,21 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (form.artProvider !== undefined && (typeof form.artProvider !== "string" || !form.artProvider.trim())) {
       invalid(`${form.id}.artProvider`);
     }
+    const spriteGrowth = form.spriteGrowth;
+    if (spriteGrowth !== undefined) {
+      const path = `${form.id}.spriteGrowth`;
+      if (!spriteGrowth || !Number.isFinite(spriteGrowth.maxScale) || spriteGrowth.maxScale < 1
+        || !positive(spriteGrowth.spriteWidth) || !positive(spriteGrowth.spriteHeight)
+        || !Number.isFinite(spriteGrowth.maxBodyRadius) || spriteGrowth.maxBodyRadius < movement.bodyRadius) invalid(path);
+      const { dataAtBase, dataAtMax, dataStepMultiplier, maxScale } = spriteGrowth;
+      if (dataAtBase === undefined) {
+        if (dataStepMultiplier !== undefined || !count(dataAtMax) || !positive(dataAtMax)) invalid(`${path}.dataAtMax`);
+      } else if (dataAtMax !== undefined || !count(dataAtBase) || !positive(dataAtBase) || !count(maxScale) || maxScale < 2
+        || !Number.isFinite(dataStepMultiplier) || dataStepMultiplier <= 1
+        || dataAtBase * dataStepMultiplier ** (maxScale - 1) > Number.MAX_SAFE_INTEGER) {
+        invalid(`${path}.dataAtBase / dataStepMultiplier`);
+      }
+    }
     if (form.eggWeight !== undefined) {
       if (!positive(form.eggWeight) || form.stage !== 1) invalid(`${form.id}.eggWeight 只用于幼年期 I`);
       eggs.push([form.id, form.eggWeight]);
@@ -210,7 +266,35 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (form.evolutions.length && evolution.stages[form.stage]?.trigger !== (form.dp === null ? "growth" : "win")) invalid(`${form.id}.trigger`);
     if (form.dp !== null && form.evolutions.some(target => forms.get(target)?.dp === null)) invalid(`${form.id}.evolutions 缺少目标 DP`);
   }
-  return { settings, forms, eggs };
+  const jogressEvolutions: JogressEvolution[] = [];
+  for (const target of forms.values()) {
+    const recipes = target.jogressEvolutions;
+    if (recipes === undefined) continue;
+    const path = `${target.id}.jogressEvolutions`;
+    if (!Array.isArray(recipes)) invalid(path);
+    if (!recipes.length) continue;
+    if (target.dp === null) return invalid(path);
+    const ordinaryCost = costForTargetDp(target.dp, curve);
+    const priceMaterial = (material: JogressMaterial): PricedMaterial => {
+      const source = material && forms.get(material.formId);
+      if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)
+        || !positive(material.dataCostPercent)) return invalid(path);
+      const dataCost = Math.ceil(ordinaryCost * material.dataCostPercent / 100);
+      if (!count(dataCost)) return invalid(path);
+      return { formId: material.formId, dataCost };
+    };
+    const pairs = new Set<string>();
+    for (const recipe of recipes) {
+      if (!recipe || !Array.isArray(recipe.materials) || recipe.materials.length !== 2) invalid(path);
+      const first = priceMaterial(recipe.materials[0]);
+      const second = priceMaterial(recipe.materials[1]);
+      const pair = JSON.stringify([first.formId, second.formId].sort());
+      if (pairs.has(pair)) invalid(`${path} 重复路线`);
+      pairs.add(pair);
+      jogressEvolutions.push({ materials: [first, second], target: target.id });
+    }
+  }
+  return { settings, forms, eggs, jogressEvolutions };
 }
 
 export async function loadConfig() {

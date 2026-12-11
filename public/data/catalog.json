@@ -194,7 +194,7 @@
           "v": "default"
         },
         {
-          "name": "身体碰撞（推定普攻）",
+          "name": "身体碰撞",
           "fx": 82,
           "v": "default"
         }
@@ -433,7 +433,7 @@
           "v": "default"
         },
         {
-          "name": "烟团碰撞（推定普攻）",
+          "name": "烟团碰撞",
           "fx": 82,
           "v": "default"
         }
@@ -534,7 +534,7 @@
           "v": "leaf"
         },
         {
-          "name": "尾巴拍击（推定普攻）",
+          "name": "尾巴拍击",
           "fx": 80,
           "v": "leaf"
         }
@@ -2069,7 +2069,7 @@
           "v": "default"
         },
         {
-          "name": "身体碰撞（推定普攻）",
+          "name": "身体碰撞",
           "fx": 82,
           "v": "default"
         }
@@ -2297,7 +2297,7 @@
       "stage": 3,
       "stageName": "混合体",
       "dp": 1000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/4fe00bae14259828/00.png",
         "dmdd-assets/vital/4fe00bae14259828/01.png"
@@ -3184,7 +3184,7 @@
           "v": "default"
         },
         {
-          "name": "轻撞（推定普攻）",
+          "name": "轻撞",
           "fx": 82,
           "v": "default"
         }
@@ -3528,7 +3528,7 @@
       "stage": 3,
       "stageName": "混合体",
       "dp": 1000,
-      "attribute": "free",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/105b7d154d9fb707/00.png",
         "dmdd-assets/vital/105b7d154d9fb707/01.png"
@@ -3816,7 +3816,6 @@
         "Skull Greymon",
         "Manticoremon",
         "Duramon",
-        "Shakkoumon",
         "Vamdemon",
         "Archnemon",
         "Asuramon"
@@ -4000,8 +3999,6 @@
       ],
       "evolutions": [
         "Aero V-dramon",
-        "Paildramon",
-        "Dinobeemon",
         "Holy Angemon",
         "Loader Liomon",
         "Locomon",
@@ -4034,8 +4031,6 @@
         "dmdd-assets/vital/a17f52f95df94b01/01.png"
       ],
       "evolutions": [
-        "Dinobeemon",
-        "Paildramon",
         "Mummymon",
         "Neo Devimon",
         "Chimairamon",
@@ -4058,7 +4053,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/5cfb28ec99326423/00.png",
         "dmdd-assets/vital/5cfb28ec99326423/01.png"
@@ -4145,7 +4140,7 @@
       "stage": 4,
       "stageName": "成熟期",
       "dp": 4000,
-      "attribute": "unclassified",
+      "attribute": "free",
       "frames": [
         "dmdd-assets/vital/5554ad298393fae1/00.png",
         "dmdd-assets/vital/5554ad298393fae1/01.png"
@@ -4155,8 +4150,6 @@
         "Gusokumon",
         "Mermaimon",
         "Piranimon",
-        "Shakkoumon",
-        "Paildramon",
         "Archnemon"
       ],
       "skills": [
@@ -4178,7 +4171,7 @@
       "stage": 4,
       "stageName": "成熟期",
       "dp": 4000,
-      "attribute": "unclassified",
+      "attribute": "free",
       "frames": [
         "dmdd-assets/vital/cac5260b0191261e/00.png",
         "dmdd-assets/vital/cac5260b0191261e/01.png"
@@ -4188,8 +4181,6 @@
         "Toropiamon",
         "Hippogriffomon",
         "Parrotmon",
-        "Silphymon",
-        "Dinobeemon",
         "Chimairamon"
       ],
       "skills": [
@@ -4211,7 +4202,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/d7add5e9b4853cbe/00.png",
         "dmdd-assets/vital/d7add5e9b4853cbe/01.png"
@@ -4488,7 +4479,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/007b0fac5e5cf238/00.png",
         "dmdd-assets/vital/007b0fac5e5cf238/01.png"
@@ -4547,7 +4538,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/6d62330bd639fd6c/00.png",
         "dmdd-assets/vital/6d62330bd639fd6c/01.png"
@@ -4913,8 +4904,7 @@
         "Jyagamon",
         "Scorpiomon",
         "Mummymon",
-        "Holy Angemon",
-        "Paildramon"
+        "Holy Angemon"
       ],
       "skills": [
         {
@@ -5092,7 +5082,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/28e40b77e12567a7/00.png",
         "dmdd-assets/vital/28e40b77e12567a7/01.png"
@@ -5180,7 +5170,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/538c8caec86814a8/00.png",
         "dmdd-assets/vital/538c8caec86814a8/01.png"
@@ -5282,7 +5272,6 @@
         "Digitamamon",
         "Death Meramon",
         "Holy Angemon",
-        "Paildramon",
         "Magnamon"
       ],
       "skills": [
@@ -5503,7 +5492,6 @@
         "Orochimon",
         "Scorpiomon",
         "Archnemon",
-        "Dinobeemon",
         "Kongoumon",
         "Pucchiemon"
       ],
@@ -5603,7 +5591,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/1124c6741f586cdd/00.png",
         "dmdd-assets/vital/1124c6741f586cdd/01.png"
@@ -5782,8 +5770,7 @@
         "dmdd-assets/vital/f149aa6ae13e57dc/01.png"
       ],
       "evolutions": [
-        "Angewomon",
-        "Dinobeemon"
+        "Angewomon"
       ],
       "skills": [
         {
@@ -5853,7 +5840,6 @@
         "Orochimon",
         "Scorpiomon",
         "Archnemon",
-        "Paildramon",
         "Pucchiemon (Green)",
         "Cannonbeemon",
         "Eosmon (Perfect)"
@@ -6305,8 +6291,6 @@
         "dmdd-assets/vital/b7ddaeb03b11cac3/01.png"
       ],
       "evolutions": [
-        "Paildramon",
-        "Dinobeemon",
         "Digitamamon",
         "Aero V-dramon",
         "Holy Angemon",
@@ -6362,7 +6346,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/52685b9a34753180/00.png",
         "dmdd-assets/vital/52685b9a34753180/01.png"
@@ -6568,7 +6552,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/cac02fe9908f1ebc/00.png",
         "dmdd-assets/vital/cac02fe9908f1ebc/01.png"
@@ -6589,7 +6573,7 @@
           "v": "default"
         },
         {
-          "name": "镜盾格击（推定普攻）",
+          "name": "镜盾格击",
           "fx": 76,
           "v": "rock"
         }
@@ -7060,7 +7044,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/47e8f78fb4ac0af2/00.png",
         "dmdd-assets/vital/47e8f78fb4ac0af2/01.png"
@@ -7357,7 +7341,6 @@
         "dmdd-assets/vital/b571f5f75dab4293/01.png"
       ],
       "evolutions": [
-        "Dinobeemon",
         "Kongoumon",
         "Pucchiemon"
       ],
@@ -7446,7 +7429,6 @@
         "dmdd-assets/vital/b2b8dba074080b4b/01.png"
       ],
       "evolutions": [
-        "Dinobeemon",
         "Mummymon"
       ],
       "skills": [
@@ -7618,7 +7600,6 @@
         "Mermaimon",
         "Waru Seadramon",
         "Piranimon",
-        "Paildramon",
         "Archnemon"
       ],
       "skills": [
@@ -7727,7 +7708,6 @@
         "Holy Angemon",
         "Mach Gaogamon",
         "Jewelbeemon",
-        "Silphymon",
         "Mummymon",
         "Were Garurumon"
       ],
@@ -8156,7 +8136,7 @@
       "stage": 4,
       "stageName": "混合体",
       "dp": 5000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/64c56e54b45f2d63/00.png",
         "dmdd-assets/vital/64c56e54b45f2d63/01.png"
@@ -8532,6 +8512,14 @@
       "stageName": "完全体",
       "dp": 8000,
       "attribute": "free",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "XV-mon", "dataCostPercent": 50 },
+            { "formId": "Stingmon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "frames": [
         "dmdd-assets/vital/00bc1f7fb5ca5c56/00.png",
         "dmdd-assets/vital/00bc1f7fb5ca5c56/01.png"
@@ -8562,6 +8550,14 @@
     {
       "id": "Dinobeemon",
       "name": "恐蜂兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Shadramon", "dataCostPercent": 50 },
+            { "formId": "XV-mon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "stage": 5,
       "stageName": "完全体",
       "dp": 8000,
@@ -8627,7 +8623,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 8000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/c5c56524c91440e1/00.png",
         "dmdd-assets/vital/c5c56524c91440e1/01.png"
@@ -9076,7 +9072,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/d70ee30440950d2a/00.png",
         "dmdd-assets/vital/d70ee30440950d2a/01.png"
@@ -9159,7 +9155,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/373807b426e8845b/00.png",
         "dmdd-assets/vital/373807b426e8845b/01.png"
@@ -9211,7 +9207,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/dfe45abd763525ab/00.png",
         "dmdd-assets/vital/dfe45abd763525ab/01.png"
@@ -9321,7 +9317,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/f37cf825fb212bf3/00.png",
         "dmdd-assets/vital/f37cf825fb212bf3/01.png"
@@ -9734,7 +9730,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 8000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/7f4d2ccae2809c2d/00.png",
         "dmdd-assets/vital/7f4d2ccae2809c2d/01.png"
@@ -10247,7 +10243,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/faae0fbaa68679fb/00.png",
         "dmdd-assets/vital/faae0fbaa68679fb/01.png"
@@ -10332,7 +10328,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/eadaee4068edd0a5/00.png",
         "dmdd-assets/vital/eadaee4068edd0a5/01.png"
@@ -10803,7 +10799,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 8000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/9a497b0fd2d3383a/00.png",
         "dmdd-assets/vital/9a497b0fd2d3383a/01.png"
@@ -10908,7 +10904,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/3f392f6a4b28b888/00.png",
         "dmdd-assets/vital/3f392f6a4b28b888/01.png"
@@ -11793,7 +11789,7 @@
           "v": "default"
         },
         {
-          "name": "玩偶拳（推定普攻）",
+          "name": "玩偶拳",
           "fx": 74,
           "v": "default"
         }
@@ -12173,7 +12169,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/1105a0e8f2245192/00.png",
         "dmdd-assets/vital/1105a0e8f2245192/01.png"
@@ -12329,7 +12325,7 @@
           "v": "default"
         },
         {
-          "name": "轻碰撞（推定普攻）",
+          "name": "轻碰撞",
           "fx": 82,
           "v": "default"
         }
@@ -12357,7 +12353,7 @@
           "v": "default"
         },
         {
-          "name": "轻碰撞（推定普攻）",
+          "name": "轻碰撞",
           "fx": 82,
           "v": "leaf"
         }
@@ -12394,7 +12390,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 8000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/0070243cd0eea664/00.png",
         "dmdd-assets/vital/0070243cd0eea664/01.png"
@@ -12571,7 +12567,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 8000,
-      "attribute": "free",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/05b489309dbebd8a/00.png",
         "dmdd-assets/vital/05b489309dbebd8a/01.png"
@@ -12787,7 +12783,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "free",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/28d00e191c08b433/00.png",
         "dmdd-assets/vital/28d00e191c08b433/01.png"
@@ -12807,6 +12803,14 @@
     {
       "id": "Shakkoumon",
       "name": "土偶兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Angemon", "dataCostPercent": 50 },
+            { "formId": "Ankylomon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "stage": 5,
       "stageName": "完全体",
       "dp": 8000,
@@ -12874,7 +12878,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 11000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/2be87fbcd9743e94/00.png",
         "dmdd-assets/vital/2be87fbcd9743e94/01.png"
@@ -12898,6 +12902,14 @@
     {
       "id": "Silphymon",
       "name": "西尔芙兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Tailmon", "dataCostPercent": 50 },
+            { "formId": "Aquilamon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "stage": 5,
       "stageName": "完全体",
       "dp": 8000,
@@ -13474,7 +13486,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 7000,
-      "attribute": "free",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/68ed603963ac662f/00.png",
         "dmdd-assets/vital/68ed603963ac662f/01.png"
@@ -13581,7 +13593,7 @@
       "stage": 5,
       "stageName": "混合体",
       "dp": 6000,
-      "attribute": "free",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/ec68cccffd2108e8/00.png",
         "dmdd-assets/vital/ec68cccffd2108e8/01.png"
@@ -13661,7 +13673,7 @@
           "v": "dark"
         },
         {
-          "name": "熊爪攻击（推定普攻）",
+          "name": "熊爪攻击",
           "fx": 77,
           "v": "dark"
         }
@@ -15767,7 +15779,7 @@
       "stage": 6,
       "stageName": "混合体",
       "dp": 12000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/fa5c91971fe7725f/00.png",
         "dmdd-assets/vital/fa5c91971fe7725f/01.png"
@@ -15835,7 +15847,7 @@
           "v": "default"
         },
         {
-          "name": "猴拳（推定普攻）",
+          "name": "猴拳",
           "fx": 74,
           "v": "default"
         }
@@ -15904,7 +15916,7 @@
       "stage": 6,
       "stageName": "混合体",
       "dp": 12000,
-      "attribute": "unclassified",
+      "attribute": "variable",
       "frames": [
         "dmdd-assets/vital/5b8cae4052618253/00.png",
         "dmdd-assets/vital/5b8cae4052618253/01.png"
@@ -15972,7 +15984,7 @@
           "v": "default"
         },
         {
-          "name": "灵光冲击（推定普攻）",
+          "name": "灵光冲击",
           "fx": 37,
           "v": "light"
         }
@@ -15997,7 +16009,7 @@
           "v": "leaf"
         },
         {
-          "name": "金属拳击（推定普攻）",
+          "name": "金属拳击",
           "fx": 76,
           "v": "rock"
         }
@@ -16403,7 +16415,7 @@
           "v": "default"
         },
         {
-          "name": "尾鳍拍击（推定普攻）",
+          "name": "尾鳍拍击",
           "fx": 80,
           "v": "water"
         }
@@ -17960,7 +17972,7 @@
       "evolutions": [],
       "skills": [
         {
-          "name": "祓邪灵光（推定普攻）",
+          "name": "祓邪灵光",
           "fx": 37,
           "v": "light"
         }
@@ -18097,7 +18109,7 @@
       "evolutions": [],
       "skills": [
         {
-          "name": "黑暗能量（推定普攻）",
+          "name": "黑暗能量",
           "fx": 38,
           "v": "dark"
         }
@@ -18213,6 +18225,22 @@
     {
       "id": "Examon",
       "name": "艾可萨兽",
+      "spriteGrowth": {
+        "dataAtBase": 30000,
+        "dataStepMultiplier": 2,
+        "maxScale": 5,
+        "spriteWidth": 64,
+        "spriteHeight": 56,
+        "maxBodyRadius": 66
+      },
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Slayerdramon", "dataCostPercent": 50 },
+            { "formId": "Breakdramon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18298,6 +18326,14 @@
     {
       "id": "Omegamon",
       "name": "奥米加兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "War Greymon", "dataCostPercent": 50 },
+            { "formId": "Metal Garurumon", "dataCostPercent": 50 }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18444,8 +18480,18 @@
       ],
       "skills": [
         {
-          "name": "飞弹",
+          "name": "苍蝇弹丸",
           "fx": 43,
+          "v": "default"
+        },
+        {
+          "name": "飓风乱射",
+          "fx": 34,
+          "v": "default"
+        },
+        {
+          "name": "双重利爪",
+          "fx": 25,
           "v": "default"
         }
       ]
@@ -18465,8 +18511,13 @@
       "evolutions": [],
       "skills": [
         {
-          "name": "飞弹·第二",
+          "name": "苍蝇弹丸Ⅱ",
           "fx": 46,
+          "v": "dark"
+        },
+        {
+          "name": "零距离",
+          "fx": 58,
           "v": "dark"
         }
       ]

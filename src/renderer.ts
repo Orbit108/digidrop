@@ -1,6 +1,10 @@
-import { drawDisintegration, drawEvolutionEgg, drawLoot } from "./field-effects.js";
+import { drawDisintegration, drawEvolutionEgg, drawJogressBurst, drawJogressTrail, drawLoot, jogressPhase, jogressPosition, jogressScale } from "./field-effects.js";
+import type { Form } from "./config.js";
+import { spriteScaleForData } from "./body-size.js";
 import { drawFittedFrame, spriteMirror, type SpriteAssets } from "./sprites.js";
-import { clamp, type Entity, type Point, type World } from "./world.js";
+import { clamp, type Creature, type Entity, type Meat, type Point, type World } from "./world.js";
+
+const compareDrawingDepth = (a: Entity | Meat, b: Entity | Meat) => a.y - b.y || a.id - b.id;
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -113,9 +117,12 @@ export class Renderer {
   }
 
   hit(point: Point) {
-    return this.world.state.entities.slice().sort((a, b) => b.y - a.y).find(entity => {
-      const { left, right, top, bottom } = this.interactionBounds(entity);
-      return point.x >= left && point.x <= right && point.y >= top && point.y <= bottom;
+    return this.world.state.entities.slice().sort((a, b) => compareDrawingDepth(b, a)).find(entity => {
+      const { left, right, top, bottom, sprite } = this.interactionBounds(entity);
+      if (point.x < left || point.x > right || point.y < top || point.y > bottom) return false;
+      if (!sprite) return true;
+      const x = sprite.mirror < 0 ? (right - point.x) / sprite.width : (point.x - left) / sprite.width;
+      return this.sprites.hasVisiblePixel(sprite.image, x, (point.y - top) / sprite.height);
     });
   }
 
@@ -133,20 +140,71 @@ export class Renderer {
 
   private interactionBounds(entity: Entity) {
     const { presentation, movement } = this.world.config.settings;
-    const { x, y } = this.visualPosition(entity);
-    const fittedSize = entity.kind === "creature" ? presentation.spriteVisibleSizeByStage[this.world.form(entity).stage] : undefined;
+    const position = this.visualPosition(entity);
+    const { x, y, scale } = position;
+    const form = entity.kind === "creature" ? this.world.form(entity) : undefined;
+    if (entity.kind === "creature" && form?.spriteGrowth) {
+      const image = this.sprites.image(form.frames[this.frameIndex(entity, form)]);
+      const sprite = this.dataSprite(form, entity, image, position, scale);
+      if (sprite) {
+        const { left, top, width, height } = sprite;
+        return { left, right: left + width, top, bottom: top + height, sprite };
+      }
+    }
+    const fittedSize = form ? presentation.spriteVisibleSizeByStage[form.stage] : undefined;
     const halfWidth = fittedSize === undefined ? presentation.spriteSize * .32 : Math.max(fittedSize / 2, movement.bodyRadius);
     const height = fittedSize ?? presentation.spriteSize * .75;
-    return { left: x - halfWidth, right: x + halfWidth, top: y - height, bottom: y + 9 };
+    return { left: x - halfWidth * scale, right: x + halfWidth * scale, top: y - height * scale, bottom: y + 9, sprite: undefined };
+  }
+
+  private frameIndex(entity: Creature, form: Form) {
+    return Math.floor((this.world.state.tick + entity.id) / this.world.ticks(this.world.config.settings.presentation.animationSeconds)) % form.frames.length;
+  }
+
+  private dataSprite(form: Form, entity: Creature, image: HTMLImageElement, position: Point, animationScale: number) {
+    const growth = form.spriteGrowth;
+    if (!growth || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
+    const { presentation } = this.world.config.settings;
+    const scale = spriteScaleForData(form, entity.data) * animationScale;
+    const width = growth.spriteWidth * scale;
+    const height = growth.spriteHeight * scale;
+    const left = position.x - width / 2;
+    const top = position.y - height;
+    return { image, left, top, width, height, mirror: spriteMirror(entity.facing, presentation.spriteSourceFacing) };
+  }
+
+  private jogressPhase(tick: number, startsAt: number, completesAt: number) {
+    const { riseShare, burstShare } = this.world.config.settings.presentation.effects.jogress;
+    return jogressPhase(clamp((tick - startsAt) / (completesAt - startsAt), 0, 1), riseShare, burstShare);
+  }
+
+  private jogressPose(from: Point, partner: Point, progress: number) {
+    const { spriteSize, effects: { jogress: { riseHeight, orbitTurns, endScale } } } = this.world.config.settings.presentation;
+    const reduced = this.reducedMotion.matches;
+    const scale = reduced ? 1 : jogressScale(progress, endScale);
+    const { x, y } = jogressPosition(from, partner, progress, riseHeight, reduced ? 0 : orbitTurns);
+    return { x, y: y - spriteSize / 2 * (1 - scale), scale };
   }
 
   private visualPosition(entity: Entity) {
+    const tick = this.world.state.tick;
     let y = entity.y;
-    if (entity.kind === "egg" && this.world.state.tick < entity.landAt) {
-      const progress = (this.world.state.tick - entity.bornAt) / (entity.landAt - entity.bornAt);
+    if (entity.kind === "egg" && tick < entity.landAt) {
+      const progress = (tick - entity.bornAt) / (entity.landAt - entity.bornAt);
       y -= (1 - progress * progress) * this.world.config.settings.egg.dropHeight;
+    } else if (entity.kind === "creature") {
+      const target = entity.target;
+      if (target?.jogress) {
+        const partner = this.world.jogressPartner(entity);
+        const stage = this.jogressPhase(tick, target.jogress.startsAt, target.completesAt);
+        if (partner) return this.jogressPose(entity, partner, stage.phase === "rise" ? stage.progress : 1);
+      } else if (entity.landing) {
+        const { startsAt, landsAt, height } = entity.landing;
+        const progress = clamp((tick - startsAt) / (landsAt - startsAt), 0, 1);
+        y -= height * (1 - progress * progress);
+      }
     }
-    return { x: entity.x, y };
+    return { x: entity.x, y, scale: 1 };
   }
 
   draw(selected?: number) {
@@ -162,18 +220,59 @@ export class Renderer {
     ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.background, 0, 0);
-    this.drawMeat();
     const drag = this.world.dragged;
-    for (const entity of this.world.state.entities.slice().sort((a, b) => a.y - b.y)) {
-      if (entity !== drag?.entity) this.drawEntity(entity, selected === entity.id);
+    const floor = [...this.world.state.entities, ...this.world.meat].sort(compareDrawingDepth);
+    for (const item of floor) {
+      if (!("kind" in item)) this.drawMeat(item);
+      else if (item !== drag?.entity && !(item.kind === "creature" && item.target?.jogress)) this.drawEntity(item, selected === item.id);
     }
+    this.drawJogress();
     this.drawEffects();
     if (drag && !this.world.draggingOut) this.drawEntity(drag.entity, false, drag.position);
   }
 
-  private drawMeat() {
-    const { meat } = this.world;
-    if (!meat.length) return;
+  private drawJogress() {
+    const ctx = this.ctx;
+    const { tick, entities } = this.world.state;
+    const { spriteSize, effects: { jogress: { riseHeight, orbitTurns } } } = this.world.config.settings.presentation;
+    const reduced = this.reducedMotion.matches;
+    for (const entity of entities) {
+      if (entity.kind !== "creature" || !entity.target?.jogress || entity.id > entity.target.jogress.partnerId) continue;
+      const partner = this.world.jogressPartner(entity);
+      if (!partner) continue;
+      const { id, completesAt, jogress: { startsAt } } = entity.target;
+      const { phase, progress } = this.jogressPhase(tick, startsAt, completesAt);
+      this.sprites.preload(this.world.config.forms.get(id)!);
+      if (phase === "evolve") {
+        drawEvolutionEgg(ctx, jogressPosition(entity, partner, 1, riseHeight, orbitTurns), spriteSize, reduced ? 1 : progress);
+        continue;
+      }
+
+      const colors = [this.sprites.glowColor(this.world.form(entity)) ?? "#abedff",
+        this.sprites.glowColor(this.world.form(partner)) ?? "#a3f4d3"] as const;
+      if (phase === "burst") {
+        const apex = jogressPosition(entity, partner, 1, riseHeight, orbitTurns);
+        drawJogressBurst(ctx, { x: apex.x, y: apex.y - spriteSize / 2 }, spriteSize, progress, colors, reduced);
+        continue;
+      }
+
+      const actors = [[entity, partner, colors[0]], [partner, entity, colors[1]]] as const;
+      if (!reduced) {
+        for (const [from, other, color] of actors) {
+          drawJogressTrail(ctx, sample => {
+            const point = jogressPosition(from, other, sample, riseHeight, orbitTurns);
+            return { x: point.x, y: point.y - spriteSize / 2 };
+          }, progress, color);
+        }
+      }
+      for (const [from, other] of actors) {
+        const pose = this.jogressPose(from, other, progress);
+        this.drawEntity(from, false, pose, pose.scale);
+      }
+    }
+  }
+
+  private drawMeat(item: Meat) {
     const { sprite, spriteSize, data, recycleScatter } = this.world.config.settings.food;
     const image = this.sprites.image(sprite);
     if (!image.complete || !image.naturalWidth) return;
@@ -181,41 +280,44 @@ export class Renderer {
     const tick = this.world.state.tick;
     const scale = spriteSize / Math.max(image.naturalWidth, image.naturalHeight);
     const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
-    for (const item of meat) {
-      let { x, y } = item;
-      const flight = item.flight;
-      if (flight && tick < flight.landsAt) {
-        const elapsed = (tick - flight.startsAt) / (flight.landsAt - flight.startsAt);
-        if (flight.kind === "drop") {
-          ctx.beginPath(); ctx.ellipse(x, y + 3, width * .35, 4, 0, 0, Math.PI * 2);
-          ctx.fillStyle = "#10251dcc"; ctx.fill();
-          y = flight.from.y + (y - flight.from.y) * elapsed ** 2;
-        } else if (!this.reducedMotion.matches) {
-          const travel = elapsed * (2 - elapsed);
-          x = flight.from.x + (x - flight.from.x) * travel;
-          y = flight.from.y + (y - flight.from.y) * travel - recycleScatter.height * Math.sin(Math.PI * elapsed);
-        }
+    let { x, y } = item;
+    const flight = item.flight;
+    if (flight && tick < flight.landsAt) {
+      const elapsed = (tick - flight.startsAt) / (flight.landsAt - flight.startsAt);
+      if (flight.kind === "drop") {
+        ctx.beginPath(); ctx.ellipse(x, y + 3, width * .35, 4, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#10251dcc"; ctx.fill();
+        y = flight.from.y + (y - flight.from.y) * elapsed ** 2;
+      } else if (!this.reducedMotion.matches) {
+        const travel = elapsed * (2 - elapsed);
+        x = flight.from.x + (x - flight.from.x) * travel;
+        y = flight.from.y + (y - flight.from.y) * travel - recycleScatter.height * Math.sin(Math.PI * elapsed);
       }
-      ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height * .8), width, height);
-      if (item.data < data) {
-        ctx.fillStyle = "#142a2d";
-        ctx.fillRect(item.x - 13, item.y + 11, 26, 4);
-        ctx.fillStyle = "#80f7e2";
-        ctx.fillRect(item.x - 13, item.y + 11, Math.round(26 * item.data / data), 4);
-      }
+    }
+    ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height * .8), width, height);
+    if (item.data < data) {
+      ctx.fillStyle = "#142a2d";
+      ctx.fillRect(item.x - 13, item.y + 11, 26, 4);
+      ctx.fillStyle = "#80f7e2";
+      ctx.fillRect(item.x - 13, item.y + 11, Math.round(26 * item.data / data), 4);
     }
   }
 
-  private drawEntity(entity: Entity, selected: boolean, position = this.visualPosition(entity)) {
+  private drawEntity(entity: Entity, selected: boolean, position: Point = this.visualPosition(entity), scale = 1) {
     const ctx = this.ctx;
     const { x, y } = position;
     const { presentation, movement } = this.world.config.settings;
-    const ground = entity.kind === "egg" ? entity.y : y;
+    const joint = entity.kind === "creature" && entity.target?.jogress;
+    const ground = entity.kind === "egg" || entity.landing ? entity.y : y;
     const tick = this.world.state.tick;
-    ctx.beginPath(); ctx.ellipse(x, ground + 3, movement.bodyRadius * .79, 6, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#10251dcc"; ctx.fill();
+    const radius = entity.kind === "creature" ? this.world.bodyRadius(entity) : movement.bodyRadius;
+    const footprint = radius / movement.bodyRadius;
+    if (!joint) {
+      ctx.beginPath(); ctx.ellipse(x, ground + 3, radius * .79, 6 * footprint, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#10251dcc"; ctx.fill();
+    }
     if (selected) {
-      ctx.beginPath(); ctx.ellipse(x, ground + 3, movement.bodyRadius, 9, 0, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(x, ground + 3, radius, 9 * footprint, 0, 0, Math.PI * 2);
       ctx.lineWidth = 2; ctx.strokeStyle = "#c9ffe0"; ctx.stroke();
     }
     if (entity.kind === "egg") {
@@ -238,14 +340,15 @@ export class Renderer {
     const form = this.world.form(entity);
     const pulse = Math.sin((tick + entity.id) * .34);
     const size = presentation.spriteSize;
-    const index = Math.floor((tick + entity.id) / this.world.ticks(presentation.animationSeconds)) % form.frames.length;
+    const index = this.frameIndex(entity, form);
     const image = this.sprites.image(form.frames[index]);
     const fitSize = presentation.spriteVisibleSizeByStage[form.stage];
     const frame = this.sprites.fittedFrames(form)?.[index];
+    const dataSprite = form.spriteGrowth ? this.dataSprite(form, entity, image, position, scale) : undefined;
     const labelHeight = frame?.height ?? fitSize ?? size;
     const evolutionSize = Math.max(labelHeight, movement.bodyRadius * 2);
     let evolutionProgress = 0;
-    if (entity.target) {
+    if (entity.target && !joint) {
       this.sprites.preload(this.world.config.forms.get(entity.target.id)!);
       evolutionProgress = this.reducedMotion.matches ? 1 : clamp(
         1 - (entity.target.completesAt - tick) / this.world.ticks(this.world.config.settings.evolution.durationSeconds), 0, 1
@@ -253,15 +356,20 @@ export class Renderer {
     }
     if (evolutionProgress < .58 && image.complete && image.naturalWidth && (fitSize === undefined || frame)) {
       ctx.save();
-      ctx.translate(x, y + (frame ? 0 : size * .06) + pulse * 1.2);
-      ctx.scale(spriteMirror(entity.facing, presentation.spriteSourceFacing), 1);
-      if (frame) {
-        drawFittedFrame(ctx, image, frame, -frame.width / 2, -frame.height);
+      if (dataSprite) {
+        const { left, top, width, height, mirror } = dataSprite;
+        ctx.translate(left + width / 2, top);
+        ctx.scale(mirror, 1);
+        ctx.drawImage(image, -width / 2, 0, width, height);
       } else {
-        ctx.drawImage(image, -size / 2, -size, size, size);
+        ctx.translate(x, y + (frame ? 0 : size * .06) * scale + (joint ? 0 : pulse * 1.2));
+        ctx.scale(spriteMirror(entity.facing, presentation.spriteSourceFacing) * scale, scale);
+        if (frame) drawFittedFrame(ctx, image, frame, -frame.width / 2, -frame.height);
+        else ctx.drawImage(image, -size / 2, -size, size, size);
       }
       ctx.restore();
     }
+    if (joint) return;
     if (entity.target) drawEvolutionEgg(ctx, { x, y }, evolutionSize, evolutionProgress);
 
     const canRetire = this.world.canRetire(entity);
@@ -270,10 +378,11 @@ export class Renderer {
     ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const labelWidth = ctx.measureText(tag).width + 16;
     ctx.fillStyle = canRetire ? "#8df5da" : "#0d262bdd";
-    const labelY = entity.target ? y - evolutionSize * 1.18 - 8 : y - labelHeight - (frame ? 12 : 3);
-    ctx.beginPath(); ctx.rect(x - labelWidth / 2, labelY - 11, labelWidth, 21); ctx.fill();
+    const labelX = dataSprite ? dataSprite.left + dataSprite.width / 2 : x;
+    const labelY = entity.target ? y - evolutionSize * 1.18 - 8 : dataSprite ? dataSprite.top - 12 : y - labelHeight - (frame ? 12 : 3);
+    ctx.beginPath(); ctx.rect(labelX - labelWidth / 2, labelY - 11, labelWidth, 21); ctx.fill();
     ctx.fillStyle = canRetire ? "#173423" : attr?.color ?? "#eef8de";
-    ctx.fillText(tag, x, labelY);
+    ctx.fillText(tag, labelX, labelY);
   }
 
   private drawEffects() {
@@ -289,7 +398,7 @@ export class Renderer {
         if (progress >= 1) continue;
         if (effect.kind === "loot") {
           const winner = entities.find(entity => entity.id === effect.winnerId);
-          drawLoot(ctx, effect.from, winner ?? effect.to, progress, effect.id);
+          drawLoot(ctx, effect.from, winner ? this.visualPosition(winner) : effect.to, progress, effect.id);
         } else {
           const form = this.world.config.forms.get(effect.formId)!;
           const index = Math.floor((effect.tick + effect.entityId) / this.world.ticks(presentation.animationSeconds)) % form.frames.length;

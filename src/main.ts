@@ -1,15 +1,19 @@
 import { bindAbout } from "./about.js";
+import { bindAnnouncements } from "./announcements.js";
 import { Bestiary } from "./bestiary.js";
+import { spriteScaleForData } from "./body-size.js";
 import { loadConfig, type Form } from "./config.js";
 import { get, text } from "./dom.js";
-import { evolutionOptions } from "./evolution.js";
+import { evolutionBranches } from "./evolution.js";
 import { enableFieldWindow } from "./field-window.js";
+import { jogressPhase } from "./field-effects.js";
+import { bindGmConsole, executeGmCommand } from "./gm-console.js";
 import { Renderer } from "./renderer.js";
 import { decodeSave, SAVE_KEY } from "./save.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { SoundEffects } from "./sound.js";
 import { SpriteAssets } from "./sprites.js";
-import { clamp, formatData, World, type Creature, type Entity, type Point, type ShowcaseEntry } from "./world.js";
+import { clamp, formatData, World, type Creature, type Entity, type FormPortrait, type Point, type ShowcaseEntry } from "./world.js";
 
 type Placement = "egg" | "meat";
 
@@ -80,6 +84,10 @@ async function start() {
   const inspection = get("inspection");
   const inspectionPopup = get("inspection-popup");
   const recycleButton = get<HTMLButtonElement>("recycle-creature");
+  const recycleDialog = get<HTMLDialogElement>("recycle-dialog");
+  const recycleMessage = get("recycle-message");
+  const recycleStatus = get("recycle-status");
+  const confirmRecycle = get<HTMLButtonElement>("confirm-recycle");
   const showcaseList = get("showcase-list");
   const showcaseCount = get("showcase-count");
   const showcaseEmpty = get("showcase-empty");
@@ -92,6 +100,7 @@ async function start() {
   const energyToast = get("energy-toast");
   let energyToastTimeout: number | undefined;
   let selected: number | undefined;
+  let recycleRequest: { id: number; formId: string } | undefined;
   let fieldPlacement: Placement = "egg";
   let manualPause = false;
   let otherTab = false;
@@ -163,10 +172,22 @@ async function start() {
 
   function openShowcaseDetails(entry: ShowcaseEntry) {
     renderIndividual(showcaseDetails, entry);
-    const nodes = entry.history.ancestors.map(form => {
+    function historyPortrait(form: FormPortrait) {
+      const portrait = text("span", "", "history-portrait");
+      portrait.append(sprites.portrait(form.frame, config.forms.get(form.formId)), text("span", form.name));
+      return portrait;
+    }
+    const nodes = entry.history.ancestors.map((form, index) => {
       const row = document.createElement("li");
-      const image = sprites.portrait(form.frame, config.forms.get(form.formId));
-      row.append(image, text("span", form.name));
+      const joint = entry.history.jogress?.find(merge => merge.sourceIndex === index);
+      if (joint) {
+        row.classList.add("history-jogress");
+        const materials = text("div", "", "history-materials");
+        const partner = historyPortrait(joint.partner);
+        partner.title = [...joint.history.ancestors, joint.partner].map(ancestor => ancestor.name).join(" → ");
+        materials.append(historyPortrait(form), text("span", "+"), partner);
+        row.append(materials, text("span", "联展进化", "muted"));
+      } else row.append(historyPortrait(form));
       return row;
     });
     historyList.replaceChildren(...nodes);
@@ -281,7 +302,7 @@ async function start() {
     }
     const form = world.form(entity);
     const discoveries = world.state.discovered.length;
-    const target = entity.target?.id;
+    const target = entity.target?.id ?? (entity.landing ? "landing" : undefined);
     const sameIndividual = entity.id === inspectedId;
     const previousEvolution = inspectionView?.evolution;
     if (!sameIndividual || inspectionView?.formId !== form.id) {
@@ -293,8 +314,9 @@ async function start() {
       inspection.append(evolution);
       inspectionView = { formId: form.id, evolution, updateStats };
       inspectedId = entity.id;
-      recycleButton.hidden = false;
     }
+    const canRecycle = !entity.target?.jogress && !entity.landing;
+    if (recycleButton.hidden === canRecycle) recycleButton.hidden = !canRecycle;
     const view = inspectionView;
     if (view.target !== target || view.discoveries !== discoveries) {
       const branchesOpen = sameIndividual && previousEvolution?.querySelector("details")?.open === true;
@@ -314,12 +336,18 @@ async function start() {
     container.replaceChildren();
     if (entity.target) {
       const targetName = bestiary.isUnlocked(entity.target.id) ? ` · ${config.forms.get(entity.target.id)!.name}` : "";
-      container.append(text("p", `进化中${targetName}`, "muted"));
+      const progressLabel = entity.target.jogress ? "联展进化中" : "进化中";
+      container.append(text("p", `${progressLabel}${targetName}`, "muted"));
       return;
     }
-    if (!form.evolutions.length) return;
-    const options = evolutionOptions(config, form);
+    if (entity.landing) {
+      container.append(text("p", "联展进化完成，正在落地。", "muted"));
+      return;
+    }
+    const options = evolutionBranches(config, form);
+    if (!options.length) return;
     const thresholds = options.map(option => option.threshold).sort((a, b) => a - b);
+    const progressLabel = options.some(option => option.partner) ? "自身资料达标" : "分支达标";
     const row = text("div", "", "progress");
     const caption = text("p", "", "muted");
     const progress = document.createElement("progress");
@@ -328,19 +356,17 @@ async function start() {
     container.append(row);
 
     const branches = bestiary.branches(options);
-    if (branches.length) {
-      const details = document.createElement("details");
-      details.className = "evolution-options";
-      details.open = branchesOpen;
-      const list = text("ul", "", "dex-branches");
-      list.append(...branches.map(branch => branch.item));
-      details.append(text("summary", "分支进化"), list);
-      container.append(details);
-    }
+    const details = document.createElement("details");
+    details.className = "evolution-options";
+    details.open = branchesOpen;
+    const list = text("ul", "", "dex-branches");
+    list.append(...branches.map(branch => branch.item));
+    details.append(text("summary", "分支进化"), list);
+    container.append(details);
     return (data: number) => {
       const available = thresholds.filter(threshold => data >= threshold).length;
       const nextThreshold = thresholds[available] ?? thresholds[thresholds.length - 1];
-      const label = `分支达标 ${available}/${branches.length} 条`;
+      const label = `${progressLabel} ${available}/${branches.length} 条`;
       if (caption.textContent !== label) caption.textContent = label;
       if (nextThreshold !== undefined) {
         const max = nextThreshold || 1;
@@ -358,9 +384,10 @@ async function start() {
     const energyValue = String(world.state.energy);
     if (totalEnergy.textContent !== energyValue) totalEnergy.textContent = energyValue;
     const maxCapacity = world.capacity;
+    const fieldPopulation = world.state.entities.length;
     const eggs = world.state.entities.filter(entity => entity.kind === "egg").length;
-    const creatures = world.state.entities.length - eggs;
-    const occupied = world.usedCapacity;
+    const creatures = fieldPopulation - eggs;
+    const capacityDetails = `场上 ${fieldPopulation}/${maxCapacity} 格，未投放的能量预留 ${world.state.energy} 格。`;
     const remainingMeatTicks = world.meatCooldownTicks;
     const meatCooldown = Math.ceil(remainingMeatTicks / world.state.tickRate);
     const meatLabel = meatCooldown > 0 ? `冷却 ${meatCooldown} 秒` : "投放肉";
@@ -377,9 +404,10 @@ async function start() {
       const { creatureCount, eggCount, usedCapacity, capacity, totalCapacity, spawn, dropMeat, dropMeatLabel } = panel;
       creatureCount.textContent = String(creatures);
       eggCount.textContent = String(eggs);
-      usedCapacity.textContent = String(occupied);
+      usedCapacity.textContent = String(fieldPopulation);
       if (totalCapacity.textContent !== String(maxCapacity)) totalCapacity.textContent = String(maxCapacity);
-      capacity.dataset.full = String(occupied >= maxCapacity);
+      if (capacity.title !== capacityDetails) capacity.title = capacityDetails;
+      capacity.dataset.full = String(fieldPopulation >= maxCapacity);
       spawn.disabled = dropMeat.disabled = !active;
       spawn.title = world.state.energy < energy.eggCost ? "能量不足" : `消耗 ${energy.eggCost} 点能量`;
       dropMeat.toggleAttribute("data-cooling", remainingMeatTicks > 0);
@@ -445,16 +473,30 @@ async function start() {
         return;
       }
     }
-    let completesAt = Infinity;
+    let target: Creature["target"] = null;
     for (const entity of world.state.entities) {
-      if (entity.kind === "creature" && entity.target) completesAt = Math.min(completesAt, entity.target.completesAt);
+      if (entity.kind === "creature" && entity.target && (!target || entity.target.completesAt < target.completesAt)) target = entity.target;
     }
-    if (Number.isFinite(completesAt)) {
-      const elapsed = clamp(evolutionDuration - (completesAt - world.state.tick), 0, evolutionDuration);
-      sound.updateEvolution(elapsed / evolutionDuration);
+    if (!target) {
+      sound.updateEvolution();
       return;
     }
-    sound.updateEvolution();
+    if (target.jogress) {
+      const { startsAt } = target.jogress;
+      const duration = target.completesAt - startsAt;
+      const { riseShare, burstShare } = presentation.effects.jogress;
+      const stage = jogressPhase(clamp((world.state.tick - startsAt) / duration, 0, 1), riseShare, burstShare);
+      if (stage.phase === "rise") {
+        sound.updateJogressAscent({ seconds: duration * riseShare / world.state.tickRate, progress: stage.progress });
+        return;
+      }
+      if (stage.phase === "burst") {
+        sound.updateEvolution();
+        return;
+      }
+    }
+    const elapsed = clamp(evolutionDuration - (target.completesAt - world.state.tick), 0, evolutionDuration);
+    sound.updateEvolution(elapsed / evolutionDuration);
   }
 
   function updateDragPreview() {
@@ -466,8 +508,10 @@ async function start() {
       if (dropZone.dataset.state !== state) dropZone.dataset.state = state;
     }
     if (drag && leaving) {
-      const frame = world.form(drag.entity).frames[0];
+      const form = world.form(drag.entity);
+      const frame = form.frames[0];
       if (dragImage.getAttribute("src") !== frame) dragImage.src = frame;
+      dragImage.style.setProperty("--drag-sprite-scale", String(spriteScaleForData(form, drag.entity.data)));
     }
   }
 
@@ -584,13 +628,50 @@ async function start() {
   window.addEventListener("scroll", updateInspection, { passive: true });
   inspection.addEventListener("toggle", updateInspection, true);
   recycleButton.addEventListener("click", () => {
-    if (!active || selected === undefined || !world.recycle(selected)) return;
+    if (!active || recycleDialog.open) return;
+    const entity = world.state.entities.find(body => body.id === selected);
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return;
+    recycleRequest = { id: entity.id, formId: entity.formId };
+    recycleMessage.textContent = `确认回收${world.form(entity).name}?此操作无法撤销。`;
+    recycleStatus.hidden = true;
+    confirmRecycle.disabled = false;
+    recycleDialog.showModal();
+  });
+  get("cancel-recycle").addEventListener("click", () => recycleDialog.close());
+  recycleDialog.addEventListener("click", event => {
+    if (event.target === recycleDialog) recycleDialog.close();
+  });
+  recycleDialog.addEventListener("close", () => {
+    if (!recycleDialog.open) recycleRequest = undefined;
+  });
+  confirmRecycle.addEventListener("click", () => {
+    const request = recycleRequest;
+    if (!recycleDialog.open || !request) return;
+    const entity = world.state.entities.find(body => body.id === request.id);
+    if (!active || entity?.formId !== request.formId || !world.recycle(request.id)) {
+      recycleStatus.textContent = "当前已无法回收这个形态，请关闭后重新查看个体资料。";
+      recycleStatus.hidden = false;
+      confirmRecycle.disabled = true;
+      return;
+    }
+    recycleDialog.close();
     sound.play("death");
     closeInspection();
     save();
     refresh();
   });
+  const gmConsole = config.settings.gm.enabled ? bindGmConsole(config.forms, command => {
+    if (otherTab) return { ok: false, message: "另一个标签页正在养成，请刷新本页后再执行。" };
+    const result = executeGmCommand(world, command);
+    if (result.ok) {
+      save();
+      refresh();
+      renderer.draw(selected);
+    }
+    return result;
+  }) : undefined;
   function bindInput(doc: Document) {
+    if (gmConsole) doc.addEventListener("keydown", gmConsole.handleKey);
     doc.addEventListener("pointerdown", event => {
       if (event.isTrusted && event.pointerType === "mouse") sound.unlock();
     }, true);
@@ -608,17 +689,22 @@ async function start() {
       sound.play("click");
     }, true);
     doc.addEventListener("pointerdown", event => {
-      if (inspectionPopup.hidden || inspectionPopup.contains(event.target as Node) || (active && event.target === canvas)) return;
+      if (inspectionPopup.hidden || inspectionPopup.contains(event.target as Node) || recycleDialog.contains(event.target as Node)
+        || (active && event.target === canvas)) return;
       closeInspection();
     });
     doc.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !inspectionPopup.hidden) closeInspection();
+      if (event.key === "Escape" && !event.defaultPrevented && !recycleDialog.open && !inspectionPopup.hidden) closeInspection();
     });
   }
   bindInput(document);
-  enableFieldWindow([inspectionPopup, dragPreview, energyToast.parentElement!], host => {
+  const fieldOverlays = [inspectionPopup, dragPreview, energyToast.parentElement!, recycleDialog];
+  if (gmConsole) fieldOverlays.push(gmConsole.panel);
+  enableFieldWindow(fieldOverlays, host => {
     fieldHost = host;
     panels.length = 1;
+    gmConsole?.close();
+    if (recycleDialog.open) recycleDialog.close();
     cancelGesture();
     closeInspection();
     if (host !== window) {
@@ -696,6 +782,7 @@ async function start() {
 }
 
 bindAbout();
+bindAnnouncements();
 void start().catch((error: unknown) => {
   get("session").textContent = "加载失败";
   report(error instanceof Error ? error.message : "无法加载养成区");

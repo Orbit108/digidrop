@@ -1,6 +1,6 @@
 import type { DigimonProfile, Form } from "./config.js";
 import { get, text } from "./dom.js";
-import { evolutionOptions } from "./evolution.js";
+import { evolutionBranches, evolutionOptions } from "./evolution.js";
 import { drawEvolutionChart } from "./evolution-chart.js";
 import type { SpriteAssets } from "./sprites.js";
 import { formatData, type World } from "./world.js";
@@ -114,22 +114,31 @@ export class Bestiary {
     }
   }
 
-  branches(options: ReturnType<typeof evolutionOptions>) {
+  branches(options: ReturnType<typeof evolutionBranches>) {
     return options.map(option => {
       const item = text("li", "", "dex-branch");
       const unlocked = this.isUnlocked(option.target.id);
       const content = unlocked ? this.formButton(option.target) : item;
+      const partner = option.partner;
+      const encounter = partner ? `与${this.isUnlocked(partner.form.id) ? partner.form.name : "未激活搭档"}交战` : "";
+      const condition = partner ? `自身 ${formatData(option.threshold)} · 搭档 ${formatData(partner.dataCost)} 资料`
+        : `数码资料 > ${formatData(option.threshold)}`;
       content.append(this.portrait(option.target, unlocked));
-      if (unlocked) {
+      if (unlocked || partner) {
         const info = document.createElement("span");
-        info.append(text("strong", option.target.name));
-        if (option.target.dp !== null) info.append(text("small", `基础 DP ${formatData(option.target.dp)}`));
+        info.append(text("strong", unlocked ? option.target.name : "联展进化"));
+        if (unlocked && option.target.dp !== null) info.append(text("small", `基础 DP ${formatData(option.target.dp)}`));
+        if (partner) {
+          item.classList.add("dex-branch-jogress");
+          info.append(text("small", unlocked ? `联展 · ${encounter}` : encounter), text("span", condition, "branch-condition"));
+        }
         content.append(info);
+      }
+      if (!partner) content.append(text("span", condition, "branch-condition"));
+      if (unlocked) {
+        content.setAttribute("aria-description", partner ? `联展进化，${encounter}，${condition}` : condition);
         item.append(content);
       }
-      const condition = `数码资料 > ${formatData(option.threshold)}`;
-      content.append(text("span", condition, "branch-condition"));
-      if (unlocked) content.setAttribute("aria-description", condition);
       return { item, threshold: option.threshold };
     });
   }
@@ -237,6 +246,7 @@ export class Bestiary {
     const scrollTop = previous?.scrollTop ?? 0;
     const restoreFocus = previous?.contains(document.activeElement);
     const config = this.world.config;
+    const jointRoutes = config.jogressEvolutions;
     const outgoing = new Map((focusUnlocked ? evolutionOptions(config, form) : []).map(option => [option.target.id, option]));
     const { viewport, paintConnectors } = drawEvolutionChart(config.forms, form.id, (node, level) => {
       const unlocked = this.isUnlocked(node.id);
@@ -250,10 +260,17 @@ export class Bestiary {
           const option = level > 0 ? outgoing.get(node.id) :
             evolutionOptions(config, node).find(candidate => candidate.target.id === form.id);
           if (option) tile.append(text("small", requirementLabel(option)));
+          const sourceId = level > 0 ? form.id : node.id;
+          const targetId = level > 0 ? node.id : form.id;
+          const recipe = jointRoutes.find(route => route.target === targetId && route.materials.some(material => material.formId === sourceId));
+          if (recipe) {
+            const cost = recipe.materials.find(material => material.formId === sourceId)!.dataCost;
+            tile.append(text("small", `联展 · 需要 ${formatData(cost)} 资料`));
+          }
         }
       } else tile.classList.add("evolution-node-locked");
       return tile;
-    });
+    }, jointRoutes);
     this.chartObserver.disconnect();
     this.body.replaceChildren(viewport, ...(focusUnlocked ? [this.profilePanel(form)] : []));
     this.paintChart = paintConnectors;

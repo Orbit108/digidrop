@@ -1,5 +1,6 @@
-import { movementTactics, type Form, type GameConfig, type Tactic } from "./config.js";
+import { movementTactics, type Form, type GameConfig, type JogressEvolution, type Tactic } from "./config.js";
 import { chooseMovementTarget, nearestMeat } from "./behavior.js";
+import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
 import { resolveCombat } from "./combat.js";
 import { evolutionOptions } from "./evolution.js";
 import { levelProgress } from "./progression.js";
@@ -24,7 +25,8 @@ export interface Creature extends Body {
   nextTurn: number;
   coolUntil: number;
   tactic?: { kind: Tactic; until: number };
-  target: { id: string; completesAt: number } | null;
+  target: { id: string; completesAt: number; jogress?: { partnerId: number; startsAt: number } } | null;
+  landing?: { startsAt: number; landsAt: number; height: number };
   history: EvolutionHistory;
 }
 export type Entity = Egg | Creature;
@@ -49,6 +51,7 @@ export interface FormPortrait {
 export interface EvolutionHistory {
   complete: boolean;
   ancestors: FormPortrait[];
+  jogress?: { sourceIndex: number; partner: FormPortrait; history: EvolutionHistory }[];
 }
 export interface ShowcaseEntry extends FormPortrait {
   id: number;
@@ -142,15 +145,26 @@ export class World {
 
   ticks(seconds: number) { return Math.max(1, Math.round(seconds * this.state.tickRate)); }
   form(entity: Entity) { return this.config.forms.get(entity.formId)!; }
+  bodyRadius(entity: Creature) {
+    return bodyRadiusForData(this.form(entity), entity.data, this.config.settings.movement.bodyRadius);
+  }
   combatDp(entity: Creature) {
     const baseDp = this.form(entity).dp;
     return baseDp === null ? null : baseDp + entity.dpBonus;
   }
 
   canRetire(entity: Entity) {
-    if (entity.kind !== "creature" || entity.target) return false;
+    if (entity.kind !== "creature" || entity.target || entity.landing) return false;
     const form = this.form(entity);
-    return form.stage >= this.config.settings.showcase.minimumStage || form.evolutions.length === 0;
+    return form.stage >= this.config.settings.showcase.minimumStage || (!form.evolutions.length
+      && !this.config.jogressEvolutions.some(recipe => recipe.materials.some(material => material.formId === form.id)));
+  }
+
+  jogressPartner(entity: Creature) {
+    const partnerId = entity.target?.jogress?.partnerId;
+    if (partnerId === undefined) return;
+    const partner = this.state.entities.find(body => body.id === partnerId);
+    return partner?.kind === "creature" ? partner : undefined;
   }
 
   insideField({ x, y }: Point) {
@@ -161,14 +175,14 @@ export class World {
   beginDrag(id: number) {
     if (this.dragState) return false;
     const entity = this.state.entities.find(item => item.id === id);
-    if (entity?.kind !== "creature") return false;
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return false;
     this.dragState = { entity, position: { x: entity.x, y: entity.y }, outside: false };
     return true;
   }
 
   moveDrag(point: Point) {
     if (!this.dragState || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
-    this.dragState.position = this.constrain(point);
+    this.dragState.position = this.constrain(point, this.dragState.entity);
     this.dragState.outside = !this.insideField(point);
   }
 
@@ -176,7 +190,7 @@ export class World {
     const drag = this.dragState;
     this.cancelDrag();
     if (!drag || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
-    Object.assign(drag.entity, this.constrain(point));
+    Object.assign(drag.entity, this.constrain(point, drag.entity));
     return !this.insideField(point) && this.retire(drag.entity.id) ? "showcase" : "placed";
   }
 
@@ -209,9 +223,23 @@ export class World {
     }
   }
 
-  private constrain(point: Point): Point {
-    const { field, movement: { bodyRadius: r } } = this.config.settings;
-    return { x: clamp(point.x, field.left + r, field.right - r), y: clamp(point.y, field.top + r, field.bottom - r) };
+  private constrain(point: Point, entity?: Creature): Point {
+    const { field, movement } = this.config.settings;
+    const radius = entity ? this.bodyRadius(entity) : movement.bodyRadius;
+    const form = entity && this.form(entity);
+    const growth = form?.spriteGrowth;
+    if (!growth || !entity) return {
+      x: clamp(point.x, field.left + radius, field.right - radius),
+      y: clamp(point.y, field.top + radius, field.bottom - radius)
+    };
+    const scale = spriteScaleForData(form, entity.data);
+    const halfWidth = growth.spriteWidth * scale / 2;
+    const left = Math.max(field.left + radius, halfWidth);
+    const right = Math.min(field.right - radius, field.width - halfWidth);
+    const top = Math.max(field.top + radius, growth.spriteHeight * scale + movement.bodyRadius);
+    const bottom = field.bottom - radius;
+    return { x: left <= right ? clamp(point.x, left, right) : (left + right) / 2,
+      y: top <= bottom ? clamp(point.y, top, bottom) : (top + bottom) / 2 };
   }
 
   drop(point: Point) {
@@ -221,6 +249,20 @@ export class World {
     this.spawnEgg(point, this.state.tick + this.ticks(egg.fallSeconds));
     this.emit("egg", `数码蛋已投放 · 消耗 ${energy.eggCost} 能量`);
     return true;
+  }
+
+  addDigimon(formId: string, initialData?: number) {
+    const { field, gm } = this.config.settings;
+    const form = this.config.forms.get(formId);
+    if (!gm.enabled || !form || this.state.entities.length >= this.capacity
+      || (initialData !== undefined && (!Number.isSafeInteger(initialData) || initialData < 0 || initialData > gm.maxInitialData))) return;
+    const point = { x: this.range(field.left, field.right), y: this.range(field.top, field.bottom) };
+    const creature = this.createCreature(this.state.nextId++, form, point, initialData);
+    Object.assign(creature, this.constrain(point, creature));
+    this.state.entities.push(creature);
+    this.state.energy = Math.min(this.state.energy, this.energyCapacity);
+    this.discover(formId);
+    return creature;
   }
 
   placeMeat(point: Point) {
@@ -242,7 +284,7 @@ export class World {
 
   private notifyMeatAvailable(at: number) {
     for (const entity of this.state.entities) {
-      if (entity.kind === "creature" && this.form(entity).dp !== null && entity.coolUntil <= this.state.tick) {
+      if (entity.kind === "creature" && entity.coolUntil <= this.state.tick) {
         entity.nextTurn = Math.min(entity.nextTurn, at);
       }
     }
@@ -294,7 +336,7 @@ export class World {
 
   recycle(id: number) {
     const entity = this.state.entities.find(item => item.id === id);
-    if (entity?.kind !== "creature") return false;
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return false;
     const { name } = this.form(entity);
     this.remove(entity);
     this.scatterRecycledMeat(entity);
@@ -306,16 +348,28 @@ export class World {
   step() {
     this.state.tick++;
     const tick = this.state.tick;
+    let completedJogress: Creature[] | undefined;
     for (let index = 0; index < this.state.entities.length; index++) {
       const entity = this.state.entities[index];
       if (entity.kind === "egg") {
         if (tick >= entity.hatchAt) this.state.entities[index] = this.hatch(entity);
         continue;
       }
+      if (entity.target?.jogress) {
+        if (entity.id < entity.target.jogress.partnerId && tick >= entity.target.completesAt) {
+          (completedJogress ??= []).push(entity);
+        }
+        continue;
+      }
+      if (entity.landing) {
+        if (tick < entity.landing.landsAt) continue;
+        delete entity.landing;
+      }
       if (tick >= entity.nextGrowth) this.grow(entity);
       if (entity.target && tick >= entity.target.completesAt) this.finishEvolution(entity);
       if (!entity.target && entity !== this.dragState?.entity) this.move(entity);
     }
+    if (completedJogress) for (const entity of completedJogress) this.finishJogress(entity);
     this.checkContacts();
     this.feedCreatures();
   }
@@ -323,14 +377,19 @@ export class World {
   private feedCreatures() {
     const meat = this.state.meat;
     if (!meat?.length) return;
-    const { reach, intakePerSecond } = this.config.settings.food;
-    const period = this.state.tickRate;
+    const { reach, intakePerSecond, juvenileIntakePercent } = this.config.settings.food;
+    // Use a full percentage cycle so fractional per-second rates still award whole points.
+    const period = this.state.tickRate * 100;
     const phase = ((this.state.tick - 1) % period) + 1;
-    const intake = Math.floor(phase * intakePerSecond / period) - Math.floor((phase - 1) * intakePerSecond / period);
-    if (intake === 0) return;
+    const intakeForRate = (rate: number) => Math.floor(phase * rate / period) - Math.floor((phase - 1) * rate / period);
+    const adultIntake = intakeForRate(intakePerSecond * 100);
+    const juvenileIntake = intakeForRate(intakePerSecond * juvenileIntakePercent);
+    if (adultIntake === 0 && juvenileIntake === 0) return;
     let depleted = false;
     for (const entity of this.state.entities) {
-      if (entity.kind !== "creature" || entity.target || entity === this.dragState?.entity || this.form(entity).dp === null) continue;
+      if (entity.kind !== "creature" || entity.target || entity.landing || entity === this.dragState?.entity) continue;
+      const intake = this.form(entity).dp === null ? juvenileIntake : adultIntake;
+      if (intake === 0) continue;
       const item = nearestMeat(entity, meat, reach, this.state.tick);
       if (!item) continue;
       const amount = Math.min(intake, item.data);
@@ -341,17 +400,22 @@ export class World {
     if (depleted) this.state.meat = meat.filter(item => item.data > 0);
   }
 
-  private hatch(egg: Egg): Creature {
+  private createCreature(id: number, form: Form, { x, y }: Point, data?: number): Creature {
     const { initialDataMin, initialDataMax } = this.config.settings.egg;
-    const creature: Creature = {
-      id: egg.id, x: egg.x, y: egg.y, bornAt: this.state.tick, kind: "creature", formId: egg.formId,
-      data: Math.floor(this.range(initialDataMin, initialDataMax + 1)), dpBonus: 0, vx: 0, vy: 0, facing: 1,
+    return {
+      id, x, y, bornAt: this.state.tick, kind: "creature", formId: form.id,
+      data: data ?? Math.floor(this.range(initialDataMin, initialDataMax + 1)), dpBonus: 0, vx: 0, vy: 0, facing: 1,
       nextGrowth: this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds),
-      nextTurn: this.state.tick, coolUntil: this.state.tick, target: null, history: { complete: true, ancestors: [] }
+      nextTurn: this.state.tick, coolUntil: this.state.tick, target: null, history: { complete: form.stage === 1, ancestors: [] }
     };
+  }
+
+  private hatch(egg: Egg): Creature {
+    const form = this.form(egg);
+    const creature = this.createCreature(egg.id, form, egg);
     this.state.stats.hatched++;
     this.discover(creature.formId);
-    this.emit("hatch", `${this.form(egg).name} 孵化了`, egg, "孵化");
+    this.emit("hatch", `${form.name} 孵化了`, egg, "孵化");
     return creature;
   }
 
@@ -387,7 +451,7 @@ export class World {
     }
     const x = entity.x + entity.vx / this.state.tickRate;
     const y = entity.y + entity.vy / this.state.tickRate;
-    const bounded = this.constrain({ x, y });
+    const bounded = this.constrain({ x, y }, entity);
     if (x !== bounded.x) entity.vx *= -1;
     if (y !== bounded.y) entity.vy *= -1;
     if (entity.vx !== 0) entity.facing = Math.sign(entity.vx);
@@ -409,7 +473,12 @@ export class World {
   private finishEvolution(entity: Creature) {
     const from = this.form(entity);
     entity.history.ancestors.push(portrait(from));
-    entity.formId = entity.target!.id;
+    const form = this.applyEvolution(entity, entity.target!.id);
+    this.emit("evolved", `${from.name} 进化为 ${form.name}`, entity, "进化完成");
+  }
+
+  private applyEvolution(entity: Creature, target: string) {
+    entity.formId = target;
     entity.target = null;
     delete entity.tactic;
     entity.dpBonus = 0;
@@ -418,25 +487,83 @@ export class World {
     const progression = this.config.settings.progression;
     if (form.stage >= progression.minimumEvolutionStage) this.gainExperience(progression.evolutionXp);
     if (form.dp !== null) entity.nextGrowth = this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds);
-    this.emit("evolved", `${from.name} 进化为 ${form.name}`, entity, "进化完成");
+    return form;
+  }
+
+  private startJogress(a: Creature, b: Creature) {
+    for (const recipe of this.config.jogressEvolutions) {
+      if (this.beginJogress(a, b, recipe) || this.beginJogress(b, a, recipe)) return true;
+    }
+    return false;
+  }
+
+  private beginJogress(first: Creature, second: Creature, recipe: JogressEvolution) {
+    const [a, b] = recipe.materials;
+    if (first.formId !== a.formId || second.formId !== b.formId || first.data < a.dataCost || second.data < b.dataCost) return false;
+    const startsAt = this.state.tick;
+    const completesAt = startsAt + this.ticks(this.config.settings.evolution.durationSeconds);
+    first.data -= a.dataCost;
+    second.data -= b.dataCost;
+    first.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: second.id } };
+    second.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: first.id } };
+    this.emit("evolving", `${this.form(first).name}与${this.form(second).name}开始联展进化`);
+    return true;
+  }
+
+  private finishJogress(entity: Creature) {
+    const partner = this.jogressPartner(entity)!;
+    const target = entity.target!.id;
+    const source = this.form(entity);
+    const otherSource = this.form(partner);
+    const sourceIndex = entity.history.ancestors.length;
+    entity.history.ancestors.push(portrait(source));
+    (entity.history.jogress ??= []).push({ sourceIndex, partner: portrait(otherSource), history: partner.history });
+    entity.history.complete &&= partner.history.complete;
+    entity.data = Math.min(Number.MAX_SAFE_INTEGER, entity.data + partner.data);
+    const landingPoint = { x: (entity.x + partner.x) / 2, y: (entity.y + partner.y) / 2 };
+    this.remove(partner);
+
+    const { fallSeconds, riseHeight } = this.config.settings.presentation.effects.jogress;
+    const startsAt = this.state.tick;
+    const landsAt = startsAt + this.ticks(fallSeconds);
+    entity.landing = { startsAt, landsAt, height: riseHeight };
+    entity.vx = entity.vy = 0;
+    entity.nextTurn = landsAt;
+    entity.coolUntil = Math.max(entity.coolUntil, landsAt);
+    const form = this.applyEvolution(entity, target);
+    Object.assign(entity, this.constrain(landingPoint, entity));
+    this.refundEnergy(this.config.settings.energy.eggCost);
+    this.emit("evolved", `${source.name}与${otherSource.name}联展进化为${form.name}`,
+      { x: entity.x, y: entity.y - riseHeight }, "联展进化");
   }
 
   private checkContacts() {
     const eligible = this.state.entities.filter((entity): entity is Creature =>
-      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && this.form(entity).dp !== null);
-    const radius = this.config.settings.movement.bodyRadius * 2;
+      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && !entity.landing);
+    const defaultContactRadius = this.config.settings.movement.bodyRadius * 2;
     const current = new Set<string>();
     const defeated = new Set<number>();
     for (const [index, a] of eligible.entries()) {
       for (let i = index + 1; i < eligible.length; i++) {
         const b = eligible[i];
         if (defeated.has(a.id) || defeated.has(b.id) || a.target || b.target) continue;
+        const radius = this.bodyRadius(a) + this.bodyRadius(b);
+        const grown = radius > defaultContactRadius;
+        const canFight = this.form(a).dp !== null && this.form(b).dp !== null;
+        if (!canFight && !grown) continue;
         const gap = Math.hypot(a.x - b.x, a.y - b.y);
         if (gap > radius) continue;
+        if (!canFight) {
+          this.separateBodies(a, b, gap, radius);
+          continue;
+        }
         const pair = `${a.id}:${b.id}`;
         current.add(pair);
-        if (this.recentContacts.has(pair) || a.coolUntil > this.state.tick || b.coolUntil > this.state.tick) continue;
-        const loser = this.fight(a, b, gap);
+        if (this.recentContacts.has(pair) || a.coolUntil > this.state.tick || b.coolUntil > this.state.tick) {
+          if (grown) this.separateBodies(a, b, gap, radius);
+          continue;
+        }
+        const loser = this.fight(a, b, gap, radius);
         if (loser) defeated.add(loser.id);
       }
     }
@@ -444,7 +571,7 @@ export class World {
     this.state.contacts = [...current];
   }
 
-  private fight(a: Creature, b: Creature, gap: number) {
+  private fight(a: Creature, b: Creature, gap: number, radius: number) {
     const aForm = this.form(a);
     const bForm = this.form(b);
     const outcome = resolveCombat(
@@ -455,9 +582,10 @@ export class World {
     if (outcome.result === "ineligible") return;
     this.state.stats.battles++;
     const point = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    this.knockBack(a, b, gap);
+    this.knockBack(a, b, gap, radius);
     if (outcome.result === "draw") {
       this.emit("draw", `${aForm.name} 与 ${bForm.name} 战平`, point, "平局");
+      this.startJogress(a, b);
       return;
     }
     const winner = outcome.winner === "a" ? a : b;
@@ -471,6 +599,7 @@ export class World {
       "fight", `${winnerForm.name} 击败 ${this.form(loser).name} · 掠夺 ${formatData(outcome.loot)}`,
       point, `+${formatData(outcome.loot)}`, outcome.loot > 0 ? { kind: "loot", from, winnerId: winner.id, to } : undefined
     );
+    if (this.startJogress(a, b)) return;
     if (loser.data === 0) {
       this.remove(loser);
       const egg = this.rebirthOnDefeat ? this.spawnEgg(from, this.state.tick) : undefined;
@@ -484,13 +613,30 @@ export class World {
     return loser.data === 0 ? loser : undefined;
   }
 
-  private knockBack(a: Creature, b: Creature, gap: number) {
-    const { movement, combat } = this.config.settings;
+  private separateBodies(a: Creature, b: Creature, gap: number, radius: number, minimumShift = 0) {
     const axis = gap > 0 ? { x: (a.x - b.x) / gap, y: (a.y - b.y) / gap } : { x: 1, y: 0 };
-    const separation = Math.max(1, movement.bodyRadius - gap / 2);
+    const separation = Math.max(minimumShift, (radius - gap) / 2);
+    const shift = (body: Creature, signedDistance: number) => {
+      Object.assign(body, this.constrain({ x: body.x + axis.x * signedDistance, y: body.y + axis.y * signedDistance }, body));
+    };
+    if (separation > 0) {
+      shift(a, separation);
+      shift(b, -separation);
+      if (radius > 2 * this.config.settings.movement.bodyRadius) {
+        const remaining = () => radius - (a.x - b.x) * axis.x - (a.y - b.y) * axis.y;
+        // If a wall blocks one body, let the other move through the remaining overlap.
+        if (remaining() > 0) shift(a, remaining());
+        if (remaining() > 0) shift(b, -remaining());
+      }
+    }
+    return axis;
+  }
+
+  private knockBack(a: Creature, b: Creature, gap: number, radius: number) {
+    const { movement, combat } = this.config.settings;
+    const axis = this.separateBodies(a, b, gap, radius, 1);
     for (const [body, sign] of [[a, 1], [b, -1]] as const) {
       const direction = { x: axis.x * sign, y: axis.y * sign };
-      Object.assign(body, this.constrain({ x: body.x + direction.x * separation, y: body.y + direction.y * separation }));
       body.vx = direction.x * movement.knockbackSpeed;
       body.vy = direction.y * movement.knockbackSpeed;
       body.nextTurn = this.state.tick + this.ticks(movement.knockbackSeconds);

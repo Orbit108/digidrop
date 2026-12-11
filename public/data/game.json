@@ -1,4 +1,5 @@
 {
+  "gm": { "enabled": true, "maxInitialData": 100000 },
   "simulation": { "ticksPerSecond": 30, "autosaveSeconds": 5, "backgroundUpdateSeconds": 1 },
   "energy": { "initial": 6, "eggCost": 1, "deathRefund": 1, "retirementRefund": 1, "recycleRefund": 1 },
   "progression": {
@@ -17,13 +18,13 @@
   },
   "field": { "capacity": 20, "width": 960, "height": 520, "left": 44, "right": 916, "top": 184, "bottom": 440 },
   "food": {
-    "data": 1000, "intakePerSecond": 1000, "reach": 26, "cooldownSeconds": 2, "sprite": "items/meat.png", "spriteSize": 45,
+    "data": 1000, "intakePerSecond": 1000, "juvenileIntakePercent": 50, "reach": 26, "cooldownSeconds": 2, "sprite": "items/meat.png", "spriteSize": 45,
     "recycleScatter": { "radius": 180, "height": 55, "seconds": 0.55 }
   },
   "behavior": {
     "perceptionRadius": 208, "threatRadius": 106, "recheckSeconds": 0.45, "randomTacticSeconds": 2.5,
     "tacticChance": { "forage": 0.94, "huntLower": 0.82, "duel": 0.82 },
-    "profiles": { "data": "forage", "virus": "huntLower", "vaccine": "duel", "free": "random" }
+    "profiles": { "data": "forage", "virus": "huntLower", "vaccine": "duel", "free": "random", "variable": "random" }
   },
   "combat": {
     "cooldownSeconds": 2,
@@ -34,6 +35,7 @@
       "virus": { "label": "病毒种", "color": "#ff947e", "beats": ["data"], "lossMultiplier": 1 },
       "data": { "label": "数据种", "color": "#77d9ff", "beats": ["vaccine"], "lossMultiplier": 1 },
       "free": { "label": "自由", "color": "#e8b4ff", "beats": ["vaccine", "virus", "data", "unclassified"], "lossMultiplier": 1.2 },
+      "variable": { "label": "可变种", "color": "#e8b4ff", "beats": ["vaccine", "virus", "data", "unclassified"], "lossMultiplier": 1.2 },
       "unclassified": { "label": "未确认", "color": "#d5e0dc", "beats": [], "lossMultiplier": 1 }
     }
   },
@@ -61,6 +63,7 @@
     "volume": 0.52,
     "maxVoices": 22,
     "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.wav", "revealOffsetSeconds": 3 },
+    "jogressAscent": { "gain": 0.46, "clip": "audio/jogress-ascent.wav" },
     "cues": {
       "click": { "spacing": 0.045, "notes": [
         { "wave": "triangle", "from": 880, "to": 510, "seconds": 0.044, "gain": 0.25 }
@@ -109,7 +112,8 @@
   "presentation": {
     "spriteSize": 84, "spriteSourceFacing": "left", "spriteVisibleSizeByStage": { "1": 24, "2": 29 },
     "animationSeconds": 0.27, "effectSeconds": 0.65, "energyToastSeconds": 3,
-    "effects": { "lootSeconds": 0.62, "deathSeconds": 0.72, "rebirthSeconds": 0.95 },
+    "effects": { "lootSeconds": 0.62, "deathSeconds": 0.72, "rebirthSeconds": 0.95,
+      "jogress": { "riseHeight": 112, "orbitTurns": 2, "riseShare": 0.6, "burstShare": 0.12, "endScale": 0.26, "fallSeconds": 0.8 } },
     "recentEvents": 12, "eggColors": ["#83f7bd", "#85c9ff", "#ffb486", "#eab5ff"]
   }
 }

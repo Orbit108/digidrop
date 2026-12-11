@@ -1,12 +1,13 @@
-import type { Form } from "./config.js";
+import type { Form, JogressEvolution } from "./config.js";
 import { evolutionGraph, type EvolutionLevel } from "./evolution-graph.js";
 
 export function drawEvolutionChart(
   forms: ReadonlyMap<string, Form>,
   focus: string,
-  createNode: (form: Form, level: EvolutionLevel) => HTMLElement
+  createNode: (form: Form, level: EvolutionLevel) => HTMLElement,
+  jogress: readonly JogressEvolution[] = []
 ) {
-  const columns = evolutionGraph(forms, focus);
+  const columns = evolutionGraph(forms, focus, jogress);
   const cardWidth = 112;
   const cardHeight = 104;
   const columnStep = 138;

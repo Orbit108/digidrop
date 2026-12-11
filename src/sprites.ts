@@ -18,6 +18,20 @@ export function visibleBounds({ data, width, height }: ImageData): Bounds {
     : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
 }
 
+export function spriteGlowColor(data: Uint8ClampedArray) {
+  const hues = Array<number>(12).fill(0);
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2], alpha = data[i + 3];
+    const max = Math.max(r, g, b);
+    const chroma = max - Math.min(r, g, b);
+    if (alpha < 128 || max < 70 || chroma < 32) continue;
+    const hue = max === r ? (g - b) / chroma : max === g ? 2 + (b - r) / chroma : 4 + (r - g) / chroma;
+    hues[(Math.round(hue * 2) + hues.length) % hues.length] += chroma * max * alpha;
+  }
+  const weight = Math.max(...hues);
+  return weight ? `hsl(${hues.indexOf(weight) * 30}, 92%, 69%)` : undefined;
+}
+
 export function fitFrames(bounds: Bounds[], visibleSize: number): SpriteFrame[] {
   // Scale once per species so its animation frames keep their relative sizes.
   const scale = visibleSize / Math.max(...bounds.map(frame => Math.max(frame.width, frame.height)));
@@ -36,6 +50,8 @@ export function drawFittedFrame(ctx: CanvasRenderingContext2D, image: HTMLImageE
 export class SpriteAssets {
   private readonly images = new Map<string, HTMLImageElement>();
   private readonly frameLayout = new Map<string, SpriteFrame[]>();
+  private readonly glowColors = new Map<string, string | undefined>();
+  private readonly framePixels = new WeakMap<HTMLImageElement, ImageData>();
   private readonly measurements = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
 
   constructor(private readonly presentation: Settings["presentation"]) {}
@@ -53,6 +69,36 @@ export class SpriteAssets {
     for (const path of form.frames) this.image(path);
   }
 
+  private readPixels(image: HTMLImageElement) {
+    const { naturalWidth: width, naturalHeight: height } = image;
+    const ctx = this.measurements;
+    ctx.canvas.width = width;
+    ctx.canvas.height = height;
+    ctx.drawImage(image, 0, 0);
+    return ctx.getImageData(0, 0, width, height);
+  }
+
+  hasVisiblePixel(image: HTMLImageElement, x: number, y: number) {
+    let pixels = this.framePixels.get(image);
+    if (!pixels) {
+      pixels = this.readPixels(image);
+      this.framePixels.set(image, pixels);
+    }
+    const col = Math.min(pixels.width - 1, Math.floor(x * pixels.width));
+    const row = Math.min(pixels.height - 1, Math.floor(y * pixels.height));
+    return pixels.data[(row * pixels.width + col) * 4 + 3] > 0;
+  }
+
+  glowColor(form: Form) {
+    const path = form.frames[0];
+    if (this.glowColors.has(path)) return this.glowColors.get(path);
+    const image = this.image(path);
+    if (!image.complete || !image.naturalWidth) return;
+    const color = spriteGlowColor(this.readPixels(image).data);
+    this.glowColors.set(path, color);
+    return color;
+  }
+
   fittedFrames(form: Form) {
     const size = this.presentation.spriteVisibleSizeByStage[form.stage];
     if (size === undefined) return;
@@ -60,14 +106,7 @@ export class SpriteAssets {
     if (existing) return existing;
     const images = form.frames.map(path => this.image(path));
     if (images.some(image => !image.complete || image.naturalWidth === 0)) return;
-    const ctx = this.measurements;
-    const bounds = images.map(image => {
-      const { naturalWidth: width, naturalHeight: height } = image;
-      ctx.canvas.width = width;
-      ctx.canvas.height = height;
-      ctx.drawImage(image, 0, 0);
-      return visibleBounds(ctx.getImageData(0, 0, width, height));
-    });
+    const bounds = images.map(image => visibleBounds(this.readPixels(image)));
     const frames = fitFrames(bounds, size);
     this.frameLayout.set(form.id, frames);
     return frames;

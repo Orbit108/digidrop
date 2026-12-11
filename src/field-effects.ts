@@ -2,6 +2,114 @@ import { clamp, type Point } from "./world.js";
 
 const dataColors = ["#44d9ba", "#76f4d7", "#bdfff1"];
 
+export function jogressPosition(from: Point, partner: Point, progress: number, height: number, turns: number): Point {
+  const angle = progress * turns * 2 * Math.PI;
+  const dx = (from.x - partner.x) / 2;
+  const dy = (from.y - partner.y) / 2;
+  const radius = 1 - progress;
+  const spread = 1 + 2 * Math.sin(Math.PI * progress);
+  const rise = progress * height;
+  return {
+    x: (from.x + partner.x) / 2 + (dx * Math.cos(angle) - dy * Math.sin(angle)) * radius * spread,
+    y: (from.y + partner.y) / 2 - rise + (dx * Math.sin(angle) + dy * Math.cos(angle)) * radius * (1 - .5 * progress)
+  };
+}
+
+export function jogressPhase(progress: number, riseShare: number, burstShare: number) {
+  if (progress < riseShare) return { phase: "rise", progress: progress / riseShare } as const;
+  const evolutionStart = riseShare + burstShare;
+  if (progress < evolutionStart) return { phase: "burst", progress: (progress - riseShare) / burstShare } as const;
+  return { phase: "evolve", progress: (progress - evolutionStart) / (1 - evolutionStart) } as const;
+}
+
+export function jogressScale(progress: number, endScale: number) {
+  return endScale + (1 - endScale) * (1 - progress) ** 3;
+}
+
+export function drawJogressTrail(ctx: CanvasRenderingContext2D, sample: (progress: number) => Point, progress: number, color: string) {
+  const samples = 16;
+  const history = Math.min(progress, .26);
+  const points = Array.from({ length: samples + 1 }, (_, i) => sample(progress - history * (1 - i / samples)));
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  const head = points[samples];
+  const aura = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 23);
+  aura.addColorStop(0, color);
+  aura.addColorStop(1, "transparent");
+  ctx.fillStyle = aura;
+  ctx.globalAlpha = Math.min(.45, progress * 3);
+  ctx.fillRect(head.x - 23, head.y - 23, 46, 46);
+
+  for (let i = 1; i <= samples; i++) {
+    const tail = i / samples;
+    ctx.beginPath();
+    ctx.moveTo(points[i - 1].x, points[i - 1].y);
+    ctx.lineTo(points[i].x, points[i].y);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = tail * .035;
+    ctx.lineWidth = 8 + 15 * tail;
+    ctx.stroke();
+    ctx.globalAlpha = tail * .11;
+    ctx.lineWidth = 4 + 6 * tail;
+    ctx.stroke();
+    ctx.globalAlpha = tail * .65;
+    ctx.lineWidth = 1 + 3 * tail;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawJogressBurst(ctx: CanvasRenderingContext2D, { x, y }: Point, size: number, progress: number,
+  colors: readonly [string, string], reduced: boolean) {
+  const expansion = 1 - (1 - progress) ** 3;
+  const fade = (1 - progress) ** 1.4;
+  const radius = size * (reduced ? .66 : .5 + expansion * .82);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, "#fffdf0");
+  glow.addColorStop(.22, "#d8fff3");
+  glow.addColorStop(.52, "#86e7f57a");
+  glow.addColorStop(1, "transparent");
+  ctx.fillStyle = glow;
+  ctx.globalAlpha = fade * (reduced ? .28 : .89);
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+
+  if (!reduced) {
+    const rays = 16;
+    for (let i = 0; i < rays; i++) {
+      const angle = i / rays * Math.PI * 2 + .08 * (i % 3);
+      const reach = radius * (i % 4 === 0 ? 1.12 : .56 + (i % 5) * .081);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const beam = ctx.createLinearGradient(0, 0, reach, 0);
+      beam.addColorStop(0, "#ffffff");
+      beam.addColorStop(.35, colors[i % 2]);
+      beam.addColorStop(1, "transparent");
+      const width = (i % 4 === 0 ? 6 : 3) * (1 - progress * .7);
+      ctx.globalAlpha = fade * .88;
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(0, -width);
+      ctx.lineTo(reach, 0);
+      ctx.lineTo(0, width);
+      ctx.fill();
+      ctx.fillStyle = i % 3 === 0 ? "#f9ffed" : colors[i % 2];
+      ctx.fillRect(reach * (.54 + progress * .47), (i % 3 - 1) * 5, 4 - 2 * progress, 4 - 2 * progress);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, radius * .58, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#d1fff3";
+    ctx.globalAlpha = Math.sin(Math.PI * progress) * .47;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function pixelNoise(seed: number) {
   return ((Math.imul(seed ^ 0x9e3779b9, 0x45d9f3b) ^ (seed << 15)) >>> 0) / 0x100000000;
 }
