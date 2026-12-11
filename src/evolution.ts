@@ -13,8 +13,8 @@ interface EvolutionBranch extends EvolutionOption {
   partner?: { form: Form } & EvolutionRequirement;
 }
 
-export function evolutionRequirement(threshold: number): EvolutionRequirement {
-  return { threshold, cost: Math.ceil(threshold / 2) };
+export function evolutionRequirement(baseThreshold: number, thresholdBonus: number): EvolutionRequirement {
+  return { threshold: baseThreshold + thresholdBonus, cost: Math.ceil(baseThreshold / 2) };
 }
 
 export function thresholdForTargetDp(dp: number, curve: readonly TargetDpCost[]) {
@@ -33,7 +33,7 @@ export function evolutionOptions(config: GameConfig, form: Form): EvolutionOptio
     const target = config.forms.get(id)!;
     if (rule.trigger === "growth") return { target, threshold: rule.threshold, cost: rule.cost };
     const threshold = thresholdForTargetDp(target.dp!, config.settings.evolution.targetDpCosts);
-    return { target, ...evolutionRequirement(threshold) };
+    return { target, ...evolutionRequirement(threshold, rule.thresholdBonus) };
   });
 }
 

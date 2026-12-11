@@ -422,14 +422,19 @@ export class World {
   private grow(entity: Creature) {
     const growth = this.config.settings.growth;
     const baseDp = this.form(entity).dp;
-    entity.nextGrowth += this.ticks(growth.intervalSeconds);
-    entity.data += growth.amount;
+    const interval = this.ticks(growth.intervalSeconds);
+    const factor = baseDp === null ? 0 : growth.baseDpScale / (growth.baseDpScale + baseDp);
+    const baseDataGain = growth.amount + Math.round(growth.dataGainBonus * factor);
+    // Spread fractional gains across scheduled intervals so data stays integral after a reload.
+    const phase = Math.floor(Math.max(0, entity.nextGrowth - 1) / interval) % 100;
+    const scaledGain = baseDataGain * growth.dataGainPercent;
+    const gain = Math.floor((phase + 1) * scaledGain / 100) - Math.floor(phase * scaledGain / 100);
+    entity.data = Math.min(Number.MAX_SAFE_INTEGER, entity.data + gain);
+    entity.nextGrowth += interval;
     if (baseDp === null) {
       this.evolve(entity, "growth");
       return;
     }
-    const factor = growth.baseDpScale / (growth.baseDpScale + baseDp);
-    entity.data += Math.round(growth.dataGainBonus * factor);
     if (!entity.target) {
       const gain = growth.minimumDpGain + Math.round(growth.dpGainBonus * factor);
       entity.dpBonus = Math.min(Number.MAX_SAFE_INTEGER - baseDp, entity.dpBonus + gain);

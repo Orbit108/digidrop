@@ -8,7 +8,7 @@ export interface Attribute {
 }
 
 export type EvolutionRule = { trigger: "growth"; threshold: number; cost: number }
-  | { trigger: "win"; chance: number };
+  | { trigger: "win"; chance: number; thresholdBonus: number };
 
 export interface TargetDpCost { dp: number; cost: number }
 interface JogressMaterial { formId: string; dataCostPercent: number }
@@ -54,7 +54,7 @@ export interface Settings {
   showcase: { minimumStage: number };
   egg: { fallSeconds: number; hatchSeconds: number; dropHeight: number; initialDataMin: number; initialDataMax: number; rebirthByDefault: boolean };
   growth: {
-    intervalSeconds: number; amount: number; baseDpScale: number;
+    intervalSeconds: number; amount: number; dataGainPercent: number; baseDpScale: number;
     minimumDpGain: number; dpGainBonus: number; dataGainBonus: number;
   };
   movement: {
@@ -156,6 +156,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   if (!positive(egg.fallSeconds) || !positive(egg.hatchSeconds) || !positive(egg.dropHeight)
     || typeof egg.rebirthByDefault !== "boolean" || !count(egg.initialDataMin) || !count(egg.initialDataMax) || egg.initialDataMax < egg.initialDataMin) invalid("egg");
   if (!positive(growth.intervalSeconds) || !count(growth.amount) || !positive(growth.amount)
+    || !count(growth.dataGainPercent) || !positive(growth.dataGainPercent)
     || !count(growth.baseDpScale) || !positive(growth.baseDpScale)
     || ![growth.minimumDpGain, growth.dpGainBonus, growth.dataGainBonus].every(count)) invalid("growth");
   if (!Object.values(movement).every(positive) || movement.speedMax < movement.speedMin || movement.turnSecondsMax < movement.turnSecondsMin) invalid("movement");
@@ -217,7 +218,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   }
   for (const [key, rule] of Object.entries(evolution.stages)) {
     const valid = rule.trigger === "growth" ? count(rule.threshold) && count(rule.cost) && rule.cost <= rule.threshold
-      : rule.trigger === "win" && Number.isFinite(rule.chance) && rule.chance >= 0 && rule.chance <= 1;
+      : rule.trigger === "win" && count(rule.thresholdBonus) && Number.isFinite(rule.chance) && rule.chance >= 0 && rule.chance <= 1;
     if (!valid) invalid(`evolution.stages.${key}`);
   }
   if (!catalog || catalog.version !== 1 || !Array.isArray(catalog.species)) invalid("catalog");
@@ -280,8 +281,9 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
       if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)
         || !positive(material.dataCostPercent)) return invalid(path);
       const threshold = Math.ceil(targetThreshold * material.dataCostPercent / 100);
-      if (!count(threshold)) return invalid(path);
-      return { formId: material.formId, ...evolutionRequirement(threshold) };
+      const rule = evolution.stages[source.stage];
+      if (!count(threshold) || rule?.trigger !== "win") return invalid(path);
+      return { formId: material.formId, ...evolutionRequirement(threshold, rule.thresholdBonus) };
     };
     const pairs = new Set<string>();
     for (const recipe of recipes) {

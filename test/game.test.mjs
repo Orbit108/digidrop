@@ -17,6 +17,7 @@ const [settings, catalog] = await Promise.all(["game", "catalog"].map(async name
   JSON.parse(await readFile(new URL(`../public/data/${name}.json`, import.meta.url), "utf8"))));
 const babyI = settings.evolution.stages["1"];
 const babyII = settings.evolution.stages["2"];
+const babyGrowth = settings.growth.amount * settings.growth.dataGainPercent / 100;
 const make = (editSettings = () => {}) => {
   const game = structuredClone(settings);
   editSettings(game);
@@ -287,7 +288,7 @@ test("数据种避战找肉，病毒找低阶，疫苗找同阶，自由与可�
 
 test("幼年期依次完成两次自然进化，进化期间不可交战", () => {
   const world = make();
-  const baby = add(world, "Botamon", babyI.threshold - settings.growth.amount);
+  const baby = add(world, "Botamon", babyI.threshold - babyGrowth);
   const other = add(world, "War Greymon", 90_000, 492);
   world.step();
   assert.equal(world.state.stats.battles, 0);
@@ -305,7 +306,7 @@ test("幼年期依次完成两次自然进化，进化期间不可交战", () =>
   assert.equal(baby.target, null);
   assert.equal(world.form(baby).stage, 2);
   assert.equal(world.form(baby).dp, null);
-  baby.data = babyII.threshold - settings.growth.amount;
+  baby.data = babyII.threshold - babyGrowth;
   baby.nextGrowth = world.state.tick + 1;
   world.step();
   assert.equal(world.config.forms.get(baby.target.id).stage, 3);
@@ -320,7 +321,7 @@ test("幼年期依次完成两次自然进化，进化期间不可交战", () =>
 test("所有初始资料值经历两次半价自然进化后按时进入成长期并保留剩余资料", () => {
   const config = createConfig(settings, catalog);
   const { initialDataMin, initialDataMax } = settings.egg;
-  const { amount, intervalSeconds } = settings.growth;
+  const { intervalSeconds } = settings.growth;
   const { durationSeconds } = settings.evolution;
   const firstCost = babyI.cost;
   const secondCost = babyII.cost;
@@ -328,9 +329,9 @@ test("所有初始资料值经历两次半价自然进化后按时进入成长�
     const world = new World(config, initialData);
     const baby = add(world, "Botamon", initialData);
     baby.nextGrowth = world.ticks(intervalSeconds);
-    const growthSteps = Math.ceil((babyII.threshold + firstCost - initialData) / amount);
+    const growthSteps = Math.ceil((babyII.threshold + firstCost - initialData) / babyGrowth);
     const expectedTick = world.ticks(growthSteps * intervalSeconds + durationSeconds);
-    const expectedData = initialData + (growthSteps + Math.floor(durationSeconds / intervalSeconds)) * amount - firstCost - secondCost;
+    const expectedData = initialData + (growthSteps + Math.floor(durationSeconds / intervalSeconds)) * babyGrowth - firstCost - secondCost;
     for (let tick = 1; tick < expectedTick; tick++) world.step();
     assert.equal(world.form(baby).stage, 2, `初始资料 ${initialData}`);
     world.step();
@@ -355,12 +356,12 @@ test("所有阶段按基础 DP 结算整数成长，幼年期只增加资料", (
   });
   stepFor(world, 1.9);
   assert.ok(residents.every(body => body.dpBonus === 0 && body.data === 2000));
-  stepFor(world, 4.1);
+  stepFor(world, 6.1);
   for (const [index, body] of residents.entries()) {
     const [, baseDp, dpGain, dataGain] = samples[index];
-    assert.equal(body.data, 2000 + 3 * dataGain);
-    assert.equal(body.dpBonus, 3 * dpGain);
-    assert.equal(world.combatDp(body), baseDp === null ? null : baseDp + 3 * dpGain);
+    assert.equal(body.data, 2000 + 4 * dataGain * 1.25);
+    assert.equal(body.dpBonus, 4 * dpGain);
+    assert.equal(world.combatDp(body), baseDp === null ? null : baseDp + 4 * dpGain);
   }
 });
 
@@ -394,13 +395,13 @@ test("成长后的低基础 DP 个体可以获胜进化，按实际败方的基�
   const game = structuredClone(settings);
   game.evolution.stages["3"].chance = 1;
   const world = new World(createConfig(game, edited), 475849);
-  const winner = add(world, "Agumon", 100);
+  const winner = add(world, "Agumon", 500);
   const opponent = add(world, "Greymon", 10000, 490);
   winner.dpBonus = 14000;
   world.step();
   assert.equal(opponent.data, 2500);
   assert.equal(winner.target?.id, "Greymon");
-  assert.equal(winner.data, 3850);
+  assert.equal(winner.data, 4250);
   assert.equal(world.combatDp(winner), 15000);
   opponent.x = 840;
   stepFor(world, game.evolution.durationSeconds);
@@ -408,11 +409,11 @@ test("成长后的低基础 DP 个体可以获胜进化，按实际败方的基�
   assert.equal(world.combatDp(winner), 19000);
   stepFor(world, game.growth.intervalSeconds);
   assert.equal(world.combatDp(winner), 19011);
-  assert.equal(winner.data, 3873);
+  assert.equal(winner.data, 4279);
   const stronger = add(world, "Metal Greymon", 100, winner.x + 1, winner.y);
   stronger.dpBonus = 14000;
   world.step();
-  assert.equal(winner.data, 3873 - 5000 * game.combat.lootMinDpRatio);
+  assert.equal(winner.data, 4279 - 5000 * game.combat.lootMinDpRatio);
   assert.ok(world.state.entities.includes(winner));
 });
 
@@ -439,12 +440,12 @@ test("完全平局无掠夺，仍弹开且双方冷却，新接触才能结算",
 
 test("胜利后先掠夺再进化，死亡和展示入栏分别返还一个蛋的能量", () => {
   const world = make(config => { config.evolution.stages["3"].chance = 1; });
-  const survivor = add(world, "Agumon", 7420);
+  const survivor = add(world, "Agumon", 7820);
   const loser = add(world, "Guilmon", 100, 491);
   const terminal = add(world, "Blitz Greymon", 2000, 820);
   const startingEnergy = world.state.energy;
   world.step();
-  assert.equal(survivor.data, 3770);
+  assert.equal(survivor.data, 4170);
   assert.ok(survivor.target);
   assert.equal(world.state.entities.includes(loser), false);
   assert.equal(world.state.energy, startingEnergy + 1);
@@ -464,8 +465,8 @@ test("胜利后先掠夺再进化，死亡和展示入栏分别返还一个蛋�
 
 test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并只返还一个蛋的能量", () => {
   const world = make(game => { game.energy.initial = game.field.capacity; });
-  const sting = add(world, "Stingmon", 8600, 480);
-  const xv = add(world, "XV-mon", 8600, 500);
+  const sting = add(world, "Stingmon", 12750, 480);
+  const xv = add(world, "XV-mon", 12750, 500);
   const energy = world.state.energy;
   const xp = world.state.experience;
   const restore = world => new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
@@ -474,8 +475,8 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
   assert.equal(world.state.stats.battles, 1);
   assert.equal(sting.target.jogress.partnerId, xv.id);
   assert.equal(xv.target.jogress.partnerId, sting.id);
-  assert.equal(sting.data, 4300);
-  assert.equal(xv.data, 4300);
+  assert.equal(sting.data, 8450);
+  assert.equal(xv.data, 8450);
   assert.equal(world.beginDrag(xv.id), false);
   assert.equal(world.recycle(sting.id), false);
   assert.equal(world.state.energy, energy);
@@ -487,7 +488,7 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
   const [result] = charge.state.entities;
   assert.equal(charge.state.entities.length, 1);
   assert.equal(result.formId, "Paildramon");
-  assert.equal(result.data, 8600);
+  assert.equal(result.data, 16900);
   assert.equal(charge.state.energy, energy + charge.config.settings.energy.eggCost);
   assert.equal(charge.usedCapacity, charge.capacity);
   assert.deepEqual(charge.state.discovered, ["Paildramon"]);
@@ -508,8 +509,8 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
 
 test("联展需要双方结算后都达标，图谱保留合体入口并兼容已开始的旧单体路线", () => {
   const world = make();
-  const xv = add(world, "XV-mon", 5000, 480);
-  const sting = add(world, "Stingmon", 5000, 500);
+  const xv = add(world, "XV-mon", 12749, 480);
+  const sting = add(world, "Stingmon", 12749, 500);
   world.step();
   assert.equal(world.state.stats.battles, 1);
   assert.ok(!xv.target?.jogress && !sting.target?.jogress);
@@ -539,7 +540,7 @@ test("个体资料合并普通与联展分支，沿用双方独立计算的资�
   assert.deepEqual(branches.slice(normal.length).map(({ target }) => target.id).sort(), ["Dinobeemon", "Paildramon"]);
   const joint = branches.find(branch => branch.target.id === "Paildramon");
   assert.deepEqual([joint.threshold, joint.cost, joint.partner.form.id, joint.partner.threshold, joint.partner.cost],
-    [4300, 2150, "Stingmon", 12900, 6450]);
+    [8450, 2150, "Stingmon", 17050, 6450]);
 
   xv.evolutions = [];
   assert.equal(evolutionBranches(config, xv).length, 2);
@@ -548,32 +549,32 @@ test("个体资料合并普通与联展分支，沿用双方独立计算的资�
 
 test("五个新增联展形态只能由指定搭档合体，图谱没有普通进化入口", () => {
   const routes = [
-    ["Dinobeemon", "Shadramon", "XV-mon", 8600],
-    ["Shakkoumon", "Angemon", "Ankylomon", 8600],
-    ["Silphymon", "Tailmon", "Aquilamon", 8600],
-    ["Omegamon", "War Greymon", "Metal Garurumon", 18500],
-    ["Examon", "Slayerdramon", "Breakdramon", 18500]
+    ["Dinobeemon", "Shadramon", "XV-mon", 12750, 4300],
+    ["Shakkoumon", "Angemon", "Ankylomon", 12750, 4300],
+    ["Silphymon", "Tailmon", "Aquilamon", 12750, 4300],
+    ["Omegamon", "War Greymon", "Metal Garurumon", 43150, 9250],
+    ["Examon", "Slayerdramon", "Breakdramon", 43150, 9250]
   ];
-  for (const [target, firstForm, secondForm, threshold] of routes) {
+  for (const [target, firstForm, secondForm, threshold, cost] of routes) {
     const world = make();
     const { forms, jogressEvolutions } = world.config;
     const incoming = jogressEvolutions.filter(recipe => recipe.target === target);
     assert.deepEqual(incoming.map(recipe => recipe.materials), [[
-      { formId: firstForm, threshold, cost: threshold / 2 }, { formId: secondForm, threshold, cost: threshold / 2 }
+      { formId: firstForm, threshold, cost }, { formId: secondForm, threshold, cost }
     ]], target);
     assert.ok([...forms.values()].every(form => !form.evolutions.includes(target)), target);
     const previous = evolutionGraph(forms, target, jogressEvolutions).find(column => column.level === -1);
     assert.deepEqual(new Set(previous.forms.map(form => form.id)), new Set([firstForm, secondForm]), target);
 
-    const first = add(world, firstForm, 30_000, 480);
-    const second = add(world, secondForm, 30_000, 500);
+    const first = add(world, firstForm, 60_000, 480);
+    const second = add(world, secondForm, 60_000, 500);
     first.dpBonus = 101;
     second.dpBonus = 40;
     const energy = world.state.energy;
     world.step();
     assert.equal(first.target?.id, target);
     assert.equal(first.target?.jogress?.partnerId, second.id);
-    assert.equal(first.data + second.data, 60_000 - threshold);
+    assert.equal(first.data + second.data, 120_000 - 2 * cost);
     stepFor(world, settings.evolution.durationSeconds);
     assert.deepEqual(world.state.entities.map(body => body.formId), [target]);
     assert.equal(world.combatDp(first), forms.get(target).dp + 71);
@@ -588,17 +589,17 @@ test("联展配方按素材比例计算资料消耗，随目标 DP 和普通进�
   const [recipe] = target.jogressEvolutions;
   const getRecipe = (game = settings) => createConfig(game, edited).jogressEvolutions.find(route => route.target === target.id);
   const requirements = route => route.materials.map(({ threshold, cost }) => [threshold, cost]);
-  assert.deepEqual(requirements(getRecipe()), [[8600, 4300], [8600, 4300]]);
+  assert.deepEqual(requirements(getRecipe()), [[12750, 4300], [12750, 4300]]);
   recipe.materials[0].dataCostPercent = 25;
   recipe.materials[1].dataCostPercent = 75;
   assert.deepEqual(getRecipe(), { target: target.id, materials: [
-    { formId: "XV-mon", threshold: 4300, cost: 2150 }, { formId: "Stingmon", threshold: 12900, cost: 6450 }
+    { formId: "XV-mon", threshold: 8450, cost: 2150 }, { formId: "Stingmon", threshold: 17050, cost: 6450 }
   ] });
   target.dp = 8001;
-  assert.deepEqual(requirements(getRecipe()), [[4301, 2151], [12903, 6452]]);
+  assert.deepEqual(requirements(getRecipe()), [[8451, 2151], [17053, 6452]]);
   const game = structuredClone(settings);
   game.evolution.targetDpCosts.find(point => point.dp === 7000).cost = 16000;
-  assert.deepEqual(requirements(getRecipe(game)), [[4501, 2251], [13502, 6751]]);
+  assert.deepEqual(requirements(getRecipe(game)), [[8651, 2251], [17652, 6751]]);
   target.jogressEvolutions.push({ materials: recipe.materials.toReversed() });
   assert.throws(() => createConfig(settings, edited), /Paildramon\.jogressEvolutions 重复路线/);
   target.jogressEvolutions.pop();
@@ -833,7 +834,7 @@ test("达到展示阶段或没有后续进化分支的个体可以入栏", () =>
   const world = new World(createConfig(settings, edited), 475849);
   const terminal = add(world, "Gold V-dramon", 5000);
   const lower = add(world, "Greymon", 5000);
-  const mega = add(world, "War Greymon", 10000);
+  const mega = add(world, "Shine Greymon", 10000);
   const special = add(world, "Rasenmon", 15000);
   const higher = add(world, "Imperialdramon: Paladin Mode", 20000);
   const energy = world.state.energy;
@@ -936,7 +937,7 @@ test("后台时钟补算延迟的养成步数，手动暂停期间不计时", t 
 
 test("存档复原后保留未孵化蛋、已选进化目标与随机序列", () => {
   const world = make();
-  const baby = add(world, "Botamon", babyI.threshold - settings.growth.amount);
+  const baby = add(world, "Botamon", babyI.threshold - babyGrowth);
   baby.nextGrowth = 1;
   world.drop({ x: 430, y: 280 });
   world.step();
@@ -972,14 +973,36 @@ test("旧档从基础 DP 开始成长并将资料取整，新档保留成长 DP 
   const reloaded = new World(world.config, 0, decodeSave(JSON.stringify(resumed.state), world.config));
   const grown = reloaded.state.entities[0];
   assert.equal(reloaded.combatDp(grown), 12006);
-  assert.equal(grown.data, 2373);
+  assert.equal(grown.data, 2378);
+  stepFor(reloaded, settings.growth.intervalSeconds);
+  assert.equal(grown.data, 2406);
   assert.equal(reloaded.retire(grown.id), true);
   const archive = decodeSave(JSON.stringify(reloaded.state), world.config).showcase.at(-1);
-  assert.equal(archive.dp, 12006);
-  assert.equal(archive.data, 2373);
+  assert.equal(archive.dp, 12012);
+  assert.equal(archive.data, 2406);
 });
 
-test("目标 DP 决定分支门槛，胜者只抽取达标分支，扣除所选路线的资料", () => {
+test("逐阶进化的基准路线在降费后每一步仍需积累相同的新增资料", () => {
+  const { config } = make();
+  const steps = [
+    ["Botamon", "Koromon", 2850, 150],
+    ["Koromon", "Agumon", 2850, 650],
+    ["Agumon", "Greymon", 7500, 7500],
+    ["Greymon", "Metal Greymon", 15000, 15000],
+    ["Metal Greymon", "War Greymon", 26000, 26000]
+  ];
+  let oldBalance = 2700;
+  let newBalance = 2700;
+  for (const [source, target, oldThreshold, oldCost] of steps) {
+    const option = evolutionOptions(config, config.forms.get(source)).find(route => route.target.id === target);
+    assert.equal(option.threshold - newBalance, oldThreshold - oldBalance, target);
+    assert.equal(option.cost, Math.ceil(oldCost / 2), target);
+    oldBalance = oldThreshold - oldCost;
+    newBalance = option.threshold - option.cost;
+  }
+});
+
+test("当前阶段和目标 DP 决定分支门槛，胜者只抽取达标分支，扣除所选路线的资料", () => {
   const edited = structuredClone(catalog);
   edited.species.find(form => form.id === "Greymon").evolutions = ["Metal Greymon", "Metal Greymon (Virus)"];
   const game = structuredClone(settings);
@@ -989,28 +1012,28 @@ test("目标 DP 决定分支门槛，胜者只抽取达标分支，扣除所选�
     const winner = add(world, "Greymon", data);
     const options = evolutionOptions(world.config, world.form(winner));
     assert.deepEqual(options.map(option => [option.target.dp, option.threshold, option.cost]), [
-      [7000, 15000, 7500], [8000, 17200, 8600]
+      [7000, 19150, 7500], [8000, 21350, 8600]
     ]);
     add(world, "Guilmon", 100, 490);
     world.step();
     return winner;
   };
-  const below = scenario(14899);
+  const below = scenario(19049);
   assert.equal(below.target, null);
-  assert.equal(below.data, 14999);
-  const lower = scenario(14900);
+  assert.equal(below.data, 19149);
+  const lower = scenario(19050);
   assert.equal(lower.target?.id, "Metal Greymon");
-  assert.equal(lower.data, 7500);
-  const upper = scenario(17200);
+  assert.equal(lower.data, 11650);
+  const upper = scenario(21350);
   assert.equal(upper.target?.id, "Metal Greymon (Virus)");
-  assert.equal(upper.data, 8700);
+  assert.equal(upper.data, 12850);
 });
 
 test("幼年期 II 的所有启用分支共用自然进化门槛，目标 DP 不影响抽取资格", () => {
   const modified = structuredClone(catalog);
   modified.species.find(form => form.id === "Koromon").evolutions = ["Agumon", "Gabumon"];
   const world = new World(createConfig(settings, modified), 1000);
-  const baby = add(world, "Koromon", babyII.threshold - settings.growth.amount);
+  const baby = add(world, "Koromon", babyII.threshold - babyGrowth);
   baby.nextGrowth = 1;
   assert.deepEqual(evolutionOptions(world.config, world.form(baby)).map(option => [
     option.target.dp, option.threshold, option.cost
@@ -1044,7 +1067,7 @@ test("旧存档保留养成区进度，展示栏保存每个终阶个体且不�
 test("已完成的实际进化按顺序入档，刷新后再进化不会重复记录", () => {
   const world = make();
   world.state.seed = 1;
-  const baby = add(world, "Botamon", babyI.threshold - settings.growth.amount);
+  const baby = add(world, "Botamon", babyI.threshold - babyGrowth);
   baby.nextGrowth = 1;
   world.step();
   assert.equal(baby.target?.id, "Koromon");
@@ -1091,7 +1114,7 @@ test("图鉴仅在孵化或进化完成时激活，同种去重并保留已经�
   stepFor(world, settings.egg.fallSeconds + settings.egg.hatchSeconds);
   assert.deepEqual(world.state.discovered, ["Botamon"]);
   const first = world.state.entities[0];
-  first.data = babyI.threshold - settings.growth.amount;
+  first.data = babyI.threshold - babyGrowth;
   first.nextGrowth = world.state.tick + 1;
   world.step();
   const targetId = first.target?.id;

@@ -9,7 +9,7 @@
   "showcase": { "minimumStage": 6 },
   "egg": { "fallSeconds": 0.8, "hatchSeconds": 1.2, "dropHeight": 145, "initialDataMin": 2600, "initialDataMax": 2800, "rebirthByDefault": false },
   "growth": {
-    "intervalSeconds": 2, "amount": 20, "baseDpScale": 2000,
+    "intervalSeconds": 2, "amount": 20, "dataGainPercent": 125, "baseDpScale": 2000,
     "minimumDpGain": 2, "dpGainBonus": 30, "dataGainBonus": 12
   },
   "movement": {
@@ -51,12 +51,12 @@
     ],
     "stages": {
       "1": { "trigger": "growth", "threshold": 2850, "cost": 75 },
-      "2": { "trigger": "growth", "threshold": 2850, "cost": 325 },
-      "3": { "trigger": "win", "chance": 0.5 },
-      "4": { "trigger": "win", "chance": 0.45 },
-      "5": { "trigger": "win", "chance": 0.4 },
-      "6": { "trigger": "win", "chance": 0.35 },
-      "7": { "trigger": "win", "chance": 0.3 }
+      "2": { "trigger": "growth", "threshold": 2925, "cost": 325 },
+      "3": { "trigger": "win", "chance": 0.5, "thresholdBonus": 400 },
+      "4": { "trigger": "win", "chance": 0.45, "thresholdBonus": 4150 },
+      "5": { "trigger": "win", "chance": 0.4, "thresholdBonus": 11650 },
+      "6": { "trigger": "win", "chance": 0.35, "thresholdBonus": 24650 },
+      "7": { "trigger": "win", "chance": 0.3, "thresholdBonus": 43150 }
     }
   },
   "sound": {
