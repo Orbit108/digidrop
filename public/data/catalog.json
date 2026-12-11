@@ -8382,6 +8382,7 @@
         "Skull Mammon",
         "Magna Garurumon",
         "Cres Garurumon",
+        "Z'd Garurumon",
         "Anubimon",
         "Noble Pumpmon",
         "Dominimon"
@@ -11174,7 +11175,8 @@
       ],
       "evolutions": [
         "Mirage Gaogamon",
-        "Ancient Volcamon"
+        "Ancient Volcamon",
+        "Z'd Garurumon"
       ],
       "skills": [
         {
@@ -13749,7 +13751,10 @@
         "dmdd-assets/vital/d57d74e760e1da18/00.png",
         "dmdd-assets/vital/d57d74e760e1da18/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "Z'd Garurumon",
+        "Metal Garurumon"
+      ],
       "skills": [
         {
           "name": "斗宿重击",
@@ -14038,7 +14043,6 @@
         "dmdd-assets/vital/0dcdde0cd73b39b5/01.png"
       ],
       "evolutions": [
-        "Victory Greymon"
       ],
       "skills": [
         {
@@ -14125,7 +14129,6 @@
         "dmdd-assets/vital/b6999a90c094f23a/01.png"
       ],
       "evolutions": [
-        "Z'd Garurumon"
       ],
       "skills": [
         {

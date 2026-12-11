@@ -430,7 +430,10 @@ export class World {
     }
     const factor = growth.baseDpScale / (growth.baseDpScale + baseDp);
     entity.data += Math.round(growth.dataGainBonus * factor);
-    if (!entity.target) entity.dpBonus += growth.minimumDpGain + Math.round(growth.dpGainBonus * factor);
+    if (!entity.target) {
+      const gain = growth.minimumDpGain + Math.round(growth.dpGainBonus * factor);
+      entity.dpBonus = Math.min(Number.MAX_SAFE_INTEGER - baseDp, entity.dpBonus + gain);
+    }
   }
 
   private move(entity: Creature) {
@@ -477,13 +480,13 @@ export class World {
     this.emit("evolved", `${from.name} 进化为 ${form.name}`, entity, "进化完成");
   }
 
-  private applyEvolution(entity: Creature, target: string) {
+  private applyEvolution(entity: Creature, target: string, inheritedDpBonus = entity.dpBonus) {
     entity.formId = target;
     entity.target = null;
     delete entity.tactic;
-    entity.dpBonus = 0;
     this.discover(entity.formId);
     const form = this.form(entity);
+    entity.dpBonus = form.dp === null ? 0 : Math.min(inheritedDpBonus, Number.MAX_SAFE_INTEGER - form.dp);
     const progression = this.config.settings.progression;
     if (form.stage >= progression.minimumEvolutionStage) this.gainExperience(progression.evolutionXp);
     if (form.dp !== null) entity.nextGrowth = this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds);
@@ -499,11 +502,11 @@ export class World {
 
   private beginJogress(first: Creature, second: Creature, recipe: JogressEvolution) {
     const [a, b] = recipe.materials;
-    if (first.formId !== a.formId || second.formId !== b.formId || first.data < a.dataCost || second.data < b.dataCost) return false;
+    if (first.formId !== a.formId || second.formId !== b.formId || first.data < a.threshold || second.data < b.threshold) return false;
     const startsAt = this.state.tick;
     const completesAt = startsAt + this.ticks(this.config.settings.evolution.durationSeconds);
-    first.data -= a.dataCost;
-    second.data -= b.dataCost;
+    first.data -= a.cost;
+    second.data -= b.cost;
     first.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: second.id } };
     second.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: first.id } };
     this.emit("evolving", `${this.form(first).name}与${this.form(second).name}开始联展进化`);
@@ -530,7 +533,8 @@ export class World {
     entity.vx = entity.vy = 0;
     entity.nextTurn = landsAt;
     entity.coolUntil = Math.max(entity.coolUntil, landsAt);
-    const form = this.applyEvolution(entity, target);
+    const averageDpBonus = entity.dpBonus + Math.round((partner.dpBonus - entity.dpBonus) / 2);
+    const form = this.applyEvolution(entity, target, averageDpBonus);
     Object.assign(entity, this.constrain(landingPoint, entity));
     this.refundEnergy(this.config.settings.energy.eggCost);
     this.emit("evolved", `${source.name}与${otherSource.name}联展进化为${form.name}`,

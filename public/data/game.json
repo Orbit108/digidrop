@@ -18,7 +18,7 @@
   },
   "field": { "capacity": 20, "width": 960, "height": 520, "left": 44, "right": 916, "top": 184, "bottom": 440 },
   "food": {
-    "data": 1000, "intakePerSecond": 1000, "juvenileIntakePercent": 50, "reach": 26, "cooldownSeconds": 2, "sprite": "items/meat.png", "spriteSize": 45,
+    "data": 1000, "intakePerSecond": 1000, "juvenileIntakePercent": 50, "reach": 26, "cooldownSeconds": 1, "sprite": "items/meat.png", "spriteSize": 45,
     "recycleScatter": { "radius": 180, "height": 55, "seconds": 0.55 }
   },
   "behavior": {
@@ -50,8 +50,8 @@
       { "dp": 16000, "cost": 40000 }
     ],
     "stages": {
-      "1": { "trigger": "growth", "threshold": 2850, "cost": 150 },
-      "2": { "trigger": "growth", "threshold": 2850, "cost": 650 },
+      "1": { "trigger": "growth", "threshold": 2850, "cost": 75 },
+      "2": { "trigger": "growth", "threshold": 2850, "cost": 325 },
       "3": { "trigger": "win", "chance": 0.5 },
       "4": { "trigger": "win", "chance": 0.45 },
       "5": { "trigger": "win", "chance": 0.4 },

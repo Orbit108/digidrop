@@ -1,16 +1,23 @@
 import type { Form, GameConfig, TargetDpCost } from "./config.js";
 
-interface EvolutionOption {
-  target: Form;
+export interface EvolutionRequirement {
   threshold: number;
   cost: number;
 }
 
-interface EvolutionBranch extends EvolutionOption {
-  partner?: { form: Form; dataCost: number };
+interface EvolutionOption extends EvolutionRequirement {
+  target: Form;
 }
 
-export function costForTargetDp(dp: number, curve: readonly TargetDpCost[]) {
+interface EvolutionBranch extends EvolutionOption {
+  partner?: { form: Form } & EvolutionRequirement;
+}
+
+export function evolutionRequirement(threshold: number): EvolutionRequirement {
+  return { threshold, cost: Math.ceil(threshold / 2) };
+}
+
+export function thresholdForTargetDp(dp: number, curve: readonly TargetDpCost[]) {
   const last = curve.length - 1;
   const upper = curve.findIndex(point => point.dp >= dp);
   const index = upper < 0 ? last : Math.max(1, upper);
@@ -25,8 +32,8 @@ export function evolutionOptions(config: GameConfig, form: Form): EvolutionOptio
   return form.evolutions.map(id => {
     const target = config.forms.get(id)!;
     if (rule.trigger === "growth") return { target, threshold: rule.threshold, cost: rule.cost };
-    const cost = costForTargetDp(target.dp!, config.settings.evolution.targetDpCosts);
-    return { target, threshold: cost, cost };
+    const threshold = thresholdForTargetDp(target.dp!, config.settings.evolution.targetDpCosts);
+    return { target, ...evolutionRequirement(threshold) };
   });
 }
 
@@ -35,11 +42,11 @@ export function evolutionBranches(config: GameConfig, form: Form): EvolutionBran
   for (const recipe of config.jogressEvolutions) {
     const index = recipe.materials.findIndex(material => material.formId === form.id);
     if (index === -1) continue;
-    const { dataCost } = recipe.materials[index];
+    const { threshold, cost } = recipe.materials[index];
     const partner = recipe.materials[1 - index];
     branches.push({
-      target: config.forms.get(recipe.target)!, threshold: dataCost, cost: dataCost,
-      partner: { form: config.forms.get(partner.formId)!, dataCost: partner.dataCost }
+      target: config.forms.get(recipe.target)!, threshold, cost,
+      partner: { form: config.forms.get(partner.formId)!, threshold: partner.threshold, cost: partner.cost }
     });
   }
   return branches;

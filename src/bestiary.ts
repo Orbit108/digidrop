@@ -5,11 +5,6 @@ import { drawEvolutionChart } from "./evolution-chart.js";
 import type { SpriteAssets } from "./sprites.js";
 import { formatData, type World } from "./world.js";
 
-function requirementLabel({ threshold, cost }: { threshold: number; cost: number }) {
-  return threshold === cost ? `需要 ${formatData(cost)} 资料`
-    : `门槛 ${formatData(threshold)} · 消耗 ${formatData(cost)}`;
-}
-
 export class Bestiary {
   private readonly showcaseTab = get<HTMLButtonElement>("showcase-tab");
   private readonly dexTab = get<HTMLButtonElement>("dex-tab");
@@ -121,7 +116,7 @@ export class Bestiary {
       const content = unlocked ? this.formButton(option.target) : item;
       const partner = option.partner;
       const encounter = partner ? `与${this.isUnlocked(partner.form.id) ? partner.form.name : "未激活搭档"}交战` : "";
-      const condition = partner ? `自身 ${formatData(option.threshold)} · 搭档 ${formatData(partner.dataCost)} 资料`
+      const condition = partner ? `自身 ${formatData(option.threshold)} · 搭档 ${formatData(partner.threshold)} 资料`
         : `数码资料 > ${formatData(option.threshold)}`;
       content.append(this.portrait(option.target, unlocked));
       if (unlocked || partner) {
@@ -259,13 +254,13 @@ export class Bestiary {
         if (focusUnlocked && !selected) {
           const option = level > 0 ? outgoing.get(node.id) :
             evolutionOptions(config, node).find(candidate => candidate.target.id === form.id);
-          if (option) tile.append(text("small", requirementLabel(option)));
+          if (option) tile.append(text("small", `需要 ${formatData(option.threshold)} 资料`));
           const sourceId = level > 0 ? form.id : node.id;
           const targetId = level > 0 ? node.id : form.id;
           const recipe = jointRoutes.find(route => route.target === targetId && route.materials.some(material => material.formId === sourceId));
           if (recipe) {
-            const cost = recipe.materials.find(material => material.formId === sourceId)!.dataCost;
-            tile.append(text("small", `联展 · 需要 ${formatData(cost)} 资料`));
+            const material = recipe.materials.find(material => material.formId === sourceId)!;
+            tile.append(text("small", `联展 · 需要 ${formatData(material.threshold)} 资料`));
           }
         }
       } else tile.classList.add("evolution-node-locked");

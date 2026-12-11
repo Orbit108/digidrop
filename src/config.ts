@@ -1,4 +1,4 @@
-import { costForTargetDp } from "./evolution.js";
+import { evolutionRequirement, thresholdForTargetDp, type EvolutionRequirement } from "./evolution.js";
 
 export interface Attribute {
   label: string;
@@ -16,7 +16,7 @@ interface JogressRecipe {
   materials: [JogressMaterial, JogressMaterial];
 }
 
-interface PricedMaterial { formId: string; dataCost: number }
+interface PricedMaterial extends EvolutionRequirement { formId: string }
 export interface JogressEvolution {
   materials: [PricedMaterial, PricedMaterial];
   target: string;
@@ -274,14 +274,14 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (!Array.isArray(recipes)) invalid(path);
     if (!recipes.length) continue;
     if (target.dp === null) return invalid(path);
-    const ordinaryCost = costForTargetDp(target.dp, curve);
+    const targetThreshold = thresholdForTargetDp(target.dp, curve);
     const priceMaterial = (material: JogressMaterial): PricedMaterial => {
       const source = material && forms.get(material.formId);
       if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)
         || !positive(material.dataCostPercent)) return invalid(path);
-      const dataCost = Math.ceil(ordinaryCost * material.dataCostPercent / 100);
-      if (!count(dataCost)) return invalid(path);
-      return { formId: material.formId, dataCost };
+      const threshold = Math.ceil(targetThreshold * material.dataCostPercent / 100);
+      if (!count(threshold)) return invalid(path);
+      return { formId: material.formId, ...evolutionRequirement(threshold) };
     };
     const pairs = new Set<string>();
     for (const recipe of recipes) {
