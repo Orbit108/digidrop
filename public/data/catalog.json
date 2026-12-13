@@ -8516,8 +8516,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "XV-mon", "dataCostPercent": 50 },
-            { "formId": "Stingmon", "dataCostPercent": 50 }
+            { "formId": "XV-mon" },
+            { "formId": "Stingmon" }
           ]
         }
       ],
@@ -8554,8 +8554,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "Shadramon", "dataCostPercent": 50 },
-            { "formId": "XV-mon", "dataCostPercent": 50 }
+            { "formId": "Shadramon" },
+            { "formId": "XV-mon" }
           ]
         }
       ],
@@ -12808,8 +12808,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "Angemon", "dataCostPercent": 50 },
-            { "formId": "Ankylomon", "dataCostPercent": 50 }
+            { "formId": "Angemon" },
+            { "formId": "Ankylomon" }
           ]
         }
       ],
@@ -12907,8 +12907,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "Tailmon", "dataCostPercent": 50 },
-            { "formId": "Aquilamon", "dataCostPercent": 50 }
+            { "formId": "Tailmon" },
+            { "formId": "Aquilamon" }
           ]
         }
       ],
@@ -18239,8 +18239,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "Slayerdramon", "dataCostPercent": 50 },
-            { "formId": "Breakdramon", "dataCostPercent": 50 }
+            { "formId": "Slayerdramon" },
+            { "formId": "Breakdramon" }
           ]
         }
       ],
@@ -18332,8 +18332,8 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "War Greymon", "dataCostPercent": 50 },
-            { "formId": "Metal Garurumon", "dataCostPercent": 50 }
+            { "formId": "War Greymon" },
+            { "formId": "Metal Garurumon" }
           ]
         }
       ],

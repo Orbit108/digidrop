@@ -9,9 +9,8 @@ interface EvolutionOption extends EvolutionRequirement {
   target: Form;
 }
 
-interface EvolutionBranch extends EvolutionOption {
-  partner?: { form: Form } & EvolutionRequirement;
-}
+type EvolutionBranch = (EvolutionOption & { partner?: undefined })
+  | { target: Form; partner: Form; threshold?: undefined };
 
 export function evolutionRequirement(baseThreshold: number, thresholdBonus: number): EvolutionRequirement {
   return { threshold: baseThreshold + thresholdBonus, cost: Math.ceil(baseThreshold / 2) };
@@ -42,11 +41,10 @@ export function evolutionBranches(config: GameConfig, form: Form): EvolutionBran
   for (const recipe of config.jogressEvolutions) {
     const index = recipe.materials.findIndex(material => material.formId === form.id);
     if (index === -1) continue;
-    const { threshold, cost } = recipe.materials[index];
     const partner = recipe.materials[1 - index];
     branches.push({
-      target: config.forms.get(recipe.target)!, threshold, cost,
-      partner: { form: config.forms.get(partner.formId)!, threshold: partner.threshold, cost: partner.cost }
+      target: config.forms.get(recipe.target)!,
+      partner: config.forms.get(partner.formId)!
     });
   }
   return branches;

@@ -115,8 +115,8 @@ export class Bestiary {
       const unlocked = this.isUnlocked(option.target.id);
       const content = unlocked ? this.formButton(option.target) : item;
       const partner = option.partner;
-      const encounter = partner ? `与${this.isUnlocked(partner.form.id) ? partner.form.name : "未激活搭档"}交战` : "";
-      const condition = partner ? `自身 ${formatData(option.threshold)} · 搭档 ${formatData(partner.threshold)} 资料`
+      const encounter = partner ? `与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战` : "";
+      const condition = partner ? encounter
         : `数码资料 > ${formatData(option.threshold)}`;
       content.append(this.portrait(option.target, unlocked));
       if (unlocked || partner) {
@@ -125,13 +125,13 @@ export class Bestiary {
         if (unlocked && option.target.dp !== null) info.append(text("small", `基础 DP ${formatData(option.target.dp)}`));
         if (partner) {
           item.classList.add("dex-branch-jogress");
-          info.append(text("small", unlocked ? `联展 · ${encounter}` : encounter), text("span", condition, "branch-condition"));
+          info.append(text("small", unlocked ? `联展 · ${encounter}` : encounter));
         }
         content.append(info);
       }
       if (!partner) content.append(text("span", condition, "branch-condition"));
       if (unlocked) {
-        content.setAttribute("aria-description", partner ? `联展进化，${encounter}，${condition}` : condition);
+        content.setAttribute("aria-description", partner ? `联展进化，${encounter}` : condition);
         item.append(content);
       }
       return { item, threshold: option.threshold };
@@ -259,8 +259,9 @@ export class Bestiary {
           const targetId = level > 0 ? node.id : form.id;
           const recipe = jointRoutes.find(route => route.target === targetId && route.materials.some(material => material.formId === sourceId));
           if (recipe) {
-            const material = recipe.materials.find(material => material.formId === sourceId)!;
-            tile.append(text("small", `联展 · 需要 ${formatData(material.threshold)} 资料`));
+            const index = recipe.materials.findIndex(material => material.formId === sourceId);
+            const partner = config.forms.get(recipe.materials[1 - index].formId)!;
+            tile.append(text("small", `联展 · 与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战`));
           }
         }
       } else tile.classList.add("evolution-node-locked");

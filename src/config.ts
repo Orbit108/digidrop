@@ -1,5 +1,3 @@
-import { evolutionRequirement, thresholdForTargetDp, type EvolutionRequirement } from "./evolution.js";
-
 export interface Attribute {
   label: string;
   color: string;
@@ -11,14 +9,12 @@ export type EvolutionRule = { trigger: "growth"; threshold: number; cost: number
   | { trigger: "win"; chance: number; thresholdBonus: number };
 
 export interface TargetDpCost { dp: number; cost: number }
-interface JogressMaterial { formId: string; dataCostPercent: number }
+interface JogressMaterial { formId: string }
 interface JogressRecipe {
   materials: [JogressMaterial, JogressMaterial];
 }
 
-interface PricedMaterial extends EvolutionRequirement { formId: string }
-export interface JogressEvolution {
-  materials: [PricedMaterial, PricedMaterial];
+export interface JogressEvolution extends JogressRecipe {
   target: string;
 }
 export const movementTactics = ["forage", "huntLower", "duel"] as const;
@@ -275,21 +271,16 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (!Array.isArray(recipes)) invalid(path);
     if (!recipes.length) continue;
     if (target.dp === null) return invalid(path);
-    const targetThreshold = thresholdForTargetDp(target.dp, curve);
-    const priceMaterial = (material: JogressMaterial): PricedMaterial => {
+    const validateMaterial = (material: JogressMaterial): JogressMaterial => {
       const source = material && forms.get(material.formId);
-      if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)
-        || !positive(material.dataCostPercent)) return invalid(path);
-      const threshold = Math.ceil(targetThreshold * material.dataCostPercent / 100);
-      const rule = evolution.stages[source.stage];
-      if (!count(threshold) || rule?.trigger !== "win") return invalid(path);
-      return { formId: material.formId, ...evolutionRequirement(threshold, rule.thresholdBonus) };
+      if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)) return invalid(path);
+      return { formId: source.id };
     };
     const pairs = new Set<string>();
     for (const recipe of recipes) {
       if (!recipe || !Array.isArray(recipe.materials) || recipe.materials.length !== 2) invalid(path);
-      const first = priceMaterial(recipe.materials[0]);
-      const second = priceMaterial(recipe.materials[1]);
+      const first = validateMaterial(recipe.materials[0]);
+      const second = validateMaterial(recipe.materials[1]);
       const pair = JSON.stringify([first.formId, second.formId].sort());
       if (pairs.has(pair)) invalid(`${path} 重复路线`);
       pairs.add(pair);

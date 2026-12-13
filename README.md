@@ -26,7 +26,7 @@
 
 ## GM 测试命令
 
-按反引号键（通常在 `1` 左边）打开命令栏，输入 `addDigimon 亚古兽` 或 `addDigimon Agumon` 并按回车。命令支持含空格的形态 ID，如 `addDigimon Metal Greymon`。测试联展时可输入 `addDigimon XV兽 --data 20000` 和 `addDigimon 飞虫兽 --data 20000`，再让两只数码兽接触。
+按反引号键（通常在 `1` 左边）打开命令栏，输入 `addDigimon 亚古兽` 或 `addDigimon Agumon` 并按回车。命令支持含空格的形态 ID，如 `addDigimon Metal Greymon`。测试联展时可输入 `addDigimon XV兽` 和 `addDigimon 飞虫兽`，再让两只数码兽接触。
 
 输入时，光标后面的淡色文字是补全建议。Tab 接受补全，↓ 切换候选，↑ 填回本页上次执行过的命令。回车只执行输入框里已填入的文字，Esc 或反引号键收起命令栏。
 
@@ -44,7 +44,7 @@
 
 进入网站时会自动弹出未读公告。公告显示后在当前浏览器记录已读，同日条目追加内容后会再次提醒。
 
-`catalog.json` 中目标形态的 `jogressEvolutions` 配置该形态的联展配方。每条路线的 `materials` 填写两个素材，各指定 `formId` 和 `dataCostPercent`。填写 `50` 时，先取目标 DP 对应资料基数的 50% 并向上取整，得到该素材的份额。每只素材的门槛为自身份额加当前阶段的 `thresholdBonus`，实际扣除自身份额的一半，向上取整。交战结算后双方都达标才触发联展。合体完成后返还一枚蛋的能量，剩余资料合并计入新形态。共用演出参数位于 `game.json` 的 `presentation.effects.jogress`。
+`catalog.json` 中目标形态的 `jogressEvolutions` 配置该形态的联展配方。每条路线的 `materials` 填写两个搭档的 `formId`。搭档交战时先互相推开，随即开始联展。双方保留全部数码资料，合体后资料相加，并返还一枚蛋的能量。共用演出参数位于 `game.json` 的 `presentation.effects.jogress`。
 
 可在形态配置中填写 `artProvider`。打开已激活形态的进化图谱，左上角详情卡会显示「由…提供」。
 

@@ -99,7 +99,9 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
           ? !form.evolutions.includes(target.id) && !convertedRoute
           : !jogress || form.dp === null || !isCount(jogress.partnerId) || jogress.partnerId === body.id
-            || !isCount(jogress.startsAt) || jogress.startsAt > state.tick || body.target.completesAt <= state.tick)) {
+            || !isCount(jogress.startsAt) || jogress.startsAt >= body.target.completesAt
+            || (jogress.startsAt > state.tick && jogress.startsAt !== body.nextTurn)
+            || body.target.completesAt <= state.tick)) {
           throw new Error("存档内的进化状态无效");
         }
         if (jogress) jogressParticipants.set(body.id, body);

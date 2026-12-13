@@ -346,14 +346,14 @@ async function start() {
     }
     const options = evolutionBranches(config, form);
     if (!options.length) return;
-    const thresholds = options.map(option => option.threshold).sort((a, b) => a - b);
-    const progressLabel = options.some(option => option.partner) ? "自身资料达标" : "分支达标";
+    const thresholds = options.flatMap(option => option.partner ? [] : [option.threshold]).sort((a, b) => a - b);
+    const progressLabel = options.some(option => option.partner) ? "普通分支达标" : "分支达标";
     const row = text("div", "", "progress");
     const caption = text("p", "", "muted");
     const progress = document.createElement("progress");
     progress.setAttribute("aria-label", "进化资料进度");
     row.append(caption, progress);
-    container.append(row);
+    if (thresholds.length) container.append(row);
 
     const branches = bestiary.branches(options);
     const details = document.createElement("details");
@@ -366,7 +366,7 @@ async function start() {
     return (data: number) => {
       const available = thresholds.filter(threshold => data >= threshold).length;
       const nextThreshold = thresholds[available] ?? thresholds[thresholds.length - 1];
-      const label = `${progressLabel} ${available}/${branches.length} 条`;
+      const label = `${progressLabel} ${available}/${thresholds.length} 条`;
       if (caption.textContent !== label) caption.textContent = label;
       if (nextThreshold !== undefined) {
         const max = nextThreshold || 1;
@@ -374,6 +374,7 @@ async function start() {
         progress.value = clamp(data, 0, max);
       }
       for (const { item, threshold } of branches) {
+        if (threshold === undefined) continue;
         const ready = String(data >= threshold);
         if (item.dataset.ready !== ready) item.dataset.ready = ready;
       }
@@ -475,7 +476,9 @@ async function start() {
     }
     let target: Creature["target"] = null;
     for (const entity of world.state.entities) {
-      if (entity.kind === "creature" && entity.target && (!target || entity.target.completesAt < target.completesAt)) target = entity.target;
+      if (entity.kind !== "creature" || !entity.target) continue;
+      if (entity.target.jogress && world.state.tick < entity.target.jogress.startsAt) continue;
+      if (!target || entity.target.completesAt < target.completesAt) target = entity.target;
     }
     if (!target) {
       sound.updateEvolution();

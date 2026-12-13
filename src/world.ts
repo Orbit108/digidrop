@@ -356,7 +356,14 @@ export class World {
         continue;
       }
       if (entity.target?.jogress) {
-        if (entity.id < entity.target.jogress.partnerId && tick >= entity.target.completesAt) {
+        const { startsAt, partnerId } = entity.target.jogress;
+        if (tick <= startsAt) {
+          Object.assign(entity, this.constrain({
+            x: entity.x + entity.vx / this.state.tickRate,
+            y: entity.y + entity.vy / this.state.tickRate
+          }, entity));
+          if (tick === startsAt) entity.vx = entity.vy = 0;
+        } else if (entity.id < partnerId && tick >= entity.target.completesAt) {
           (completedJogress ??= []).push(entity);
         }
         continue;
@@ -507,11 +514,10 @@ export class World {
 
   private beginJogress(first: Creature, second: Creature, recipe: JogressEvolution) {
     const [a, b] = recipe.materials;
-    if (first.formId !== a.formId || second.formId !== b.formId || first.data < a.threshold || second.data < b.threshold) return false;
-    const startsAt = this.state.tick;
+    if (first.formId !== a.formId || second.formId !== b.formId) return false;
+    // knockBack schedules the end of both partners' outward movement on the same tick.
+    const startsAt = first.nextTurn;
     const completesAt = startsAt + this.ticks(this.config.settings.evolution.durationSeconds);
-    first.data -= a.cost;
-    second.data -= b.cost;
     first.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: second.id } };
     second.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: first.id } };
     this.emit("evolving", `${this.form(first).name}与${this.form(second).name}开始联展进化`);
@@ -583,18 +589,18 @@ export class World {
   private fight(a: Creature, b: Creature, gap: number, radius: number) {
     const aForm = this.form(a);
     const bForm = this.form(b);
+    this.state.stats.battles++;
+    const point = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.knockBack(a, b, gap, radius);
+    if (this.startJogress(a, b)) return;
     const outcome = resolveCombat(
       { form: aForm, data: a.data, combatDp: this.combatDp(a) },
       { form: bForm, data: b.data, combatDp: this.combatDp(b) },
       this.config.settings.combat
     );
     if (outcome.result === "ineligible") return;
-    this.state.stats.battles++;
-    const point = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    this.knockBack(a, b, gap, radius);
     if (outcome.result === "draw") {
       this.emit("draw", `${aForm.name} 与 ${bForm.name} 战平`, point, "平局");
-      this.startJogress(a, b);
       return;
     }
     const winner = outcome.winner === "a" ? a : b;
@@ -608,7 +614,6 @@ export class World {
       "fight", `${winnerForm.name} 击败 ${this.form(loser).name} · 掠夺 ${formatData(outcome.loot)}`,
       point, `+${formatData(outcome.loot)}`, outcome.loot > 0 ? { kind: "loot", from, winnerId: winner.id, to } : undefined
     );
-    if (this.startJogress(a, b)) return;
     if (loser.data === 0) {
       this.remove(loser);
       const egg = this.rebirthOnDefeat ? this.spawnEgg(from, this.state.tick) : undefined;

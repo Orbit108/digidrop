@@ -194,7 +194,7 @@ export class Renderer {
       y -= (1 - progress * progress) * this.world.config.settings.egg.dropHeight;
     } else if (entity.kind === "creature") {
       const target = entity.target;
-      if (target?.jogress) {
+      if (target?.jogress && tick >= target.jogress.startsAt) {
         const partner = this.world.jogressPartner(entity);
         const stage = this.jogressPhase(tick, target.jogress.startsAt, target.completesAt);
         if (partner) return this.jogressPose(entity, partner, stage.phase === "rise" ? stage.progress : 1);
@@ -241,6 +241,11 @@ export class Renderer {
       const partner = this.world.jogressPartner(entity);
       if (!partner) continue;
       const { id, completesAt, jogress: { startsAt } } = entity.target;
+      if (tick < startsAt) {
+        this.drawEntity(entity, false);
+        this.drawEntity(partner, false);
+        continue;
+      }
       const { phase, progress } = this.jogressPhase(tick, startsAt, completesAt);
       this.sprites.preload(this.world.config.forms.get(id)!);
       if (phase === "evolve") {
@@ -312,7 +317,7 @@ export class Renderer {
     const tick = this.world.state.tick;
     const radius = entity.kind === "creature" ? this.world.bodyRadius(entity) : movement.bodyRadius;
     const footprint = radius / movement.bodyRadius;
-    if (!joint) {
+    if (!joint || tick < joint.startsAt) {
       ctx.beginPath(); ctx.ellipse(x, ground + 3, radius * .79, 6 * footprint, 0, 0, Math.PI * 2);
       ctx.fillStyle = "#10251dcc"; ctx.fill();
     }
