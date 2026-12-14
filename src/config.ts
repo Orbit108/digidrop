@@ -33,7 +33,7 @@ export interface SoundNote {
 }
 export interface SoundSettings {
   volume: number;
-  music: { volume: number; clip: string };
+  music: { volume: number; clip: string; loopStart: number; loopSeconds: number };
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
   evolution: { gain: number; clip: string; revealOffsetSeconds: number };
@@ -203,14 +203,15 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
         || !Number.isFinite(note.offset ?? 0) || (note.offset ?? 0) < 0 || (note.attack !== undefined && !positive(note.attack)))) invalid(`sound.cues.${key}`);
   }
   if (!sound.music || !Number.isFinite(sound.music.volume) || sound.music.volume < 0 || sound.music.volume > 1
-    || typeof sound.music.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(sound.music.clip)) invalid("sound.music");
+    || !Number.isFinite(sound.music.loopStart) || sound.music.loopStart < 0 || !positive(sound.music.loopSeconds)
+    || typeof sound.music.clip !== "string" || !/^audio\/[\w-]+\.(?:mp3|wav)$/.test(sound.music.clip)) invalid("sound.music");
   const evolutionSound = sound.evolution;
   if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
     || !positive(evolutionSound.revealOffsetSeconds)
-    || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(evolutionSound.clip)) invalid("sound.evolution");
+    || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(evolutionSound.clip)) invalid("sound.evolution");
   const jogressSound = sound.jogressAscent;
   if (!jogressSound || !positive(jogressSound.gain) || jogressSound.gain > 1
-    || typeof jogressSound.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(jogressSound.clip)) invalid("sound.jogressAscent");
+    || typeof jogressSound.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(jogressSound.clip)) invalid("sound.jogressAscent");
   if (soundCues.some(key => sound.cues[key].notes.length + 1 > sound.maxVoices)) invalid("sound.maxVoices");
   for (const [key, attr] of Object.entries(combat.attributes)) {
     if (!attr.label || !attr.color || !positive(attr.lossMultiplier)

@@ -76,6 +76,9 @@ export class SoundEffects {
       const response = await fetch(this.config[track].clip);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const clip = await context.decodeAudioData(await response.arrayBuffer());
+      if (track === "music" && clip.duration < this.config.music.loopStart + this.config.music.loopSeconds) {
+        throw new Error("背景音乐长度不足以覆盖循环区间");
+      }
       if (track === "evolution" && clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
       this.clips.set(track, clip);
       if (track === "music") this.syncMusic();
@@ -126,20 +129,24 @@ export class SoundEffects {
       if (!this.loadingClips.has("music")) void this.loadClip(context, "music");
       return;
     }
+    // Keep the encoded padding outside the loop, including when resuming after a pause.
+    const { loopStart, loopSeconds } = this.config.music;
     let offset = 0;
     if (music) {
       if (music.stopAt === undefined) return;
       // A scheduled stop cannot be cancelled. Hand off at the same sample if resumed mid-fade.
       if (now < music.stopAt) music.source.stop(now);
-      offset = (Math.min(now, music.stopAt) - music.timelineStart) % clip.duration;
+      offset = (Math.min(now, music.stopAt) - music.timelineStart) % loopSeconds;
     }
     const source = context.createBufferSource();
     source.buffer = clip;
     source.loop = true;
+    source.loopStart = loopStart;
+    source.loopEnd = loopStart + loopSeconds;
     source.connect(this.musicOutput);
     source.onended = () => source.disconnect();
     this.fadeMusic(this.musicVolume, now, musicFadeIn);
-    source.start(now, offset);
+    source.start(now, loopStart + offset);
     this.music = { source, timelineStart: now - offset };
   }
 

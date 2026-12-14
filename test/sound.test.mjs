@@ -32,7 +32,7 @@ function setup(t) {
       sources.push(source);
       return source;
     },
-    async decodeAudioData() { return { duration: 10 }; }
+    async decodeAudioData() { return { duration: 19.68 }; }
   };
   globalThis.AudioContext = class { constructor() { return audio; } };
   t.after(() => { delete globalThis.AudioContext; });
@@ -52,12 +52,15 @@ test("加载时暂停不会误播，循环后暂停和恢复保留曲目位置",
   player.unlock();
   assert.equal(sources.length, 1);
   assert.equal(sources[0].loop, true);
+  assert.equal(sources[0].loopStart, .2);
+  assert.equal(sources[0].loopEnd, 19.4);
+  assert.equal(sources[0].offset, .2);
   audio.currentTime = 23;
   player.setRunning(false);
   assert.equal(sources[0].stopAt, 23.5);
   audio.currentTime = 40;
   player.setRunning(true);
-  assert.equal(sources[1].offset, 3.5);
+  assert.ok(Math.abs(sources[1].offset - 4.5) < 1e-9);
   audio.currentTime = 42;
   audio.hidden = true;
   player.updateVisibility();
@@ -65,7 +68,7 @@ test("加载时暂停不会误播，循环后暂停和恢复保留曲目位置",
   audio.currentTime = 52;
   audio.hidden = false;
   player.updateVisibility();
-  assert.equal(sources[2].offset, 5.5);
+  assert.ok(Math.abs(sources[2].offset - 6.5) < 1e-9);
 });
 
 test("音乐淡入淡出，淡出中继续沿用当前音量和进度，不重叠播放", async t => {
@@ -84,7 +87,7 @@ test("音乐淡入淡出，淡出中继续沿用当前音量和进度，不重�
   assert.equal(sources[0].stopAt, 1.5);
   player.setRunning(true);
   assert.equal(sources[0].stopAt, 1.25);
-  assert.equal(sources[1].offset, 1.25);
+  assert.equal(sources[1].offset, 1.45);
   assert.equal(gain.ramps.length, 2);
   assert.deepEqual(gain.ramps.at(-1), { from: level / 2, target: level, end: 2.05 });
 });

@@ -11,6 +11,8 @@
 
 首次有效交互激活音频。页面隐藏时静音，返回页面后忽略后台结算的旧音效。高频重复触发和并发声源由配置限制。`npm test` 通过 39 项。
 
-进化音效打包在 `public/audio/digirip-evolution.wav`。扫描音约在 1.08 秒处接入，尾段保留原音高并延长至光圈结束。配置项 `revealOffsetSeconds` 标记光圈开始淡出时对应的音轨位置，默认是第 3 秒。原始采样来自数码兽拆拆乐的[分解音](https://digirip.fun/assets/audio/dm-evo-disintegrate.wav)和[扫描音](https://digirip.fun/assets/audio/dm-evo-scan.wav)。
+两段音效以无损 FLAC 发布，保留原有的 48 kHz 采样率、16 位精度和声道数。背景音乐和音效的 WAV 原件保存在 `docs/`，`public/audio/` 只放供游戏加载的压缩版。
 
-联展旋升音效 `public/audio/jogress-ascent.wav` 取自用户提供的《Beat Hit!》第 7.26 至 9.06 秒。将持续的有音高成分与鼓点的宽频瞬态分离，保留原录音的旋律时间轴，并参考 `digirip-evolution.wav` 的扫描段做渐亮滤波。整段音轨长 1.8 秒，末尾 0.25 秒平滑淡出，播放速度按联展旋升动画的时长匹配。
+进化音效打包在 `public/audio/digirip-evolution.flac`。扫描音约在 1.08 秒处接入，尾段保留原音高并延长至光圈结束。配置项 `revealOffsetSeconds` 标记光圈开始淡出时对应的音轨位置，默认是第 3 秒。原始采样来自数码兽拆拆乐的[分解音](https://digirip.fun/assets/audio/dm-evo-disintegrate.wav)和[扫描音](https://digirip.fun/assets/audio/dm-evo-scan.wav)。
+
+联展旋升音效 `public/audio/jogress-ascent.flac` 取自用户提供的《Beat Hit!》第 7.26 至 9.06 秒。将持续的有音高成分与鼓点的宽频瞬态分离，保留原录音的旋律时间轴，并参考 `digirip-evolution.wav` 的扫描段做渐亮滤波。整段音轨长 1.8 秒，末尾 0.25 秒平滑淡出，播放速度按联展旋升动画的时长匹配。

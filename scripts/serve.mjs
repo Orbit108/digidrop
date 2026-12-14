@@ -10,6 +10,8 @@ const types = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".flac": "audio/flac",
+  ".mp3": "audio/mpeg",
   ".wav": "audio/wav"
 };
 const host = process.env.DIGIDROP_HOST ?? "127.0.0.1";
