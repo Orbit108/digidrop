@@ -6,23 +6,35 @@ const eventCues = new Map<EventKind, SoundCue>([
 ]);
 
 type EvolutionTrack = "evolution" | "jogressAscent";
+type Track = EvolutionTrack | "music";
 interface AudioPhase { progress: number; seconds: number }
+const musicFadeIn = .8;
+const musicFadeOut = .5;
+const maxMusicGain = .25;
 
 export class SoundEffects {
   private context?: AudioContext;
   private output?: GainNode;
+  private musicOutput?: GainNode;
+  private music?: { source: AudioBufferSourceNode; timelineStart: number; stopAt?: number };
+  private running = false;
+  private musicVolume: number;
+  private effectsVolume: number;
   private noise?: AudioBuffer;
   private resuming = false;
   private readonly pending = new Set<SoundCue>();
   private readonly lastPlayed = new Map<SoundCue, number>();
-  private readonly clips = new Map<EvolutionTrack, AudioBuffer>();
-  private readonly loadingClips = new Set<EvolutionTrack>();
+  private readonly clips = new Map<Track, AudioBuffer>();
+  private readonly loadingClips = new Set<Track>();
   private evolution?: { track: EvolutionTrack; source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
   private voices = 0;
 
   constructor(private readonly config: SoundSettings,
     private readonly timing: { chargeSeconds: number; revealSeconds: number }, private lastEventId = 0,
-    private readonly isHidden = () => document.hidden) {}
+    private readonly isHidden = () => document.hidden) {
+    this.musicVolume = config.music.volume;
+    this.effectsVolume = config.volume;
+  }
 
   unlock() {
     if (this.isHidden() || typeof AudioContext === "undefined") return;
@@ -30,17 +42,22 @@ export class SoundEffects {
       try {
         const context = new AudioContext();
         const output = context.createGain();
-        output.gain.value = this.config.volume;
+        output.gain.value = this.effectsVolume;
         output.connect(context.destination);
+        const musicOutput = context.createGain();
+        musicOutput.gain.value = 0;
+        musicOutput.connect(context.destination);
         this.context = context;
         this.output = output;
+        this.musicOutput = musicOutput;
       } catch {
         return;
       }
     }
     for (const track of ["evolution", "jogressAscent"] as const) {
-      if (!this.clips.has(track) && !this.loadingClips.has(track)) void this.loadEvolutionClip(this.context, track);
+      if (!this.clips.has(track) && !this.loadingClips.has(track)) void this.loadClip(this.context, track);
     }
+    this.syncMusic();
     if (this.context.state === "running" || this.resuming) return;
     this.resuming = true;
     void this.context.resume().then(() => {
@@ -53,7 +70,7 @@ export class SoundEffects {
     });
   }
 
-  private async loadEvolutionClip(context: AudioContext, track: EvolutionTrack) {
+  private async loadClip(context: AudioContext, track: Track) {
     this.loadingClips.add(track);
     try {
       const response = await fetch(this.config[track].clip);
@@ -61,11 +78,69 @@ export class SoundEffects {
       const clip = await context.decodeAudioData(await response.arrayBuffer());
       if (track === "evolution" && clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
       this.clips.set(track, clip);
+      if (track === "music") this.syncMusic();
     } catch (error) {
-      console.warn(`进化音效加载失败 · ${this.config[track].clip}`, error);
+      console.warn(`音频加载失败 · ${this.config[track].clip}`, error);
     } finally {
       this.loadingClips.delete(track);
     }
+  }
+
+  setRunning(running: boolean) {
+    this.running = running;
+    this.syncMusic();
+  }
+
+  setVolumes(music: number, effects: number) {
+    const adjustMusic = music !== this.musicVolume && music > 0 && this.music && this.music.stopAt === undefined;
+    this.musicVolume = music;
+    this.effectsVolume = effects;
+    if (adjustMusic && this.context) this.fadeMusic(music, this.context.currentTime, .03);
+    this.updateVisibility();
+  }
+
+  private fadeMusic(target: number, now: number, seconds: number) {
+    const gain = this.musicOutput!.gain;
+    const current = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(current, now);
+    gain.linearRampToValueAtTime(target * maxMusicGain, now + seconds);
+  }
+
+  private syncMusic() {
+    const context = this.context;
+    if (!context || !this.musicOutput) return;
+    const clip = this.clips.get("music");
+    const now = context.currentTime;
+    const music = this.music;
+    const silent = this.isHidden() || !this.musicVolume;
+    if (!this.running || silent) {
+      if (!music || (music.stopAt !== undefined && (!silent || music.stopAt <= now))) return;
+      const seconds = silent ? 0 : musicFadeOut;
+      this.fadeMusic(0, now, seconds);
+      music.stopAt = now + seconds;
+      music.source.stop(music.stopAt);
+      return;
+    }
+    if (!clip) {
+      if (!this.loadingClips.has("music")) void this.loadClip(context, "music");
+      return;
+    }
+    let offset = 0;
+    if (music) {
+      if (music.stopAt === undefined) return;
+      // A scheduled stop cannot be cancelled. Hand off at the same sample if resumed mid-fade.
+      if (now < music.stopAt) music.source.stop(now);
+      offset = (Math.min(now, music.stopAt) - music.timelineStart) % clip.duration;
+    }
+    const source = context.createBufferSource();
+    source.buffer = clip;
+    source.loop = true;
+    source.connect(this.musicOutput);
+    source.onended = () => source.disconnect();
+    this.fadeMusic(this.musicVolume, now, musicFadeIn);
+    source.start(now, offset);
+    this.music = { source, timelineStart: now - offset };
   }
 
   private stopEvolution(now: number) {
@@ -77,9 +152,10 @@ export class SoundEffects {
   }
 
   updateVisibility() {
-    if (!this.context || !this.output) return;
+    if (!this.context || !this.output || !this.musicOutput) return;
     if (this.isHidden()) this.pending.clear();
-    this.output.gain.setValueAtTime(this.isHidden() ? 0 : this.config.volume, this.context.currentTime);
+    this.output.gain.setValueAtTime(this.isHidden() ? 0 : this.effectsVolume, this.context.currentTime);
+    this.syncMusic();
   }
 
   follow(events: readonly GameEvent[], silent = false) {
@@ -108,7 +184,7 @@ export class SoundEffects {
     if (!context || !output) return;
     const now = context.currentTime;
     const clip = this.clips.get(track);
-    if (!before || !clip || (after ?? before).progress >= 1 || this.isHidden() || context.state !== "running" || this.config.volume === 0) {
+    if (!before || !clip || (after ?? before).progress >= 1 || this.isHidden() || context.state !== "running" || this.effectsVolume === 0) {
       this.stopEvolution(now);
       return;
     }
@@ -146,7 +222,7 @@ export class SoundEffects {
   play(cue: SoundCue) {
     const context = this.context;
     const output = this.output;
-    if (!context || !output || this.isHidden() || this.config.volume === 0) return;
+    if (!context || !output || this.isHidden() || this.effectsVolume === 0) return;
     if (context.state !== "running") {
       if (this.resuming) this.pending.add(cue);
       return;

@@ -188,6 +188,30 @@ main { max-width: 1240px; width: 90%; margin: 0 auto; padding-block-start: 12px;
   box-shadow: 0 0 0 2px #386360, 0 0 8px #63d9d085;
 }
 .mono { font-family: var(--mono); }
+#volume-button {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-block: -4px; margin-inline-end: auto;
+  background: var(--lcd); border: 1px solid #54716f; border-radius: 3px; color: var(--accent); padding: 0;
+  anchor-name: --volume-button;
+}
+#volume-button:hover, #volume-button:has(+ :popover-open) { background: #235055; border-color: var(--accent); }
+#volume-button[data-muted] { color: var(--soft); }
+#volume-button[data-muted] .waves, #volume-button:not([data-muted]) .muted-mark { display: none; }
+#volume-panel {
+  padding: 12px 14px; border: 1px solid #547c7a; border-radius: 5px; color: var(--text);
+  background: var(--device-panel); box-shadow: 0 6px 18px #0009; font-size: .8rem;
+}
+#volume-panel:popover-open { display: grid; grid-template-columns: auto 1fr 4ch; gap: 6px 10px; align-items: center; }
+#volume-panel input { width: min(132px, 37vw); height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+#volume-panel output { font: .8rem var(--mono); text-align: right; color: var(--accent); }
+@supports (position-area: bottom span-right) {
+  #volume-panel {
+    position-anchor: --volume-button; position-area: bottom span-right; inset: auto; margin: 6px 0 0;
+    justify-self: start; position-try-fallbacks: bottom, top;
+  }
+  @media (max-width: 375px) {
+    #volume-panel { position-area: bottom; margin-inline: auto; }
+  }
+}
 .field-status { display: flex; align-items: baseline; gap: 10px; min-width: 0; color: var(--soft); font-size: .78rem; }
 .field-number { display: inline-block; inline-size: var(--field-count-width, 1ch); text-align: end; color: var(--accent); }
 #population { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

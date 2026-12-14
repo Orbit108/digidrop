@@ -61,6 +61,7 @@
   },
   "sound": {
     "volume": 0.52,
+    "music": { "volume": 1, "clip": "audio/I_wish_retro_100bpm_88s8_loop.wav" },
     "maxVoices": 22,
     "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.wav", "revealOffsetSeconds": 3 },
     "jogressAscent": { "gain": 0.46, "clip": "audio/jogress-ascent.wav" },

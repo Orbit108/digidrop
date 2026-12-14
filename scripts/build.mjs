@@ -1,4 +1,5 @@
 import { cp, readFile, stat } from "node:fs/promises";
+import { basename } from "node:path";
 import { createConfig } from "../dist/js/config.js";
 
 const publicDir = new URL("../public/", import.meta.url);
@@ -25,3 +26,5 @@ await Promise.all([...frames].map(async (frame) => {
   if (!file?.isFile()) throw new Error(`项目素材不存在：public/${frame}`);
 }));
 await cp(publicDir, new URL("../dist/", import.meta.url), { recursive: true });
+const music = settings.sound.music.clip;
+await cp(new URL(`../docs/${basename(music)}`, import.meta.url), new URL(`../dist/${music}`, import.meta.url));

@@ -16,6 +16,22 @@ import { SpriteAssets } from "./sprites.js";
 import { clamp, formatData, World, type Creature, type Entity, type FormPortrait, type Point, type ShowcaseEntry } from "./world.js";
 
 type Placement = "egg" | "meat";
+const VOLUME_KEY = "digidrop.volume";
+const channels = ["music", "effects"] as const;
+
+function readVolumes(music: number, effects: number) {
+  const levels = { music: Math.round(music * 100), effects: Math.round(effects * 100) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOLUME_KEY) ?? "null");
+    for (const channel of channels) {
+      const value = saved?.[channel];
+      if (Number.isInteger(value) && value >= 0 && value <= 100) levels[channel] = value;
+    }
+  } catch {
+    // Keep the configured levels if storage is unavailable.
+  }
+  return levels;
+}
 
 function fieldControls(doc: Document) {
   return {
@@ -23,6 +39,9 @@ function fieldControls(doc: Document) {
     dropMeat: doc.querySelector<HTMLButtonElement>("#drop-meat")!,
     dropMeatLabel: doc.getElementById("drop-meat-label")!,
     pause: doc.querySelector<HTMLButtonElement>("#pause")!,
+    volumeButton: doc.getElementById("volume-button")!,
+    music: doc.querySelector<HTMLInputElement>("#music-volume")!,
+    effects: doc.querySelector<HTMLInputElement>("#effects-volume")!,
     rebirth: doc.querySelector<HTMLInputElement>("#rebirth-on-defeat")!,
     session: doc.getElementById("session")!,
     dropZone: doc.getElementById("drop-zone")!,
@@ -60,6 +79,8 @@ async function start() {
     chargeSeconds: evolutionDuration / world.state.tickRate,
     revealSeconds: revealDuration / world.state.tickRate
   }, world.state.events.at(-1)?.id, allHidden);
+  const levels = readVolumes(config.settings.sound.music.volume, config.settings.sound.volume);
+  sound.setVolumes(levels.music / 100, levels.effects / 100);
   const sprites = new SpriteAssets(config.settings.presentation);
   const bestiary = new Bestiary(world, sprites, config.profiles, () => sound.play("toggle"));
   const canvas = get<HTMLCanvasElement>("field");
@@ -530,6 +551,7 @@ async function start() {
 
   function syncRunState() {
     active = !manualPause && !otherTab;
+    sound.setRunning(active);
     if (active) clock.resume(performance.now());
     else clock.pause();
     scheduleTick();
@@ -588,7 +610,33 @@ async function start() {
     }
     syncRunState();
   }
-  function bindPanel({ spawn, dropMeat, pause, rebirth }: typeof mainControls) {
+  function showVolumes(panel: typeof mainControls) {
+    for (const channel of channels) {
+      const slider = panel[channel];
+      slider.valueAsNumber = levels[channel];
+      slider.ownerDocument.getElementById(`${channel}-value`)!.textContent = `${levels[channel]}%`;
+    }
+    panel.volumeButton.toggleAttribute("data-muted", levels.music === 0 && levels.effects === 0);
+  }
+
+  function bindPanel(panel: typeof mainControls) {
+    const { spawn, dropMeat, pause, rebirth } = panel;
+    showVolumes(panel);
+    for (const channel of channels) {
+      const slider = panel[channel];
+      slider.addEventListener("input", () => {
+        levels[channel] = slider.valueAsNumber;
+        sound.setVolumes(levels.music / 100, levels.effects / 100);
+        panels.forEach(showVolumes);
+      });
+      slider.addEventListener("change", () => {
+        try {
+          localStorage.setItem(VOLUME_KEY, JSON.stringify(levels));
+        } catch {
+          // Volume changes still apply for this session.
+        }
+      });
+    }
     spawn.addEventListener("click", () => placeWithButton("egg"));
     dropMeat.addEventListener("click", () => placeWithButton("meat"));
     pause.addEventListener("click", togglePause);

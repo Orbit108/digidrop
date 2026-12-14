@@ -31,6 +31,21 @@
           </div>
           <div class="field-heading">
             <div id="field-title" class="field-label"><span aria-hidden="true"></span>数码牧场</div>
+            <button id="volume-button" type="button" popovertarget="volume-panel" aria-label="音量设置" title="音量设置">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                <path class="waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
+                <path class="muted-mark" d="m16 10 5 5m0-5-5 5"/>
+              </svg>
+            </button>
+            <div id="volume-panel" popover>
+              <label for="music-volume">背景音乐</label>
+              <input id="music-volume" type="range" min="0" max="100">
+              <output for="music-volume" id="music-value"></output>
+              <label for="effects-volume">游戏音效</label>
+              <input id="effects-volume" type="range" min="0" max="100">
+              <output for="effects-volume" id="effects-value"></output>
+            </div>
             <div id="field-status" class="field-status mono">
               <span id="population"><span class="field-number" id="creature-count">—</span> 只数码兽 · <span class="field-number" id="egg-count">—</span> 枚蛋</span>
               <span id="capacity" title="场上的数码兽和待孵化的数码蛋">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>

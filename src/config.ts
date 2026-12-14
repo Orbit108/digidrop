@@ -33,6 +33,7 @@ export interface SoundNote {
 }
 export interface SoundSettings {
   volume: number;
+  music: { volume: number; clip: string };
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
   evolution: { gain: number; clip: string; revealOffsetSeconds: number };
@@ -201,6 +202,8 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
         || !positive(note.from) || !positive(note.to) || !positive(note.seconds) || !positive(note.gain) || note.gain > 1
         || !Number.isFinite(note.offset ?? 0) || (note.offset ?? 0) < 0 || (note.attack !== undefined && !positive(note.attack)))) invalid(`sound.cues.${key}`);
   }
+  if (!sound.music || !Number.isFinite(sound.music.volume) || sound.music.volume < 0 || sound.music.volume > 1
+    || typeof sound.music.clip !== "string" || !/^audio\/[\w-]+\.wav$/.test(sound.music.clip)) invalid("sound.music");
   const evolutionSound = sound.evolution;
   if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
     || !positive(evolutionSound.revealOffsetSeconds)
