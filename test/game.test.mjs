@@ -611,6 +611,51 @@ test("五个新增联展形态只能由指定搭档合体，图谱没有普通�
   }
 });
 
+test("帝皇龙甲兽龙形态、瓦尔基里兽和维京兽只保留指定进化来源", () => {
+  const { config } = make();
+  const routes = [
+    ["Imperialdramon: Dragon Mode", ["Paildramon", "Dinobeemon"]],
+    ["Valkyrimon", ["Silphymon"]],
+    ["Vikemon", ["Shakkoumon", "Zudomon"]]
+  ];
+  for (const [target, sources] of routes) {
+    const previous = evolutionGraph(config.forms, target, config.jogressEvolutions).find(column => column.level === -1);
+    assert.deepEqual(previous.forms.map(form => form.id), sources);
+    const eligible = [...config.forms.values()].filter(form => form.evolutions.length
+      && evolutionOptions(config, form).some(option => option.target.id === target));
+    assert.deepEqual(eligible.map(form => form.id), sources);
+  }
+});
+
+test("旧存档取消已移除的普通进化，退回已消耗的资料", () => {
+  const world = make();
+  const previousCatalog = structuredClone(catalog);
+  const routes = [
+    ["Aero V-dramon", "Imperialdramon: Dragon Mode"],
+    ["Angewomon", "Valkyrimon"],
+    ["Holy Angemon", "Vikemon"],
+    ["Zudomon", "Vikemon"]
+  ];
+  for (const [source, target] of routes.slice(0, -1)) {
+    previousCatalog.species.find(form => form.id === source).evolutions.push(target);
+    delete previousCatalog.species.find(form => form.id === target).removedEvolutionSources;
+  }
+  const previous = createConfig(settings, previousCatalog);
+  const beforeCost = 80_000;
+  for (const [source, target] of routes) {
+    const { cost } = evolutionOptions(previous, previous.forms.get(source)).find(option => option.target.id === target);
+    const creature = add(world, source, beforeCost - cost);
+    creature.target = { id: target, completesAt: world.state.tick + 10 };
+  }
+  const restored = decodeSave(JSON.stringify(world.state), world.config);
+  for (const creature of restored.entities.slice(0, -1)) {
+    assert.equal(creature.target, null);
+    assert.equal(creature.data, beforeCost);
+  }
+  assert.deepEqual(restored.entities.at(-1), world.state.entities.at(-1));
+  assert.deepEqual(decodeSave(JSON.stringify(restored), world.config), restored);
+});
+
 test("联展配方校验重复搭档和无效形态", () => {
   const edited = structuredClone(catalog);
   const target = edited.species.find(form => form.id === "Paildramon");
@@ -757,6 +802,16 @@ test("手动删除按完整千点抛出肉块，落地前不能吃且不占用�
   assert.ok(restoredEater.data > 100);
 });
 
+test("手动回收每只个体最多掉落 66 块肉", () => {
+  const world = make();
+  for (const [data, expected] of [[65_999, 65], [66_000, 66], [200_000, 66]]) {
+    const creature = add(world, "Agumon", data);
+    const before = world.meat.length;
+    assert.equal(world.recycle(creature.id), true);
+    assert.equal(world.meat.length - before, expected);
+  }
+});
+
 test("能量和蛋共用养成容量，到 20 后仍可投放现有能量", () => {
   const world = make(game => { game.energy.initial = game.field.capacity; });
   const { capacity } = world.config.settings.field;
@@ -865,6 +920,19 @@ test("达到展示阶段或没有后续进化分支的个体可以入栏", () =>
   assert.equal(world.state.energy, energy + eligible.length * settings.energy.retirementRefund);
   assert.deepEqual(world.state.showcase.map(entry => entry.id), eligible.map(individual => individual.id));
   invariant(world);
+});
+
+test("展示标签区分首次可展示、同形态已入栏和未达到展示条件", () => {
+  const world = make();
+  const first = add(world, "War Greymon", 2000);
+  const duplicate = add(world, "War Greymon", 3000);
+  const other = add(world, "Metal Garurumon", 2000);
+  const lower = add(world, "Greymon", 2000);
+  assert.equal(world.showcaseStatus(duplicate), "first");
+  assert.equal(world.retire(first.id), true);
+  assert.equal(world.showcaseStatus(duplicate), "duplicate");
+  assert.equal(world.showcaseStatus(other), "first");
+  assert.equal(world.showcaseStatus(lower), undefined);
 });
 
 test("拖住数码兽时停止移动和碰撞，场内松手后恢复战斗", () => {

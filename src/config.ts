@@ -60,7 +60,7 @@ export interface Settings {
   food: {
     data: number; intakePerSecond: number; juvenileIntakePercent: number;
     reach: number; cooldownSeconds: number; sprite: string; spriteSize: number;
-    recycleScatter: { radius: number; height: number; seconds: number };
+    recycleScatter: { radius: number; height: number; seconds: number; maxPieces: number };
   };
   behavior: {
     perceptionRadius: number; threatRadius: number; recheckSeconds: number; randomTacticSeconds: number;
@@ -102,6 +102,7 @@ export interface Form {
   spriteGrowth?: SpriteGrowth;
   frames: string[];
   evolutions: string[];
+  removedEvolutionSources?: string[];
   jogressEvolutions?: JogressRecipe[];
   skills: { name: string; fx: number; v: string }[];
 }
@@ -159,7 +160,8 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   if (!count(food.data) || !positive(food.data) || !count(food.intakePerSecond) || !positive(food.intakePerSecond)
     || !count(food.juvenileIntakePercent) || !positive(food.juvenileIntakePercent) || food.juvenileIntakePercent > 100
     || !positive(food.reach) || !positive(food.cooldownSeconds) || !positive(food.spriteSize) || !isLocalSpritePath(food.sprite)
-    || !food.recycleScatter || ![food.recycleScatter.radius, food.recycleScatter.height, food.recycleScatter.seconds].every(positive)) invalid("food");
+    || !food.recycleScatter || !count(food.recycleScatter.maxPieces)
+    || ![food.recycleScatter.radius, food.recycleScatter.height, food.recycleScatter.seconds].every(positive)) invalid("food");
   if (!positive(behavior.perceptionRadius) || !positive(behavior.threatRadius) || !positive(behavior.recheckSeconds) || !positive(behavior.randomTacticSeconds)
     || behavior.threatRadius > behavior.perceptionRadius || food.reach > behavior.perceptionRadius
     || !behavior.tacticChance || !behavior.profiles) invalid("behavior");
@@ -262,6 +264,11 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     }
     if (form.evolutions.length && evolution.stages[form.stage]?.trigger !== (form.dp === null ? "growth" : "win")) invalid(`${form.id}.trigger`);
     if (form.dp !== null && form.evolutions.some(target => forms.get(target)?.dp === null)) invalid(`${form.id}.evolutions 缺少目标 DP`);
+    const removedSources = form.removedEvolutionSources;
+    if (removedSources !== undefined && (baby || !Array.isArray(removedSources) || removedSources.some(id => {
+      const source = forms.get(id);
+      return !source || source.dp === null || source.stage >= form.stage || source.evolutions.includes(form.id);
+    }))) invalid(`${form.id}.removedEvolutionSources`);
   }
   const jogressEvolutions: JogressEvolution[] = [];
   for (const target of forms.values()) {

@@ -160,6 +160,11 @@ export class World {
       && !this.config.jogressEvolutions.some(recipe => recipe.materials.some(material => material.formId === form.id)));
   }
 
+  showcaseStatus(entity: Entity): "first" | "duplicate" | undefined {
+    if (!this.canRetire(entity)) return;
+    return this.state.showcase.some(entry => entry.formId === entity.formId) ? "duplicate" : "first";
+  }
+
   jogressPartner(entity: Creature) {
     const partnerId = entity.target?.jogress?.partnerId;
     if (partnerId === undefined) return;
@@ -292,7 +297,7 @@ export class World {
 
   private scatterRecycledMeat(entity: Creature) {
     const { data, recycleScatter } = this.config.settings.food;
-    const portions = Math.floor(entity.data / data);
+    const portions = Math.min(Math.floor(entity.data / data), recycleScatter.maxPieces);
     if (portions === 0) return;
     const startsAt = this.state.tick;
     const landsAt = startsAt + this.ticks(recycleScatter.seconds);

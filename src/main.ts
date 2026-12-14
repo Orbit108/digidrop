@@ -317,6 +317,8 @@ async function start() {
     }
     const canRecycle = !entity.target?.jogress && !entity.landing;
     if (recycleButton.hidden === canRecycle) recycleButton.hidden = !canRecycle;
+    const hasPopup = canRecycle && world.showcaseStatus(entity) === "first" ? "dialog" : "false";
+    if (recycleButton.getAttribute("aria-haspopup") !== hasPopup) recycleButton.setAttribute("aria-haspopup", hasPopup);
     const view = inspectionView;
     if (view.target !== target || view.discoveries !== discoveries) {
       const branchesOpen = sameIndividual && previousEvolution?.querySelector("details")?.open === true;
@@ -630,10 +632,24 @@ async function start() {
   window.addEventListener("resize", redraw);
   window.addEventListener("scroll", updateInspection, { passive: true });
   inspection.addEventListener("toggle", updateInspection, true);
+  function recycleCreature(id: number) {
+    if (!active || !world.recycle(id)) return false;
+    if (recycleDialog.open) recycleDialog.close();
+    sound.play("death");
+    closeInspection();
+    save();
+    refresh();
+    return true;
+  }
+
   recycleButton.addEventListener("click", () => {
     if (!active || recycleDialog.open) return;
     const entity = world.state.entities.find(body => body.id === selected);
     if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return;
+    if (world.showcaseStatus(entity) !== "first") {
+      recycleCreature(entity.id);
+      return;
+    }
     recycleRequest = { id: entity.id, formId: entity.formId };
     recycleMessage.textContent = `确认回收${world.form(entity).name}?此操作无法撤销。`;
     recycleStatus.hidden = true;
@@ -651,17 +667,11 @@ async function start() {
     const request = recycleRequest;
     if (!recycleDialog.open || !request) return;
     const entity = world.state.entities.find(body => body.id === request.id);
-    if (!active || entity?.formId !== request.formId || !world.recycle(request.id)) {
+    if (entity?.formId !== request.formId || !recycleCreature(request.id)) {
       recycleStatus.textContent = "当前已无法回收这个形态，请关闭后重新查看个体资料。";
       recycleStatus.hidden = false;
       confirmRecycle.disabled = true;
-      return;
     }
-    recycleDialog.close();
-    sound.play("death");
-    closeInspection();
-    save();
-    refresh();
   });
   const gmConsole = config.settings.gm.enabled ? bindGmConsole(config.forms, command => {
     if (otherTab) return { ok: false, message: "另一个标签页正在养成，请刷新本页后再执行。" };

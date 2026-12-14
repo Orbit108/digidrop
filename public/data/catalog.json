@@ -8411,7 +8411,6 @@
         "War Greymon",
         "Metal Garurumon",
         "Holydramon",
-        "Vikemon",
         "Black War Greymon",
         "Dominimon"
       ],
@@ -8490,8 +8489,7 @@
       ],
       "evolutions": [
         "Ulforce V-dramon",
-        "Hououmon",
-        "Imperialdramon: Dragon Mode"
+        "Hououmon"
       ],
       "skills": [
         {
@@ -8741,7 +8739,6 @@
         "dmdd-assets/vital/b97f981f7d748b2d/01.png"
       ],
       "evolutions": [
-        "Valkyrimon",
         "Herakle Kabuterimon",
         "Metal Etemon",
         "Dominimon"
@@ -8774,7 +8771,6 @@
         "Metal Seadramon",
         "Blitz Greymon",
         "War Greymon",
-        "Vikemon",
         "Plesiomon",
         "Cthyllamon"
       ],
@@ -8824,7 +8820,6 @@
         "Ancient Beatmon",
         "Nidhoggmon",
         "Hydramon",
-        "Imperialdramon: Dragon Mode",
         "Black War Greymon"
       ],
       "skills": [
@@ -9505,8 +9500,7 @@
         "Done Devimon",
         "Deathmon",
         "Anubimon",
-        "Ultimate Brachiomon",
-        "Valkyrimon"
+        "Ultimate Brachiomon"
       ],
       "skills": [
         {
@@ -11208,7 +11202,6 @@
         "dmdd-assets/vital/4e9b63aea6da5f06/01.png"
       ],
       "evolutions": [
-        "Vikemon",
         "Cthyllamon"
       ],
       "skills": [
@@ -11365,7 +11358,6 @@
         "Ancient Megatheriumon",
         "Regalecusmon",
         "Plesiomon",
-        "Vikemon",
         "Platinum Numemon"
       ],
       "skills": [
@@ -12317,9 +12309,7 @@
         "dmdd-assets/vital/e9b0ab1889fffbe6/00.png",
         "dmdd-assets/vital/e9b0ab1889fffbe6/01.png"
       ],
-      "evolutions": [
-        "Imperialdramon: Dragon Mode"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "爱心光线",
@@ -13335,8 +13325,7 @@
         "Ancient Troiamon",
         "Spinomon",
         "Hydramon",
-        "Amphimon",
-        "Vikemon"
+        "Amphimon"
       ],
       "skills": [
         {
@@ -13787,8 +13776,7 @@
       "evolutions": [
         "Plesiomon",
         "Marin Angemon",
-        "Pukumon",
-        "Vikemon"
+        "Pukumon"
       ],
       "skills": [
         {
@@ -14304,6 +14292,7 @@
       "evolutions": [
         "Imperialdramon: Fighter Mode"
       ],
+      "removedEvolutionSources": ["Aero V-dramon", "Archnemon", "Pucchiemon"],
       "skills": [
         {
           "name": "百万死亡",
@@ -16861,6 +16850,7 @@
       "evolutions": [
         "Lord Knightmon"
       ],
+      "removedEvolutionSources": ["Angewomon", "Chimairamon"],
       "skills": [
         {
           "name": "芬里厄剑",
@@ -16909,6 +16899,7 @@
         "dmdd-assets/vital/a8625f89a74c8f13/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Holy Angemon", "Anomalocarimon", "Majiramon", "Marin Chimairamon", "Toropiamon", "Whamon"],
       "skills": [
         {
           "name": "北极暴风雪",

@@ -377,17 +377,17 @@ export class Renderer {
     if (joint) return;
     if (entity.target) drawEvolutionEgg(ctx, { x, y }, evolutionSize, evolutionProgress);
 
-    const canRetire = this.world.canRetire(entity);
-    const duplicate = canRetire && this.world.state.showcase.some(entry => entry.formId === entity.formId);
+    const showcaseStatus = this.world.showcaseStatus(entity);
+    const duplicate = showcaseStatus === "duplicate";
     const attr = form.attribute ? this.world.config.settings.combat.attributes[form.attribute] : null;
-    const tag = entity.target ? "进化中" : canRetire ? (duplicate ? "◆ 已重复" : "◆ 可展示") : form.name;
+    const tag = entity.target ? "进化中" : showcaseStatus ? (duplicate ? "◆ 已重复" : "◆ 可展示") : form.name;
     ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const labelWidth = ctx.measureText(tag).width + 16;
-    ctx.fillStyle = duplicate ? "#ffc0c0" : canRetire ? "#8df5da" : "#0d262bdd";
+    ctx.fillStyle = duplicate ? "#ffc0c0" : showcaseStatus ? "#8df5da" : "#0d262bdd";
     const labelX = dataSprite ? dataSprite.left + dataSprite.width / 2 : x;
     const labelY = entity.target ? y - evolutionSize * 1.18 - 8 : dataSprite ? dataSprite.top - 12 : y - labelHeight - (frame ? 12 : 3);
     ctx.beginPath(); ctx.rect(labelX - labelWidth / 2, labelY - 11, labelWidth, 21); ctx.fill();
-    ctx.fillStyle = duplicate ? "#552525" : canRetire ? "#173423" : attr?.color ?? "#eef8de";
+    ctx.fillStyle = duplicate ? "#552525" : showcaseStatus ? "#173423" : attr?.color ?? "#eef8de";
     ctx.fillText(tag, labelX, labelY);
   }
 

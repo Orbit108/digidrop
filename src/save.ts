@@ -1,4 +1,5 @@
 import { isLocalSpritePath, movementTactics, type GameConfig } from "./config.js";
+import { evolutionRequirement, thresholdForTargetDp } from "./evolution.js";
 import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, Snapshot } from "./world.js";
 
 export const SAVE_KEY = "digidrop.save";
@@ -86,6 +87,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         throw new Error("存档内的数码蛋无效");
       }
     } else if (body.kind === "creature") {
+      let cancelledTargetDp: number | undefined;
       if (stored.version < 5 && form.stage === 1 && body.target && config.forms.get(body.target.id)?.stage === 3) {
         const previousTargetId = body.target.id;
         body.target.id = form.evolutions.find(id => config.forms.get(id)!.evolutions.includes(previousTargetId)) ?? form.evolutions[0];
@@ -93,11 +95,12 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
       if (body.target !== null) {
         const target = config.forms.get(body.target.id);
         const jogress = body.target.jogress;
+        const removedRoute = target?.removedEvolutionSources?.includes(form.id);
         // Older saves may already have paid for a direct route converted to a joint evolution.
         const convertedRoute = form.dp !== null && target && target.stage > form.stage
           && config.jogressEvolutions.some(recipe => recipe.target === target.id);
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
-          ? !form.evolutions.includes(target.id) && !convertedRoute
+          ? !form.evolutions.includes(target.id) && !convertedRoute && !removedRoute
           : !jogress || form.dp === null || !isCount(jogress.partnerId) || jogress.partnerId === body.id
             || !isCount(jogress.startsAt) || jogress.startsAt >= body.target.completesAt
             || (jogress.startsAt > state.tick && jogress.startsAt !== body.nextTurn)
@@ -105,6 +108,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
           throw new Error("存档内的进化状态无效");
         }
         if (jogress) jogressParticipants.set(body.id, body);
+        else if (removedRoute) cancelledTargetDp = target.dp!;
       }
       const landing = body.landing;
       if (landing !== undefined && (!landing || body.target !== null || form.dp === null
@@ -118,6 +122,12 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         throw new Error("存档内的数码兽无效");
       }
       if (legacy) body.data = Math.round(body.data);
+      if (cancelledTargetDp !== undefined) {
+        const threshold = thresholdForTargetDp(cancelledTargetDp, config.settings.evolution.targetDpCosts);
+        const { cost } = evolutionRequirement(threshold, 0);
+        body.data = Math.min(Number.MAX_SAFE_INTEGER, body.data + cost);
+        body.target = null;
+      }
     } else throw new Error("存档内的个体类型无效");
   }
   for (const body of jogressParticipants.values()) {
