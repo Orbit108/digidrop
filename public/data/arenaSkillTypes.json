@@ -1,0 +1,12 @@
+{
+  "strike": {"label":"近身打击","damage":850,"range":80,"windup":0.15,"cooldown":1.8,"recovery":0.12,"radius":26,"lunge":18,"cue":"battle"},
+  "slash": {"label":"近身斩击","damage":975,"range":108,"windup":0.3,"cooldown":2.5,"recovery":0.16,"angle":125,"lunge":20,"cue":"blade"},
+  "dash": {"label":"突进攻击","damage":750,"range":200,"windup":0.3,"cooldown":3.6,"recovery":0.15,"radius":22,"speed":740,"cue":"blade"},
+  "projectile": {"label":"飞行弹","damage":635,"range":300,"windup":0.25,"cooldown":2.5,"recovery":0.12,"radius":12,"speed":445,"cue":"shot"},
+  "chargedProjectile": {"label":"蓄力炮","damage":1250,"range":360,"windup":1.2,"cooldown":5.5,"recovery":0.25,"radius":76,"speed":460,"cue":"charge"},
+  "beam": {"label":"直线光束","damage":1040,"range":400,"windup":0.65,"cooldown":4,"recovery":0.22,"radius":17,"cue":"laser"},
+  "breath": {"label":"扇形吐息","damage":960,"range":196,"windup":0.4,"cooldown":3.2,"recovery":0.2,"angle":74,"count":3,"interval":0.17,"cue":"breath"},
+  "volley": {"label":"多重射击","damage":310,"range":300,"windup":0.3,"cooldown":3,"recovery":0.14,"radius":12,"speed":610,"count":4,"interval":0.09,"spread":8,"cue":"volley"},
+  "targetArea": {"label":"指定区域","damage":1050,"range":350,"windup":1,"cooldown":5,"recovery":0.2,"radius":75,"cue":"charge"},
+  "nova": {"label":"自身范围","damage":1030,"range":130,"windup":0.5,"cooldown":3.5,"recovery":0.16,"radius":130,"cue":"pulse"}
+}

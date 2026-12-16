@@ -1,12 +1,14 @@
 import { cp, readFile, stat } from "node:fs/promises";
 import { createConfig } from "../dist/js/config.js";
+import { withArenaSkills } from "../dist/js/arena-skills.js";
 
 const publicDir = new URL("../public/", import.meta.url);
 const json = async (path) => JSON.parse(await readFile(new URL(path, publicDir), "utf8"));
 const [settings, catalog, profiles] = await Promise.all([
   json("data/game.json"), json("data/catalog.json"), json("data/digimon-profiles.json")
 ]);
-const { forms } = createConfig(settings, catalog);
+const { forms } = withArenaSkills(createConfig(settings, catalog),
+  await json("data/arenaSkillTypes.json"), await json("data/arenaSkillEffects.json"));
 for (const id of forms.keys()) {
   const profile = profiles[id];
   const hasText = value => typeof value === "string" && value.trim().length > 0;

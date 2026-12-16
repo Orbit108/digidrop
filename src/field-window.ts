@@ -63,6 +63,8 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
       doc.body.className = "floating-field";
       const panel = field.cloneNode(false) as HTMLElement;
       const heading = field.querySelector(".field-heading")!.cloneNode(true) as HTMLElement;
+      heading.querySelector("#arena-switch")?.remove();
+      delete panel.dataset.mode;
       setDetached(true);
       panel.append(heading, viewport, field.querySelector(".controls")!.cloneNode(true));
       doc.body.append(panel, ...overlays);

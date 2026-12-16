@@ -245,6 +245,41 @@ main { max-width: 1240px; width: 90%; margin: 0 auto; padding-block-start: 12px;
   box-shadow: inset 0 0 7px 2px #0714159c, inset 0 0 33px #0714158f;
 }
 #field { width: 100%; aspect-ratio: 960/520; display: block; touch-action: none; cursor: crosshair; }
+#arena-switch { flex: none; min-height: 26px; padding: 3px 8px; font-size: .76rem; }
+#habitat[data-mode="arena"] > :is(#viewport, #detached-screen, .controls, .shell-latch),
+#habitat[data-mode="arena"] #field-status { display: none; }
+.arena-viewport { background: #09171d; }
+#arena-field { display: block; width: 100%; aspect-ratio: 960/520; }
+#arena-meter {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  min-width: 13ch; padding: 4px 9px; text-align: center; white-space: nowrap;
+  border: 1px solid #486d72; background: #11262de8; color: #9df4dd; font-size: .72rem;
+}
+.arena-console { padding: 8px var(--screen-gutter); font-size: .78rem; }
+.arena-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-block-end: 5px; }
+.arena-row :is(select, input) {
+  flex: 1 1 10rem; min-width: 0; max-width: 100%; padding: 5px 7px;
+  border: 1px solid #587176; border-radius: 2px; background: #122229; color: var(--text); font: inherit;
+}
+.arena-row button { padding: 5px 8px; min-height: 28px; font-size: inherit; white-space: nowrap; }
+.arena-actions { justify-content: flex-end; }
+#arena-entries, #arena-fighters { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0 0 5px; padding: 0; }
+#arena-entries:empty { display: none; }
+#arena-entries li, #arena-fighters li {
+  min-width: 0; padding: 2px 6px; border: 1px solid #587176;
+  background: #18292f; color: #e3eeed;
+}
+#arena-entries li { display: inline-flex; align-items: center; gap: 5px; }
+#arena-entries button { min-height: 24px; padding: 0 6px; font-size: .95rem; }
+#arena-fighters li { flex: 1 1 22%; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 6px; }
+#arena-fighters .sprite-portrait { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+#arena-fighters li[data-out] { opacity: .6; }
+#arena-fighters li span { color: #b8d8d4; font-size: .7rem; }
+#arena-status { min-height: 1.15em; margin: 2px 0 0; color: #ffe0ac; }
+@media (max-width: 550px) {
+  #arena-fighters li { flex-basis: 45%; }
+  #arena-switch { padding-inline: 5px; }
+}
 .empty, .paused-layer { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; pointer-events: none; text-align: center; z-index: 1; }
 .empty { gap: 4px; color: #ebfff7; text-shadow: 0 1px 7px #040b0c, 0 1px 3px #040b0c; }
 .empty-icon {
@@ -344,6 +379,67 @@ html:has(#dex-dialog[open]) { overflow: hidden; }
 .chart-hint { margin-right: auto; color: var(--soft); font-size: .73rem; }
 #about-dialog, #announcements-dialog { width: min(490px, calc(100% - 28px)); }
 dialog::backdrop { background: rgb(4 12 16 / 76%); }
+html:has(#victory-dialog[open]) { overflow: hidden; }
+#victory-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  --champion-size: min(46vw, 34dvh, 210px);
+}
+#victory-dialog::backdrop { background: rgb(1 8 12 / 82%); }
+#victory-dismiss {
+  position: relative; width: 100%; height: 100%; display: grid; place-items: center; align-content: center;
+  grid-template-rows: 1fr var(--champion-size) 1fr; isolation: isolate;
+  border: 0; padding: 0; outline: 0; background: transparent; color: var(--text);
+}
+#victory-title {
+  display: flex; align-items: center; align-self: end; gap: .48em; margin-bottom: min(6dvh, 46px);
+  color: #ffebae; font: 900 clamp(24px, min(9vw, 7dvh), 48px)/1 var(--mono);
+  letter-spacing: .2em; text-shadow: 0 3px #8c551c, 0 0 22px #ffc6658c;
+}
+#victory-title::before, #victory-title::after {
+  content: ""; width: 1.25em; height: .22em; transform: skew(-30deg);
+  background: linear-gradient(90deg, transparent, #ffdb84 60%, transparent 60% 70%, #fff2b6 70% 82%, transparent 82% 90%, #ffda86 90%);
+}
+#victory-title::after { transform: scaleX(-1) skew(-30deg); margin-left: -.2em; }
+.victory-stage { display: grid; place-items: center; position: relative; width: var(--champion-size); aspect-ratio: 1; z-index: -1; }
+#victory-sprite {
+  width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 #00101077) drop-shadow(0 0 9px #8ef7db80);
+}
+.victory-rays {
+  position: absolute; width: 265%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #ceffe0a8, #42ffd331 39%, transparent 68%),
+    repeating-conic-gradient(from 3deg, #aaffea70 0deg 5deg, transparent 5deg 13deg, #ffe29657 13deg 15deg, transparent 15deg 30deg);
+  mask-image: radial-gradient(circle, black 8%, #000b 36%, transparent 70%);
+}
+.victory-platform {
+  position: absolute; top: 70%; width: 160%; height: 53%; border-radius: 50%; transform: scaleY(.28);
+  background: radial-gradient(ellipse, #e5fff6 3%, #76ffe8a8 28%, #33dab550 48%, transparent 71%);
+}
+.victory-platform::before, .victory-platform::after {
+  content: ""; position: absolute; left: 0; top: -100%; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(#baffed 0 12deg, #59f7d8 12deg 24deg, transparent 24deg 30deg);
+  mask-image: radial-gradient(circle, transparent 60%, black 60% 62%, transparent 62% 66%, black 66% 68%, transparent 68%);
+}
+.victory-platform::after {
+  background: repeating-conic-gradient(#ffe6a0 0 64deg, transparent 64deg 90deg);
+  mask-image: radial-gradient(circle, transparent 51%, black 51% 54%, transparent 54%);
+}
+#victory-name { align-self: start; margin-top: calc(var(--champion-size) * .28); color: #d8fff5; font-weight: 800;
+  font-size: clamp(17px, min(5.6vw, 4dvh), 26px); letter-spacing: .09em; text-shadow: 0 0 15px #47e7bf90; }
+.victory-hint { position: absolute; bottom: 8%; font-size: .8rem; letter-spacing: .15em; color: #adcac6; }
+@media (prefers-reduced-motion: no-preference) {
+  #victory-dialog[open]::backdrop { animation: victory-fade .36s both; }
+  #victory-dialog[open] :is(#victory-title, #victory-name, .victory-hint, .victory-platform) { animation: victory-fade .42s .35s both; }
+  .victory-rays { animation: victory-fade .5s .2s both, victory-turn 22s linear infinite; }
+  .victory-platform::before { animation: victory-turn 8s linear infinite; }
+  .victory-platform::after { animation: victory-turn 5s linear infinite reverse; }
+  @keyframes victory-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes victory-turn { to { transform: rotate(1turn); } }
+}
+#showcase-share { margin-bottom: 0; flex-wrap: nowrap; }
+#showcase-code { font-family: var(--mono); color: var(--accent); }
+#showcase-copy { min-width: 7em; }
 #gm-console {
   position: fixed; z-index: 7; inset: auto 0 max(12px, env(safe-area-inset-bottom));
   width: min(540px, calc(100% - 24px)); margin: 0 auto; padding: 7px 11px;

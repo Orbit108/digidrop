@@ -1,0 +1,71 @@
+import type { Form, GameConfig, SoundCue } from "./config.js";
+
+const kinds = ["strike", "slash", "dash", "projectile", "chargedProjectile", "beam", "breath", "volley", "targetArea", "nova"] as const;
+const effects = ["gaia", "tornado", "starfall", "blizzard", "tyrant", "cannon", "claws", "quake"] as const;
+type Kind = typeof kinds[number];
+interface Template {
+  label: string;
+  damage: number;
+  range: number;
+  windup: number;
+  cooldown: number;
+  recovery: number;
+  cue: SoundCue;
+  radius: number;
+  speed: number;
+  angle: number;
+  lunge: number;
+  count: number;
+  interval: number;
+  spread: number;
+}
+interface Element {
+  color: string;
+  power: number;
+  status?: "burn" | "slow" | "push" | "drain";
+}
+interface Mapping { type: Kind; element: string }
+export type SkillOverride = Partial<Template & Mapping> & { effect?: typeof effects[number] };
+export type ArenaSkill = Template & Mapping & Element & { name: string; effect?: SkillOverride["effect"] };
+export type SkillTypes = Record<Kind, Partial<Template>>;
+export interface SkillEffects {
+  fx: Record<string, Mapping>;
+  elements: Record<string, Element>;
+}
+export type ArenaConfig = GameConfig & { arenaSkills: ReadonlyMap<string, readonly ArenaSkill[]> };
+
+export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTable: SkillEffects): ArenaConfig {
+  const arenaSkills = new Map<string, ArenaSkill[]>();
+  const invalid = (path: string): never => { throw new Error("角斗场技能配置无效：" + path); };
+  const positive = (n: number) => Number.isFinite(n) && n > 0;
+  const resolve = (form: Form, skill: Form["skills"][number]): ArenaSkill => {
+    const path = form.id + "." + skill?.name;
+    const binding = effectsTable.fx[skill?.fx];
+    if (!binding || !Number.isInteger(skill.fx) || !skill.name?.trim() || !skill.v) return invalid(path);
+    const custom = skill.arena;
+    const type = custom?.type ?? binding.type;
+    const element = custom?.element ?? (skill.v === "default" ? binding.element : skill.v);
+    const variant = effectsTable.elements[element];
+    if (!kinds.includes(type) || !variant || !/^#[\da-f]{6}$/i.test(variant.color) || !positive(variant.power)
+      || (variant.status && !["burn", "slow", "push", "drain"].includes(variant.status))) return invalid(path);
+    const result = { radius: 0, speed: 0, angle: 0, lunge: 0, count: 1, interval: 0, spread: 0,
+      ...types[type], ...custom, ...variant, type, element, name: skill.name } as ArenaSkill;
+    const { range, damage, windup, cooldown, recovery, count, interval, speed, radius, angle, lunge, spread } = result;
+    if (!result.label || !Object.hasOwn(config.settings.sound.cues, result.cue) || (result.effect && !effects.includes(result.effect))
+      || ![range, damage, windup, cooldown, recovery, count].every(positive)
+      || ![speed, radius, interval, angle, lunge, spread].every(n => Number.isFinite(n) && n >= 0)
+      || !Number.isSafeInteger(damage) || !Number.isSafeInteger(count) || count > 16
+      || (count > 1 && (!interval || !["breath", "volley"].includes(type)))
+      || (["dash", "projectile", "chargedProjectile", "volley"].includes(type) && !speed)
+      || (["slash", "breath"].includes(type) ? !angle || angle > 360 : !radius)
+      || cooldown <= recovery + (count - 1) * interval) return invalid(path);
+    if (form.skills.length === 1) result.damage = Math.round(damage * (1 + config.settings.arena.singleSkillBonus));
+    return result;
+  };
+  for (const form of config.forms.values()) {
+    if (form.dp === null) continue;
+    if (!form.skills.length) invalid(form.id);
+    arenaSkills.set(form.id, form.skills.map(skill => resolve(form, skill)));
+  }
+  return { ...config, arenaSkills };
+}

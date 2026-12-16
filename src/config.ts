@@ -1,3 +1,5 @@
+import { withArenaSkills, type SkillOverride, type SkillTypes, type SkillEffects } from "./arena-skills.js";
+
 export interface Attribute {
   label: string;
   color: string;
@@ -20,7 +22,7 @@ export interface JogressEvolution extends JogressRecipe {
 export const movementTactics = ["forage", "huntLower", "duel"] as const;
 export type Tactic = typeof movementTactics[number];
 
-export const soundCues = ["click", "toggle", "meat", "egg", "battle", "hatch", "death", "grab", "land", "showcase"] as const;
+export const soundCues = ["blade", "shot", "volley", "charge", "pulse", "laser", "breath", "click", "toggle", "meat", "egg", "battle", "hatch", "death", "grab", "land", "showcase"] as const;
 export type SoundCue = typeof soundCues[number];
 export interface SoundNote {
   wave: "sine" | "triangle" | "square" | "sawtooth" | "noise";
@@ -49,6 +51,22 @@ export interface Settings {
     minimumEvolutionStage: number; discoveryXp: number; showcaseXp: number; evolutionXp: number;
   };
   showcase: { minimumStage: number };
+  arena: {
+    startingDataMin: number; dataCap: number;
+    orbitDistance: number; turnSeconds: number;
+    baseDpWeight: number; baseDpSwing: number; growthDpCap: number; growthDpScale: number;
+    lootRatio: number; dpScale: number; maxDpSwing: number; damageVariance: number;
+    advantage: number; disadvantage: number; freeAttack: number; freeDefense: number;
+    secondaryDamage: number; heavyDamage: number; meleeGuard: number; singleSkillBonus: number;
+    burnSeconds: number; burnRatio: number; slowSeconds: number; slowRatio: number; drainRatio: number;
+    pushSeconds: number; pushSpeed: number; windForce: number;
+    reactionSeconds: [number, number]; dodgeChance: number; dodgeCooldown: number;
+    dodgeSeconds: number; dodgeSpeed: number; openingSeconds: [number, number];
+    rangedSpacing: number; chaseBoost: number; pickupRadius: number;
+    meatSeconds: [number, number]; proteinSeconds: [number, number]; itemLifetimeSeconds: number;
+    proteinDp: number; proteinDurationSeconds: number;
+    shrinkSeconds: number; suddenDeathSeconds: number; zoneDamagePerSecond: number;
+  };
   egg: { fallSeconds: number; hatchSeconds: number; dropHeight: number; initialDataMin: number; initialDataMax: number; rebirthByDefault: boolean };
   growth: {
     intervalSeconds: number; amount: number; dataGainPercent: number; baseDpScale: number;
@@ -105,7 +123,7 @@ export interface Form {
   evolutions: string[];
   removedEvolutionSources?: string[];
   jogressEvolutions?: JogressRecipe[];
-  skills: { name: string; fx: number; v: string }[];
+  skills: { name: string; fx: number; v: string; arena?: SkillOverride }[];
 }
 
 interface Catalog {
@@ -151,6 +169,23 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     .every(value => count(value) && value > 0) || progression.initialCapacity > field.capacity
     || progression.discoveryXp <= progression.showcaseXp || progression.showcaseXp <= progression.evolutionXp) invalid("progression");
   if (!count(showcase.minimumStage) || !positive(showcase.minimumStage)) invalid("showcase.minimumStage");
+  const arena = settings.arena;
+  const spawnRange = (range: [number, number]) => Array.isArray(range) && range.length === 2
+    && range.every(positive) && range[0] <= range[1];
+  if (!arena || ![arena.startingDataMin, arena.dataCap, arena.baseDpSwing, arena.growthDpCap, arena.growthDpScale,
+    arena.heavyDamage, arena.dpScale, arena.proteinDp, arena.zoneDamagePerSecond].every(value => count(value) && positive(value))
+    || arena.startingDataMin > arena.dataCap
+    || ![arena.baseDpWeight, arena.lootRatio, arena.secondaryDamage, arena.drainRatio, arena.burnRatio, arena.slowRatio,
+      arena.dodgeChance, arena.rangedSpacing, arena.maxDpSwing, arena.damageVariance, arena.meleeGuard, arena.singleSkillBonus]
+      .every(value => Number.isFinite(value) && value >= 0 && value <= 1)
+    || !spawnRange(arena.reactionSeconds) || !spawnRange(arena.openingSeconds)
+    || ![arena.advantage, arena.disadvantage, arena.freeAttack, arena.freeDefense, arena.burnSeconds,
+      arena.slowSeconds, arena.pushSeconds, arena.pushSpeed, arena.windForce, arena.dodgeCooldown,
+      arena.dodgeSeconds, arena.dodgeSpeed, arena.chaseBoost, arena.pickupRadius].every(positive)
+    || !spawnRange(arena.meatSeconds) || !spawnRange(arena.proteinSeconds)
+    || ![arena.orbitDistance, arena.turnSeconds, arena.itemLifetimeSeconds, arena.proteinDurationSeconds,
+      arena.shrinkSeconds, arena.suddenDeathSeconds].every(positive)
+    || arena.suddenDeathSeconds <= arena.shrinkSeconds) invalid("arena");
   if (!positive(egg.fallSeconds) || !positive(egg.hatchSeconds) || !positive(egg.dropHeight)
     || typeof egg.rebirthByDefault !== "boolean" || !count(egg.initialDataMin) || !count(egg.initialDataMax) || egg.initialDataMax < egg.initialDataMin) invalid("egg");
   if (!positive(growth.intervalSeconds) || !count(growth.amount) || !positive(growth.amount)
@@ -305,10 +340,12 @@ export async function loadConfig() {
     if (!response.ok) throw new Error(`无法读取 ${path} (${response.status})`);
     return response.json() as Promise<T>;
   };
-  const [settings, catalog, profiles] = await Promise.all([
+  const [settings, catalog, profiles, types, effects] = await Promise.all([
     json<Settings>("./data/game.json"),
     json<Catalog>("./data/catalog.json"),
-    json<Record<string, DigimonProfile>>("./data/digimon-profiles.json")
+    json<Record<string, DigimonProfile>>("./data/digimon-profiles.json"),
+    json<SkillTypes>("./data/arenaSkillTypes.json"),
+    json<SkillEffects>("./data/arenaSkillEffects.json")
   ]);
-  return { ...createConfig(settings, catalog), profiles };
+  return { ...withArenaSkills(createConfig(settings, catalog), types, effects), profiles };
 }

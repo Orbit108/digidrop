@@ -7,6 +7,22 @@
     "minimumEvolutionStage": 5, "discoveryXp": 100, "showcaseXp": 70, "evolutionXp": 40
   },
   "showcase": { "minimumStage": 6 },
+  "arena": {
+    "startingDataMin": 3000, "dataCap": 6500,
+    "orbitDistance": 86, "turnSeconds": 0.24,
+    "baseDpWeight": 0.15, "baseDpSwing": 350, "growthDpCap": 400, "growthDpScale": 3000,
+    "lootRatio": 0.25, "dpScale": 5000, "maxDpSwing": 0.25, "damageVariance": 0.05,
+    "advantage": 1.15, "disadvantage": 0.9, "freeAttack": 1.05, "freeDefense": 1.1,
+    "secondaryDamage": 0.45, "heavyDamage": 800, "meleeGuard": 0.17, "singleSkillBonus": 0.045,
+    "burnSeconds": 3, "burnRatio": 0.12, "slowSeconds": 2, "slowRatio": 0.3, "drainRatio": 0.4,
+    "pushSeconds": 0.15, "pushSpeed": 135, "windForce": 2,
+    "reactionSeconds": [0.2, 0.5], "dodgeChance": 0.35, "dodgeCooldown": 3,
+    "dodgeSeconds": 0.32, "dodgeSpeed": 235, "openingSeconds": [0.45, 2.1],
+    "rangedSpacing": 0.46, "chaseBoost": 2.1, "pickupRadius": 165,
+    "meatSeconds": [8, 12], "proteinSeconds": [25, 35], "itemLifetimeSeconds": 24,
+    "proteinDp": 500, "proteinDurationSeconds": 20,
+    "shrinkSeconds": 70, "suddenDeathSeconds": 120, "zoneDamagePerSecond": 500
+  },
   "egg": { "fallSeconds": 0.8, "hatchSeconds": 1.2, "dropHeight": 145, "initialDataMin": 2600, "initialDataMax": 2800, "rebirthByDefault": false },
   "growth": {
     "intervalSeconds": 2, "amount": 20, "dataGainPercent": 125, "baseDpScale": 2000,
@@ -66,6 +82,32 @@
     "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.flac", "revealOffsetSeconds": 3 },
     "jogressMusic": { "clip": "audio/beat-hit-retro.mp3" },
     "cues": {
+      "blade": { "spacing": 0.19, "notes": [
+        { "wave": "noise", "from": 1100, "to": 4600, "seconds": 0.14, "gain": 0.12 },
+        { "wave": "triangle", "from": 720, "to": 160, "seconds": 0.16, "gain": 0.13 }
+      ] },
+      "shot": { "spacing": 0.16, "notes": [
+        { "wave": "triangle", "from": 580, "to": 130, "seconds": 0.18, "gain": 0.18 }
+      ] },
+      "volley": { "spacing": 0.24, "notes": [
+        { "wave": "triangle", "from": 510, "to": 120, "seconds": 0.12, "gain": 0.15 },
+        { "wave": "triangle", "from": 420, "to": 100, "seconds": 0.12, "offset": 0.09, "gain": 0.15 }
+      ] },
+      "charge": { "spacing": 0.4, "notes": [
+        { "wave": "sine", "from": 145, "to": 525, "seconds": 0.68, "attack": 0.16, "gain": 0.17 },
+        { "wave": "triangle", "from": 215, "to": 675, "seconds": 0.71, "attack": 0.17, "gain": 0.09 }
+      ] },
+      "pulse": { "spacing": 0.24, "notes": [
+        { "wave": "sine", "from": 180, "to": 44, "seconds": 0.39, "gain": 0.29 },
+        { "wave": "noise", "from": 1300, "to": 90, "seconds": 0.29, "gain": 0.21 }
+      ] },
+      "laser": { "spacing": 0.22, "notes": [
+        { "wave": "triangle", "from": 750, "to": 85, "seconds": 0.38, "gain": 0.16 },
+        { "wave": "sine", "from": 360, "to": 90, "seconds": 0.33, "gain": 0.19 }
+      ] },
+      "breath": { "spacing": 0.28, "notes": [
+        { "wave": "noise", "from": 2400, "to": 270, "seconds": 0.47, "attack": 0.09, "gain": 0.17 }
+      ] },
       "click": { "spacing": 0.045, "notes": [
         { "wave": "triangle", "from": 880, "to": 510, "seconds": 0.044, "gain": 0.25 }
       ] },

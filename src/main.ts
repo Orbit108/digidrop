@@ -1,5 +1,7 @@
 import { bindAbout } from "./about.js";
 import { bindAnnouncements } from "./announcements.js";
+import { bindArena } from "./arena-ui.js";
+import { encodeArenaEntry } from "./arena-code.js";
 import { Bestiary } from "./bestiary.js";
 import { spriteScaleForData } from "./body-size.js";
 import { loadConfig, type Form } from "./config.js";
@@ -84,6 +86,7 @@ async function start() {
   const sprites = new SpriteAssets(config.settings.presentation);
   const bestiary = new Bestiary(world, sprites, config.profiles, () => sound.play("toggle"));
   const canvas = get<HTMLCanvasElement>("field");
+  const arenaPanel = get("arena-panel");
   const renderer = new Renderer(canvas, world, sprites);
   const { energy, field, simulation, presentation } = config.settings;
   const clock = new SimulationClock(simulation.ticksPerSecond);
@@ -116,6 +119,23 @@ async function start() {
   const showcaseDetails = get("showcase-details");
   const historyList = get("history-list");
   const historyNote = get("history-note");
+  const showcaseShare = get("showcase-share");
+  const showcaseCode = get<HTMLInputElement>("showcase-code");
+  const showcaseCopy = get<HTMLButtonElement>("showcase-copy");
+  showcaseCode.addEventListener("click", () => showcaseCode.select());
+  showcaseCopy.addEventListener("click", async () => {
+    const code = showcaseCode.value;
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      if (showcaseCode.value === code) showcaseCopy.textContent = "已复制";
+    } catch {
+      if (!historyDialog.open || showcaseCode.value !== code) return;
+      showcaseCode.focus();
+      showcaseCode.select();
+      showcaseCopy.textContent = "请手动复制";
+    }
+  });
   const dragPreview = get("drag-preview");
   const dragImage = dragPreview.querySelector("img")!;
   const energyToast = get("energy-toast");
@@ -193,6 +213,9 @@ async function start() {
 
   function openShowcaseDetails(entry: ShowcaseEntry) {
     renderIndividual(showcaseDetails, entry);
+    showcaseCode.value = encodeArenaEntry(world, entry.id) ?? "";
+    showcaseShare.hidden = !showcaseCode.value;
+    showcaseCopy.textContent = "复制对战码";
     function historyPortrait(form: FormPortrait) {
       const portrait = text("span", "", "history-portrait");
       portrait.append(sprites.portrait(form.frame, config.forms.get(form.formId)), text("span", form.name));
@@ -469,7 +492,7 @@ async function start() {
     frame = backgroundTimer = undefined;
     const changed = clock.advance(performance.now(), stepWorld);
     if (changed) {
-      sound.follow(world.state.events);
+      sound.follow(world.state.events, !arenaPanel.hidden && fieldHost === window);
       saveProgress();
     }
     if (!allHidden()) {
@@ -477,13 +500,13 @@ async function start() {
         updateEvolutionSound();
         refresh();
       }
-      if (!fieldHost.document.hidden) renderer.draw(selected);
+      if (!fieldHost.document.hidden && (fieldHost !== window || arenaPanel.hidden)) renderer.draw(selected);
     }
     scheduleTick();
   }
 
   function updateEvolutionSound() {
-    if (!active || fieldHost.document.hidden) {
+    if (!active || fieldHost.document.hidden || (!arenaPanel.hidden && fieldHost === window)) {
       sound.updateEvolution();
       return;
     }
@@ -840,6 +863,11 @@ async function start() {
     if (event.target === historyDialog) historyDialog.close();
   });
   if (!localSaveAvailable) saved.textContent = "无法保存";
+  bindArena(world, config, sprites, sound, () => {
+    cancelGesture();
+    closeInspection();
+    sound.play("toggle");
+  });
   syncRunState();
 }
 

@@ -9,6 +9,9 @@ export class SimulationClock {
   constructor(private readonly ticksPerSecond: number) {}
 
   get hasPendingSteps() { return this.stepsDue > this.stepsCompleted; }
+  get interpolation() {
+    return Math.max(0, Math.min(1, this.elapsedMs * this.ticksPerSecond / 1000 - this.stepsCompleted));
+  }
 
   resume(now: number) { this.lastUpdate = now; }
   pause() { this.lastUpdate = undefined; }

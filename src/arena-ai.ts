@@ -1,0 +1,113 @@
+import { along, coordinate, direction, distance, type Position } from "./arena-combat.js";
+import type { ArenaFighter, ArenaMatch } from "./arena.js";
+import type { ArenaSkill } from "./arena-skills.js";
+
+const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+
+function opponent(m: ArenaMatch, f: ArenaFighter, alive: ArenaFighter[]) {
+  const { movement, arena } = m.config.settings;
+  let best = Infinity, target: ArenaFighter | undefined;
+  for (const enemy of alive) {
+    if (enemy === f) continue;
+    let score = distance(f, enemy) - (enemy.slot === f.opponentSlot ? movement.bodyRadius : 0);
+    if (f.tactic === "virus") score += enemy.data / arena.dataCap * arena.pickupRadius;
+    if (f.tactic === "data") score += clamp((m.combatDp(enemy) - m.combatDp(f)) / 25, -30, 30);
+    if (score < best) { target = enemy; best = score; }
+  }
+  return target!;
+}
+
+function choose(m: ArenaMatch, f: ArenaFighter, target: ArenaFighter, alive: ArenaFighter[]) {
+  let best = -Infinity, pick: ArenaSkill | undefined, victim = target;
+  for (const s of f.skills) {
+    const ground = s.type === "targetArea" || s.type === "chargedProjectile";
+    for (const v of ground ? alive : [target]) {
+      const d = distance(f, v);
+      if (f === v || d > s.range) continue;
+      let score = m.random() * .65 + (target === v ? .25 : 0);
+      if (s.type === "strike" || s.type === "slash") score += .65;
+      if (s.type === "dash") score += d / s.range + (v.data < s.damage ? .6 : 0);
+      if (s.type === "nova" || ground) {
+        const center = ground ? v : f;
+        const count = alive.filter(other => other !== f && distance(center, other) <= s.radius).length;
+        score += (count - 1) * .42;
+        if (ground && d < m.config.settings.arena.orbitDistance) score -= .52;
+      }
+      if (s.type === "breath") score += .34;
+      if (s === f.lastCast?.skill) score -= .32;
+      if (score > best) { best = score; pick = s; victim = v; }
+    }
+  }
+  if (pick) m.combat.start(f, victim, pick);
+}
+
+function steer(m: ArenaMatch, f: ArenaFighter, ring: ArenaMatch["ring"], goal: Position, spacing: number, speed: number) {
+  const { arena, movement } = m.config.settings;
+  let angle = direction(f, goal);
+  const margin = movement.bodyRadius;
+  if (spacing) angle += Math.acos(clamp((distance(f, goal) - spacing) / (margin * 2), -1, 1));
+  const inward = (v: number, low: number, high: number) =>
+    (Math.max(0, low + margin - v) - Math.max(0, v + margin - high)) / margin;
+  angle = Math.atan2(Math.sin(angle) + inward(f.y, ring.top, ring.bottom) * 2,
+    Math.cos(angle) + inward(f.x, ring.left, ring.right) * 2);
+  if (f.vx || f.vy) {
+    const heading = Math.atan2(f.vy, f.vx);
+    const delta = angle - heading;
+    const turn = Math.PI / (arena.turnSeconds * m.tickRate);
+    angle = heading + clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -turn, turn);
+  }
+  f.vx = coordinate(Math.cos(angle) * speed);
+  f.vy = coordinate(Math.sin(angle) * speed);
+  if (Math.abs(f.vx) > speed * .15) f.facing = Math.sign(f.vx);
+  m.position(f, { x: f.x + f.vx, y: f.y + f.vy });
+}
+
+export function act(m: ArenaMatch, f: ArenaFighter, alive: ArenaFighter[], ring: ArenaMatch["ring"]) {
+  const { arena, movement, food } = m.config.settings;
+  f.previousX = f.x;
+  f.previousY = f.y;
+  if (f.push && f.push.until < m.tick) f.push = undefined;
+  if (f.dodge && f.dodge.end <= m.tick) f.dodge = undefined;
+  if (f.push && !f.cast) {
+    m.position(f, along(f, f.push.angle, f.push.speed / m.tickRate));
+    return;
+  }
+  if (f.cast || f.recoverUntil > m.tick || alive.length < 2) return;
+  const slow = f.slowUntil > m.tick ? 1 - arena.slowRatio : 1;
+  if (f.dodge && m.tick >= f.dodge.start) {
+    if (m.tick === f.dodge.start) {
+      m.combat.event("evade", f.slot, f);
+    }
+    m.position(f, along(f, f.dodge.angle, arena.dodgeSpeed * slow / m.tickRate));
+    return;
+  }
+  const target = opponent(m, f, alive);
+  f.opponentSlot = target.slot;
+  const ready = f.cooldownUntil <= m.tick;
+  const speed = movement.speedMax * slow / m.tickRate;
+  if (!m.inside(f, ring)) {
+    steer(m, f, ring, { x: (ring.left + ring.right) / 2, y: (ring.top + ring.bottom) / 2 }, 0, speed);
+    return;
+  }
+  let pickup: Position | undefined;
+  let best = arena.pickupRadius * (f.tactic === "data" ? 1.5 : 1);
+  for (const item of m.items) {
+    if (!m.inside(item, ring) || item.expiresAt <= m.tick) continue;
+    if (item.kind === "meat" ? f.data > arena.dataCap - food.data / 2 : f.proteinUntil > m.tick + m.tickRate * 3) continue;
+    const score = distance(f, item) * (item.kind === "protein" ? .75 : 1);
+    if (score < best) { best = score; pickup = item; }
+  }
+  if (pickup && (!ready || f.tactic === "data" || best < distance(f, target) * .6)) {
+    steer(m, f, ring, pickup, 0, speed);
+    return;
+  }
+  if (ready && !f.dodge) {
+    choose(m, f, target, alive);
+    if (f.cast) return;
+  }
+  const reach = Math.max(...f.skills.map(s => s.range));
+  const ranged = !f.meleeOnly;
+  const spacing = ranged ? reach * arena.rangedSpacing * (f.tactic === "data" ? 1.2 : 1)
+    : Math.min(arena.orbitDistance, movement.bodyRadius + Math.max(0, f.cooldownUntil - m.tick) * speed);
+  steer(m, f, ring, target, spacing, speed * (!ranged && distance(f, target) > spacing ? arena.chaseBoost : 1));
+}

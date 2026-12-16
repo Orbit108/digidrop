@@ -30,7 +30,7 @@
             <span class="shell-crown"></span>
           </div>
           <div class="field-heading">
-            <div id="field-title" class="field-label"><span aria-hidden="true"></span>数码牧场</div>
+            <div id="field-title" class="field-label"><span aria-hidden="true"></span><strong id="field-name">数码牧场</strong></div>
             <button id="volume-button" type="button" popovertarget="volume-panel" aria-label="音量设置" title="音量设置">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -50,6 +50,7 @@
               <span id="population"><span class="field-number" id="creature-count">—</span> 只数码兽 · <span class="field-number" id="egg-count">—</span> 枚蛋</span>
               <span id="capacity" title="场上的数码兽和待孵化的数码蛋">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>
             </div>
+            <button id="arena-switch" type="button" class="subtle" aria-controls="arena-panel" aria-expanded="false" disabled>角斗场</button>
           </div>
           <div class="viewport" id="viewport">
             <canvas id="field" aria-label="点击空地投放数码蛋，点击个体查看资料"></canvas>
@@ -108,6 +109,40 @@
               </div>
             </div>
           </div>
+          <section id="arena-panel" aria-label="生存角斗场" hidden>
+            <div class="viewport arena-viewport">
+              <canvas id="arena-field" aria-label="生存角斗场擂台"></canvas>
+              <div id="arena-meter" class="mono"></div>
+            </div>
+            <div class="arena-console">
+              <div id="arena-setup">
+                <div class="arena-row">
+                  <select id="arena-source" aria-label="选择展示栏个体"></select>
+                  <button id="arena-add" type="button">加入阵容</button>
+                </div>
+                <form id="arena-import" class="arena-row">
+                  <input id="arena-input" type="text" aria-label="对战码或比赛码" placeholder="粘贴对战码或比赛码" autocomplete="off" spellcheck="false" required>
+                  <button type="submit">导入</button>
+                </form>
+                <ul id="arena-entries" aria-label="已加入的参赛数码兽"></ul>
+                <div class="arena-row arena-actions">
+                  <button id="arena-start" type="button" disabled>开始比赛</button>
+                </div>
+              </div>
+              <div id="arena-running" hidden>
+                <ul id="arena-fighters" aria-label="擂台参赛席"></ul>
+                <div class="arena-row arena-actions">
+                  <button id="arena-return" type="button" class="subtle">返回阵容</button>
+                  <button id="arena-share" type="button">生成比赛码</button>
+                </div>
+              </div>
+              <div id="arena-output" class="arena-row" hidden>
+                <input id="arena-code" type="text" aria-label="生成的比赛码" readonly>
+                <button id="arena-copy" type="button" class="subtle">复制</button>
+              </div>
+              <p id="arena-status" class="mono" role="status"></p>
+            </div>
+          </section>
           <div class="shell-edge shell-edge-bottom" aria-hidden="true">
             <div class="shell-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
@@ -165,6 +200,18 @@
       </div>
     </div>
   </dialog>
+  <dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-name">
+    <button id="victory-dismiss" type="button" aria-label="关闭胜利展示" autofocus>
+      <span id="victory-title">胜利者</span>
+      <span class="victory-stage">
+        <span class="victory-rays" aria-hidden="true"></span>
+        <span class="victory-platform" aria-hidden="true"></span>
+        <img id="victory-sprite" alt="">
+      </span>
+      <span id="victory-name"></span>
+      <span class="victory-hint">点击任意位置继续</span>
+    </button>
+  </dialog>
   <dialog id="history-dialog" aria-labelledby="history-title">
     <div class="history-heading">
       <h2 id="history-title">个体资料</h2>
@@ -177,6 +224,10 @@
         <p id="history-note" class="muted" hidden></p>
         <ol id="history-list" aria-labelledby="history-label"></ol>
       </section>
+      <div id="showcase-share" class="history-section arena-row" hidden>
+        <input id="showcase-code" type="text" aria-label="对战码" readonly>
+        <button id="showcase-copy" type="button" class="subtle" aria-live="polite">复制对战码</button>
+      </div>
     </div>
   </dialog>
   <dialog id="dex-dialog" aria-labelledby="dex-title">

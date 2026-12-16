@@ -3596,7 +3596,8 @@
         {
           "name": "猫猫拳",
           "fx": 77,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"claws"}
         },
         {
           "name": "猫眼",
@@ -4434,7 +4435,8 @@
         {
           "name": "猫猫拳",
           "fx": 77,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"claws"}
         },
         {
           "name": "箱角喵击",
@@ -7715,7 +7717,8 @@
         {
           "name": "猫猫拳",
           "fx": 77,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"claws"}
         },
         {
           "name": "猫眼",
@@ -10336,7 +10339,8 @@
         {
           "name": "大地震",
           "fx": 30,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"quake"}
         },
         {
           "name": "飓风轰炸",
@@ -14036,12 +14040,14 @@
         {
           "name": "盖亚之力",
           "fx": 2,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"gaia","radius":105}
         },
         {
           "name": "勇气龙卷风",
           "fx": 84,
-          "v": "fire"
+          "v": "fire",
+          "arena": {"effect":"tornado","radius":30}
         }
       ]
     },
@@ -14122,7 +14128,8 @@
         {
           "name": "冰狱冷冻气",
           "fx": 9,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"blizzard"}
         },
         {
           "name": "加鲁鲁战斧",
@@ -14828,7 +14835,8 @@
         {
           "name": "黑暗盖亚之力",
           "fx": 2,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"gaia","element":"dark","radius":105}
         }
       ]
     },
@@ -15656,7 +15664,8 @@
         {
           "name": "星光爆破",
           "fx": 50,
-          "v": "light"
+          "v": "light",
+          "arena": {"type":"targetArea","effect":"starfall"}
         }
       ]
     },
@@ -16023,7 +16032,8 @@
         {
           "name": "冰狱冷冻气",
           "fx": 9,
-          "v": "default"
+          "v": "default",
+          "arena": {"effect":"blizzard"}
         },
         {
           "name": "加魯魯戰斧",
@@ -17135,7 +17145,8 @@
         {
           "name": "双重冲击",
           "fx": 43,
-          "v": "default"
+          "v": "default",
+          "arena": {"count":2,"damage":500,"spread":6}
         }
       ]
     },
@@ -18343,12 +18354,14 @@
         {
           "name": "加鲁鲁炮",
           "fx": 32,
-          "v": "ice"
+          "v": "ice",
+          "arena": {"effect":"cannon","radius":20}
         },
         {
           "name": "暴龙剑",
           "fx": 91,
-          "v": "fire"
+          "v": "fire",
+          "arena": {"effect":"tyrant","lunge":34}
         }
       ]
     },
@@ -18368,12 +18381,14 @@
         {
           "name": "加鲁鲁炮",
           "fx": 32,
-          "v": "ice"
+          "v": "ice",
+          "arena": {"effect":"cannon","radius":20}
         },
         {
           "name": "暴龙剑",
           "fx": 91,
-          "v": "dark"
+          "v": "dark",
+          "arena": {"effect":"tyrant","lunge":34}
         }
       ]
     },

@@ -1,0 +1,312 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { ARENA_SEATS, ArenaMatch, arenaEntry, prepareArenaBattle } from "../dist/js/arena.js";
+import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry } from "../dist/js/arena-code.js";
+import { World } from "../dist/js/world.js";
+import { createConfig } from "../dist/js/config.js";
+import { arenaPosition } from "../dist/js/arena-view.js";
+import { withArenaSkills } from "../dist/js/arena-skills.js";
+import { damageMultiplier } from "../dist/js/arena-combat.js";
+import { SimulationClock } from "../dist/js/simulation-clock.js";
+
+const [settings, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(async file =>
+  JSON.parse(await readFile(new URL("../public/data/" + file + ".json", import.meta.url), "utf8"))));
+const configure = (game = settings, effectTable = effects) => withArenaSkills(createConfig(game, catalog), types, effectTable);
+const config = configure();
+const first = arenaEntry(config, "War Greymon", 1010, 4001);
+const second = arenaEntry(config, "Metal Garurumon", 3011, 5900);
+
+function duel(n = 2) {
+  const match = new ArenaMatch(config, prepareArenaBattle(config, [first, second], 0));
+  match.fighters.forEach((f, i) => {
+    f.x = 300 + i * 60; f.y = 273; f.data = i < n ? 4000 : 0;
+    f.cooldownUntil = f.dodgeReady = 999;
+  });
+  return match;
+}
+
+const skills = [...config.arenaSkills.values()].flat();
+const sample = type => skills.find(s => s.type === type && !s.status && !s.effect)
+  ?? skills.find(s => s.type === type);
+
+test("所有可参战形态的每个技能均有明确类型和变体，配置丢失时拒绝构建", () => {
+  const eligible = catalog.species.filter(form => form.dp !== null);
+  assert.equal(config.arenaSkills.size, eligible.length);
+  for (const form of eligible) {
+    assert.deepEqual(config.arenaSkills.get(form.id).map(s => s.name), form.skills.map(s => s.name));
+  }
+  assert.deepEqual(new Set(skills.map(s => s.type)), new Set(Object.keys(types)));
+  assert.equal(config.arenaSkills.get("War Greymon")[0].effect, "gaia");
+  assert.equal(config.arenaSkills.get("Omegamon")[0].element, "ice");
+  const bad = structuredClone(effects);
+  delete bad.fx[1];
+  assert.throws(() => configure(settings, bad), /技能配置无效/);
+});
+
+test("贴身不会自动扣资料，前摇结束后才会命中，所有技能共用本次冷却", () => {
+  const m = duel(), [a, b] = m.fighters;
+  a.x = b.x - 33;
+  m.step();
+  assert.equal(a.data, 4000);
+  assert.equal(b.data, 4000);
+  const s = sample("strike");
+  m.combat.start(a, b, s);
+  const cast = a.cast;
+  assert.equal(a.cooldownUntil, cast.release + m.ticks(s.cooldown));
+  while (m.tick < cast.release - 1) m.step();
+  assert.equal(b.data, 4000);
+  m.step();
+  assert.ok(b.data < 4000);
+  assert.ok(a.data > 4000);
+  let travel = 0;
+  while (m.tick < a.cooldownUntil - 1) {
+    m.step();
+    travel += Math.hypot(a.x - a.previousX, a.y - a.previousY);
+    assert.equal(a.lastCast, cast);
+  }
+  assert.ok(travel > 30);
+});
+
+test("十类技能命中静止目标，连发和吐息分段结算，突进不会重复命中", () => {
+  for (const type of Object.keys(types)) {
+    const m = duel(), [a,b] = m.fighters;
+    const s = sample(type);
+    b.recoverUntil = 999;
+    m.combat.start(a,b,s);
+    for (let i = 0; i < m.tickRate * 1.9; i++) m.step();
+    const events = m.combat.events.filter(e => e.kind === "damage" && e.cast);
+    assert.equal(events.length, s.count, type);
+    assert.ok(events.every(e => Number.isSafeInteger(e.amount) && e.amount > 0 && e.slot === 1));
+    if (type === "dash") assert.ok(a.x > b.x);
+  }
+});
+
+test("锁定后离开预警区域可躲开，光束可贯穿而飞行弹命中首个目标即消失", () => {
+  for (const type of Object.keys(types)) {
+    const m = duel(), [a,b] = m.fighters;
+    m.combat.start(a,b,sample(type));
+    b.y = 450; b.x = 720; b.recoverUntil = 999;
+    for (let i = 0; i < m.tickRate * 2; i++) m.step();
+    assert.equal(b.data, 4000, type);
+  }
+  for (const type of ["beam", "projectile"]) {
+    const m = duel(3), [a,b,c] = m.fighters;
+    b.recoverUntil = c.recoverUntil = 999;
+    m.combat.start(a,c,sample(type));
+    for (let i = 0; i < m.tickRate; i++) m.step();
+    assert.ok(b.data < 4000);
+    assert.equal(c.data < 4000, type === "beam");
+  }
+});
+
+test("同一帧双方都能命中，同归于尽时保留一名胜者", () => {
+  const m = duel(), [a,b] = m.fighters;
+  a.data = b.data = 10;
+  m.combat.start(a,b,sample("strike"));
+  m.combat.start(b,a,sample("strike"));
+  for (let i = 0; i < m.tickRate; i++) m.step();
+  assert.equal(m.combat.events.filter(e => e.kind === "damage").length, 2);
+  assert.equal(m.winner.data, 1);
+  assert.deepEqual(m.fighters.filter(f => f.data), [m.winner]);
+});
+
+test("侧移遵循反应时间和冷却，躲避时不免疫其他伤害", () => {
+  const game = structuredClone(settings);
+  game.arena.dodgeChance = 1;
+  const m = new ArenaMatch(configure(game), prepareArenaBattle(config, [first], 21));
+  const [a,b,c] = m.fighters;
+  m.fighters.forEach((f,i) => {
+    f.data = i < 3 ? 4000 : 0;
+    f.cooldownUntil = 999;
+    f.x = 320 + i * 90; f.y = 270;
+  });
+  m.combat.start(a,b,sample("beam"));
+  const { start } = b.dodge;
+  assert.ok(start >= m.ticks(.2) && start <= m.ticks(.5));
+  while (m.tick < start) m.step();
+  assert.equal(b.dodgeReady, start + m.ticks(3));
+  m.combat.start(c,b,{ ...sample("nova"), windup: .04, radius: 160 });
+  while (m.tick < start + 3) m.step();
+  assert.ok(b.data < 4000);
+  while (m.tick < start + m.ticks(.4)) m.step();
+  assert.equal(b.dodge, undefined);
+  m.combat.start(c,b,sample("beam"));
+  assert.equal(b.dodge, undefined);
+});
+
+test("DP倍率封顶，属性克制、自由和可变种独立结算", () => {
+  const m = duel(), [a,b] = m.fighters;
+  a.form = { ...a.form, attribute: "vaccine" };
+  b.form = { ...b.form, attribute: "virus" };
+  a.dp = b.dp + 50000;
+  assert.equal(damageMultiplier(m,a,b,.5), 1.25 * 1.15);
+  assert.equal(damageMultiplier(m,b,a,.5), .75 * .9);
+  a.dp = b.dp;
+  for (const attr of ["free", "variable"]) {
+    a.form.attribute = attr;
+    assert.equal(damageMultiplier(m,a,b,.5), 1.05);
+    assert.equal(damageMultiplier(m,b,a,.5), 1.1);
+  }
+});
+
+test("灼烧持续三秒、减速持续两秒、风击退和暗属性吸收均生效", () => {
+  for (const status of ["burn", "slow", "push", "drain"]) {
+    const m = duel(), [a,b] = m.fighters;
+    b.recoverUntil = 999;
+    m.combat.start(a,b,{ ...sample("strike"), damage: 400, status });
+    const release = a.cast.release;
+    while (m.tick < release) m.step();
+    if (status === "slow") assert.equal(b.slowUntil, m.tick + 2 * m.tickRate);
+    if (status === "push") { const x = b.x; m.step(); assert.ok(b.x > x); }
+    if (status === "drain") assert.equal(a.data - 4000, Math.floor((4000 - b.data) * .4));
+    if (status === "burn") {
+      const before = b.data, damage = b.burn.damage;
+      a.cooldownUntil = 999;
+      for (let i = 0; i < 3 * m.tickRate; i++) m.step();
+      assert.equal(b.data, before - damage * 3);
+      assert.equal(b.burn, undefined);
+    }
+  }
+});
+
+test("高刷新率下两次逻辑更新之间平滑移动，暂停和恢复不额外推进比赛", () => {
+  const match = new ArenaMatch(config, prepareArenaBattle(config, [first], 18));
+  const clock = new SimulationClock(match.tickRate);
+  const step = () => match.step();
+  const fighter = match.fighters[0];
+  const x = fighter.x, y = fighter.y;
+  clock.resume(0);
+  clock.advance(1500 / match.tickRate, step);
+  const halfway = arenaPosition(fighter, clock.interpolation);
+  assert.equal(halfway.x, (x + fighter.x) / 2);
+  assert.equal(halfway.y, (y + fighter.y) / 2);
+  clock.pause();
+  clock.advance(1000, step);
+  clock.resume(5000);
+  clock.advance(5000 + 250 / match.tickRate, step);
+  assert.ok(Math.abs(clock.interpolation - .75) < 1e-9);
+  assert.equal(match.tick, 1);
+});
+
+test("1 至 8 名同阶段选手入场，补位使用真人平均值和同阶段图鉴", () => {
+  const solo = prepareArenaBattle(config, [first], 123);
+  assert.equal(solo.seats.length, ARENA_SEATS);
+  assert.equal(solo.seats.filter(seat => seat.bot).length, 7);
+  assert.ok(solo.seats.slice(1).every(seat => seat.growthDp === first.growthDp && seat.data === first.data));
+  const battle = prepareArenaBattle(config, [first, second], 89);
+  assert.deepEqual(battle, prepareArenaBattle(config, [first, second], 89));
+  assert.ok(battle.seats.slice(2).every(seat => seat.bot && seat.growthDp === 2011 && seat.data === 4951));
+  assert.ok(battle.seats.every(seat => config.forms.get(seat.formId).stage === 6));
+  assert.equal(new Set(battle.seats.map(seat => seat.formId)).size, ARENA_SEATS);
+  const full = prepareArenaBattle(config, Array(8).fill(first), 123);
+  assert.equal(full.seats.filter(seat => seat.bot).length, 0);
+  const rare = arenaEntry(config, "Imperialdramon: Paladin Mode", 0, 4000);
+  const rareBattle = prepareArenaBattle(config, [rare], 12);
+  assert.equal(rareBattle.seats.length, ARENA_SEATS);
+  assert.ok(rareBattle.seats.every(seat => config.forms.get(seat.formId).stage === config.forms.get(rare.formId).stage));
+  assert.throws(() => prepareArenaBattle(config, [], 1), /1 至 8/);
+  assert.throws(() => prepareArenaBattle(config, Array(9).fill(first), 1), /1 至 8/);
+  assert.throws(() => prepareArenaBattle(config, [first, arenaEntry(config, "Agumon", 0, 4000)], 1), /同一养成阶段/);
+});
+
+test("仅展示栏个体可报名或生成对战码，同形态按个体读取", () => {
+  const world = new World(config, 13);
+  const a = world.addDigimon(first.formId, first.data);
+  const b = world.addDigimon(first.formId, 5522);
+  a.dpBonus = first.growthDp;
+  b.dpBonus = 382;
+  assert.equal(showcaseArenaEntry(world, a.id), undefined);
+  assert.equal(encodeArenaEntry(world, a.id), undefined);
+  assert.ok(world.retire(a.id));
+  assert.deepEqual(showcaseArenaEntry(world, a.id), first);
+  assert.equal(encodeArenaEntry(world, b.id), undefined);
+  assert.ok(world.retire(b.id));
+  assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, a.id)).entry, first);
+  assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, b.id)).entry,
+    { formId: first.formId, growthDp: 382, data: 5522 });
+});
+
+test("对战码和比赛码可以往返传输，拒绝无法确认来源的旧个人码", () => {
+  const world = new World(config, 16);
+  const a = world.addDigimon(first.formId, first.data);
+  a.dpBonus = first.growthDp;
+  world.retire(a.id);
+  const entryCode = encodeArenaEntry(world, a.id);
+  assert.deepEqual(readArenaCode(config, entryCode).entry, first);
+  assert.throws(() => readArenaCode(config, "DD1-WyJXYXIgR3JleW1vbiIsMTAxMCw0MDAxXQ"), /展示栏/);
+  assert.throws(() => readArenaCode(config, "DD2-@@@"), /对战码或比赛码/);
+  assert.throws(() => readArenaCode(config, "DD2-" + btoa(JSON.stringify([first.formId,-1,4000])).replace(/=+$/, "")), /数据无效/);
+  const battle = prepareArenaBattle(config, [first, second], 0);
+  const code = encodeArenaBattle(config, battle);
+  assert.deepEqual(readArenaCode(config, code).battle, battle);
+  const changed = structuredClone(settings);
+  changed.arena.proteinDp++;
+  assert.throws(() => readArenaCode(configure(changed), code), /规则不一致/);
+  const modified = structuredClone(types);
+  modified.dash.range++;
+  const edited = withArenaSkills(config, modified, effects);
+  assert.throws(() => readArenaCode(edited, code), /规则不一致/);
+  assert.deepEqual(readArenaCode(edited, entryCode).entry, first);
+});
+
+test("蛋白质可以反复拾取，每次刷新 20 秒的 500 DP 增益", () => {
+  const battle = prepareArenaBattle(config, [first], 51);
+  const match = new ArenaMatch(config, battle);
+  const fighter = match.fighters[0];
+  const duration = 20 * match.tickRate;
+  for (const tick of [0, 100, 220]) {
+    match.tick = tick;
+    match.items.push({ kind: "protein", x: fighter.x, y: fighter.y, expiresAt: tick + 5 });
+    match.step();
+    assert.equal(match.items.length, 0);
+    assert.equal(fighter.proteinUntil, tick + 1 + duration);
+    assert.equal(match.combatDp(fighter), fighter.dp + 500);
+  }
+  match.tick = fighter.proteinUntil - 1;
+  assert.equal(match.combatDp(fighter), fighter.dp + 500);
+  match.step();
+  assert.equal(match.combatDp(fighter), fighter.dp);
+});
+
+test("角斗场的肉增加本局资料，参赛快照保持原始入场值", () => {
+  const battle = prepareArenaBattle(config, [first], 6);
+  const match = new ArenaMatch(config, battle);
+  const fighter = match.fighters[0];
+  match.items.push({ kind: "meat", x: fighter.x, y: fighter.y, expiresAt: 10 });
+  match.step();
+  assert.equal(fighter.data, first.data + settings.food.data);
+  assert.equal(battle.seats[0].data, first.data);
+});
+
+test("同一个比赛码得出一致的胜者，每局结算时只剩一只数码兽", () => {
+  const finish = (battle) => {
+    const match = new ArenaMatch(config, battle);
+    while (!match.winner && match.tick < match.tickRate * 180) match.step();
+    assert.ok(match.winner);
+    assert.deepEqual(match.fighters.filter(fighter => fighter.data > 0), [match.winner]);
+    return { tick: match.tick, winner: match.winner.slot, fighters: match.fighters };
+  };
+  for (const seed of [0, 1, 6, 129, 293, 8591]) {
+    const battle = prepareArenaBattle(config, [first, second], seed);
+    assert.deepEqual(finish(battle), finish(readArenaCode(config, encodeArenaBattle(config, battle)).battle));
+  }
+});
+
+test("等距开局时，三角函数末位误差不会改变选敌与回放结果", t => {
+  const roster = ["War Greymon", "Metal Garurumon", "Hououmon", "Black War Greymon", "Beelzebumon"];
+  const battle = prepareArenaBattle(config, roster.map(id => arenaEntry(config, id, 1450, 5400)), 3);
+  function play() {
+    const m = new ArenaMatch(config, battle);
+    m.step();
+    const targets = m.fighters.map(f => f.opponentSlot);
+    while (!m.winner && m.elapsed < 180) m.step();
+    return [targets, m.tick, m.winner.slot, m.winner.data];
+  }
+  const expected = play();
+  for (const key of ["sin", "cos", "atan2", "acos", "asin", "hypot"]) {
+    const original = Math[key];
+    t.mock.method(Math, key, (...args) => original(...args) * (1 + Number.EPSILON));
+  }
+  assert.deepEqual(play(), expected);
+});
