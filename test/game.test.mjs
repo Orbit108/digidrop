@@ -822,14 +822,18 @@ test("手动删除按完整千点抛出肉块，落地前不能吃且不占用�
   assert.ok(restoredEater.data > 100);
 });
 
-test("手动回收每只个体最多掉落 66 块肉", () => {
+test("手动回收每只个体默认最多掉落 128 块肉，可通过配置调整", () => {
   const world = make();
-  for (const [data, expected] of [[65_999, 65], [66_000, 66], [200_000, 66]]) {
+  for (const [data, expected] of [[127_999, 127], [128_000, 128], [200_000, 128]]) {
     const creature = add(world, "Agumon", data);
     const before = world.meat.length;
     assert.equal(world.recycle(creature.id), true);
     assert.equal(world.meat.length - before, expected);
   }
+  const custom = make(game => { game.food.recycleScatter.maxPieces = 8; });
+  const creature = add(custom, "Agumon", 20_000);
+  assert.equal(custom.recycle(creature.id), true);
+  assert.equal(custom.meat.length, 8);
 });
 
 test("能量和蛋共用养成容量，到 20 后仍可投放现有能量", () => {
