@@ -487,6 +487,17 @@ async function start() {
       sound.updateEvolution();
       return;
     }
+    // Music is independent of which evolution owns the shared sound effect.
+    let target: Creature["target"] = null;
+    for (const entity of world.state.entities) {
+      if (entity.kind !== "creature" || !entity.target) continue;
+      if (entity.target.jogress) {
+        const { startsAt } = entity.target.jogress;
+        if (world.state.tick < startsAt) continue;
+        sound.playJogressMusic(startsAt);
+      }
+      if (!target || entity.target.completesAt < target.completesAt) target = entity.target;
+    }
     // Let the reveal finish even if another creature is already charging.
     const events = world.state.events;
     for (let i = events.length - 1; i >= 0; i--) {
@@ -497,12 +508,6 @@ async function start() {
         return;
       }
     }
-    let target: Creature["target"] = null;
-    for (const entity of world.state.entities) {
-      if (entity.kind !== "creature" || !entity.target) continue;
-      if (entity.target.jogress && world.state.tick < entity.target.jogress.startsAt) continue;
-      if (!target || entity.target.completesAt < target.completesAt) target = entity.target;
-    }
     if (!target) {
       sound.updateEvolution();
       return;
@@ -512,11 +517,7 @@ async function start() {
       const duration = target.completesAt - startsAt;
       const { riseShare, burstShare } = presentation.effects.jogress;
       const stage = jogressPhase(clamp((world.state.tick - startsAt) / duration, 0, 1), riseShare, burstShare);
-      if (stage.phase === "rise") {
-        sound.updateJogressAscent({ seconds: duration * riseShare / world.state.tickRate, progress: stage.progress });
-        return;
-      }
-      if (stage.phase === "burst") {
+      if (stage.phase !== "evolve") {
         sound.updateEvolution();
         return;
       }

@@ -64,7 +64,7 @@
     "music": { "volume": 1, "clip": "audio/i-wish-retro-loop.mp3", "loopStart": 0.2, "loopSeconds": 19.2 },
     "maxVoices": 22,
     "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.flac", "revealOffsetSeconds": 3 },
-    "jogressAscent": { "gain": 0.46, "clip": "audio/jogress-ascent.flac" },
+    "jogressMusic": { "clip": "audio/beat-hit-retro.mp3" },
     "cues": {
       "click": { "spacing": 0.045, "notes": [
         { "wave": "triangle", "from": 880, "to": 510, "seconds": 0.044, "gain": 0.25 }

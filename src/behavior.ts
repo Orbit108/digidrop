@@ -26,6 +26,10 @@ export function chooseMovementTarget(
   const profile = form.attribute === null ? undefined : behavior.profiles[form.attribute];
   const tactic = profile === "random" ? creature.tactic?.kind : profile;
   const nearbyMeat = nearestMeat(creature, meat, behavior.perceptionRadius, tick);
+  const foodTarget = nearbyMeat && distanceSquared(creature, nearbyMeat) <= food.reach ** 2 ? creature : nearbyMeat;
+  // Random profiles keep their usual threat response when they roll forage.
+  if (profile === "forage" && foodTarget) return foodTarget;
+
   let rival: Creature | undefined;
   let closest = (tactic === "forage" ? behavior.threatRadius : behavior.perceptionRadius) ** 2;
   if (tactic && form.dp !== null) {
@@ -61,7 +65,6 @@ export function chooseMovementTarget(
       ? { x: creature.x, y: creature.y - top > bottom - creature.y ? top : bottom }
       : { x: creature.x - left > right - creature.x ? left : right, y: creature.y };
   }
-  if (!nearbyMeat) return;
-  if (distanceSquared(creature, nearbyMeat) <= food.reach ** 2) return creature;
-  if (tactic === "forage" || random() < (tactic ? behavior.tacticChance[tactic] : behavior.tacticChance.forage)) return nearbyMeat;
+  if (!foodTarget || foodTarget === creature) return foodTarget;
+  if (tactic === "forage" || random() < (tactic ? behavior.tacticChance[tactic] : behavior.tacticChance.forage)) return foodTarget;
 }

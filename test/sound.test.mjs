@@ -6,7 +6,7 @@ import { SoundEffects } from "../dist/js/sound.js";
 
 const { sound } = JSON.parse(await readFile(new URL("../public/data/game.json", import.meta.url), "utf8"));
 
-function setup(t) {
+function setup(t, fetchClip = async clip => ({ ok: true, async arrayBuffer() { return clip; } })) {
   const sources = [];
   const gains = [];
   const audio = {
@@ -16,27 +16,32 @@ function setup(t) {
         ramps: [],
         cancelScheduledValues(time) { this.ramps = this.ramps.filter(ramp => ramp.end < time); },
         setValueAtTime(value) { this.value = value; },
+        setTargetAtTime(value) { this.value = value; },
         linearRampToValueAtTime(target, end) {
           this.ramps.push({ from: this.value, target, end });
         }
       };
       gains.push(gain);
-      return { gain, connect() {} };
+      return { gain, connect() {}, disconnect() {} };
     },
     createBufferSource() {
       const source = {
-        connect() {}, disconnect() {},
-        start(_, offset) { this.offset = offset; },
+        playbackRate: { setValueAtTime() {} },
+        connect(output) { this.output = output; return output; }, disconnect() {},
+        start(time, offset) { this.startAt = time; this.offset = offset; },
         stop(time) { this.stopAt = time; }
       };
       sources.push(source);
       return source;
     },
-    async decodeAudioData() { return { duration: 19.68 }; }
+    async decodeAudioData(clip) {
+      const duration = clip === sound.jogressMusic.clip ? 35.585 : clip === sound.evolution.clip ? 4 : 19.68;
+      return { clip, duration };
+    }
   };
   globalThis.AudioContext = class { constructor() { return audio; } };
   t.after(() => { delete globalThis.AudioContext; });
-  t.mock.method(globalThis, "fetch", async () => ({ ok: true, async arrayBuffer() {} }));
+  t.mock.method(globalThis, "fetch", fetchClip);
   const player = new SoundEffects(sound, { chargeSeconds: 3, revealSeconds: 1 }, 0, () => audio.hidden);
   player.setRunning(true);
   player.unlock();
@@ -120,4 +125,97 @@ test("音乐和音效音量独立，暂停时取消静音不会触发播放", as
   player.setRunning(false);
   player.setVolumes(.5, .6);
   assert.equal(sources.length, 1);
+});
+
+test("联展只切歌一次，进化音效照常播放，曲终从原循环位置接续", async t => {
+  const { player, audio, sources, gains } = setup(t);
+  await setImmediate();
+  assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]).sort(),
+    [sound.music.clip, sound.evolution.clip, "audio/beat-hit-retro.mp3"].sort());
+  audio.currentTime = 23;
+  player.playJogressMusic(690);
+  player.playJogressMusic(690);
+  const [normal, song] = sources;
+  assert.equal(sources.length, 2);
+  assert.equal(song.buffer.clip, sound.jogressMusic.clip);
+  assert.equal(song.loop, false);
+  assert.equal(song.offset, 0);
+  assert.equal(song.startAt, normal.stopAt);
+  assert.equal(song.output.gain, gains[1]);
+  normal.onended();
+  audio.currentTime = 25.25;
+  player.updateEvolution(.75);
+  const effect = sources[2];
+  assert.equal(effect.buffer.clip, sound.evolution.clip);
+  assert.notEqual(effect.output, song.output);
+  audio.currentTime = 26;
+  player.updateEvolution(1);
+  audio.currentTime = 27;
+  player.updateEvolution();
+  player.playJogressMusic(810);
+  assert.equal(sources.length, 3);
+  assert.equal(song.stopAt, undefined);
+  audio.currentTime = song.startAt + song.buffer.duration;
+  song.onended();
+  const resumed = sources[3];
+  assert.equal(resumed.buffer.clip, sound.music.clip);
+  assert.equal(resumed.loop, true);
+  assert.ok(Math.abs(resumed.offset - (.2 + normal.stopAt % 19.2)) < 1e-9);
+  player.playJogressMusic(810);
+  assert.equal(sources.length, 4);
+  player.playJogressMusic(1800);
+  assert.equal(sources[4].buffer.clip, sound.jogressMusic.clip);
+});
+
+test("联展音乐独立于音效，切后台、静音和暂停后的旧结束回调不会提前切回", async t => {
+  const { player, audio, sources, gains } = setup(t);
+  await setImmediate();
+  player.setVolumes(.5, 0);
+  player.playJogressMusic(10);
+  const song = sources[1];
+  assert.equal(gains[1].ramps.at(-1).target, .125);
+  audio.currentTime = song.startAt + 21;
+  audio.hidden = true;
+  player.updateVisibility();
+  song.onended();
+  audio.currentTime += 10;
+  audio.hidden = false;
+  player.updateVisibility();
+  assert.equal(sources[2].offset, 21);
+  player.setVolumes(0, 1);
+  audio.currentTime += 1;
+  player.setVolumes(1, 1);
+  sources[2].onended();
+  assert.equal(sources[3].offset, 21);
+  player.setRunning(false);
+  audio.currentTime += 2;
+  sources[3].onended();
+  assert.equal(sources.length, 4);
+  player.setRunning(true);
+  assert.equal(sources[4].buffer.clip, sound.jogressMusic.clip);
+  assert.equal(sources[4].offset, 21.5);
+  audio.currentTime += song.buffer.duration - 21.5;
+  sources[4].onended();
+  assert.equal(sources[5].buffer.clip, sound.music.clip);
+});
+
+test("联展曲加载中保留日常音乐，失败后下一次联展可重试", async t => {
+  const pending = Promise.withResolvers();
+  let attempts = 0;
+  t.mock.method(console, "warn", () => {});
+  const { player, sources } = setup(t, async clip => {
+    if (clip === sound.jogressMusic.clip && ++attempts === 1) return pending.promise;
+    return { ok: true, async arrayBuffer() { return clip; } };
+  });
+  await setImmediate();
+  player.playJogressMusic(10);
+  assert.equal(sources[0].stopAt, undefined);
+  pending.resolve({ ok: false, status: 404 });
+  await setImmediate();
+  player.playJogressMusic(10);
+  assert.equal(sources[0].stopAt, undefined);
+  assert.equal(attempts, 1);
+  player.playJogressMusic(110);
+  await setImmediate();
+  assert.equal(sources[1].buffer.clip, sound.jogressMusic.clip);
 });

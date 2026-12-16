@@ -5,9 +5,8 @@ const eventCues = new Map<EventKind, SoundCue>([
   ["fight", "battle"], ["draw", "battle"], ["hatch", "hatch"], ["death", "death"]
 ]);
 
-type EvolutionTrack = "evolution" | "jogressAscent";
-type Track = EvolutionTrack | "music";
-interface AudioPhase { progress: number; seconds: number }
+type MusicTrack = "music" | "jogressMusic";
+type Track = MusicTrack | "evolution";
 const musicFadeIn = .8;
 const musicFadeOut = .5;
 const maxMusicGain = .25;
@@ -16,7 +15,10 @@ export class SoundEffects {
   private context?: AudioContext;
   private output?: GainNode;
   private musicOutput?: GainNode;
-  private music?: { source: AudioBufferSourceNode; timelineStart: number; stopAt?: number };
+  private music?: { track: MusicTrack; source: AudioBufferSourceNode; timelineStart: number; stopAt?: number };
+  private loopOffset = 0;
+  private lastJogressStart = -1;
+  private jogressRequested = false;
   private running = false;
   private musicVolume: number;
   private effectsVolume: number;
@@ -26,7 +28,7 @@ export class SoundEffects {
   private readonly lastPlayed = new Map<SoundCue, number>();
   private readonly clips = new Map<Track, AudioBuffer>();
   private readonly loadingClips = new Set<Track>();
-  private evolution?: { track: EvolutionTrack; source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
+  private evolution?: { source: AudioBufferSourceNode; level: GainNode; timelineStart: number };
   private voices = 0;
 
   constructor(private readonly config: SoundSettings,
@@ -54,7 +56,7 @@ export class SoundEffects {
         return;
       }
     }
-    for (const track of ["evolution", "jogressAscent"] as const) {
+    for (const track of ["evolution", "jogressMusic"] as const) {
       if (!this.clips.has(track) && !this.loadingClips.has(track)) void this.loadClip(this.context, track);
     }
     this.syncMusic();
@@ -81,8 +83,9 @@ export class SoundEffects {
       }
       if (track === "evolution" && clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
       this.clips.set(track, clip);
-      if (track === "music") this.syncMusic();
+      if (track !== "evolution") this.syncMusic();
     } catch (error) {
+      if (track === "jogressMusic") this.jogressRequested = false;
       console.warn(`音频加载失败 · ${this.config[track].clip}`, error);
     } finally {
       this.loadingClips.delete(track);
@@ -91,6 +94,17 @@ export class SoundEffects {
 
   setRunning(running: boolean) {
     this.running = running;
+    this.syncMusic();
+  }
+
+  playJogressMusic(startsAt: number) {
+    if (!this.context || !this.running || this.isHidden() || !this.musicVolume || startsAt <= this.lastJogressStart) return;
+    this.lastJogressStart = startsAt;
+    if (this.jogressRequested) return;
+    this.jogressRequested = true;
+    if (!this.clips.has("jogressMusic") && !this.loadingClips.has("jogressMusic")) {
+      void this.loadClip(this.context, "jogressMusic");
+    }
     this.syncMusic();
   }
 
@@ -113,7 +127,6 @@ export class SoundEffects {
   private syncMusic() {
     const context = this.context;
     if (!context || !this.musicOutput) return;
-    const clip = this.clips.get("music");
     const now = context.currentTime;
     const music = this.music;
     const silent = this.isHidden() || !this.musicVolume;
@@ -125,29 +138,55 @@ export class SoundEffects {
       music.source.stop(music.stopAt);
       return;
     }
+    // Keep the loop playing while the one-shot is still decoding.
+    const track = this.jogressRequested && this.clips.has("jogressMusic") ? "jogressMusic" : "music";
+    const clip = this.clips.get(track);
     if (!clip) {
       if (!this.loadingClips.has("music")) void this.loadClip(context, "music");
       return;
     }
     // Keep the encoded padding outside the loop, including when resuming after a pause.
     const { loopStart, loopSeconds } = this.config.music;
-    let offset = 0;
+    let start = now;
+    let offset = track === "music" ? this.loopOffset : 0;
     if (music) {
-      if (music.stopAt === undefined) return;
-      // A scheduled stop cannot be cancelled. Hand off at the same sample if resumed mid-fade.
-      if (now < music.stopAt) music.source.stop(now);
-      offset = (Math.min(now, music.stopAt) - music.timelineStart) % loopSeconds;
+      if (music.stopAt === undefined) {
+        if (music.track === track) return;
+        // Fade out the loop briefly, then give the chorus its full attack.
+        start += .025;
+        this.fadeMusic(0, now, start - now);
+        music.source.stop(start);
+      } else if (now < music.stopAt) {
+        music.source.stop(now);
+      }
+      const elapsed = Math.max(0, Math.min(start, music.stopAt ?? start) - music.timelineStart);
+      if (music.track === "music") this.loopOffset = elapsed % loopSeconds;
+      if (track === "music") offset = this.loopOffset;
+      else if (music.track === "jogressMusic") offset = elapsed;
     }
     const source = context.createBufferSource();
     source.buffer = clip;
-    source.loop = true;
-    source.loopStart = loopStart;
-    source.loopEnd = loopStart + loopSeconds;
+    source.loop = track === "music";
+    if (source.loop) {
+      source.loopStart = loopStart;
+      source.loopEnd = loopStart + loopSeconds;
+    }
     source.connect(this.musicOutput);
-    source.onended = () => source.disconnect();
-    this.fadeMusic(this.musicVolume, now, musicFadeIn);
-    source.start(now, loopStart + offset);
-    this.music = { source, timelineStart: now - offset };
+    source.onended = () => {
+      source.disconnect();
+      const current = this.music;
+      if (track !== "jogressMusic" || current?.source !== source) return;
+      // A pause also fires ended. Keep the playhead unless the song actually finished.
+      if (current.stopAt !== undefined && current.stopAt < current.timelineStart + clip.duration) return;
+      this.music = undefined;
+      this.jogressRequested = false;
+      this.musicOutput!.gain.setValueAtTime(0, context.currentTime);
+      this.syncMusic();
+    };
+    if (start > now) this.musicOutput.gain.linearRampToValueAtTime(this.musicVolume * maxMusicGain, start + .012);
+    else this.fadeMusic(this.musicVolume, now, track === "music" ? musicFadeIn : .02);
+    source.start(start, source.loop ? loopStart + offset : offset);
+    this.music = { track, source, timelineStart: start - offset };
   }
 
   private stopEvolution(now: number) {
@@ -175,44 +214,31 @@ export class SoundEffects {
   }
 
   updateEvolution(progress?: number, revealProgress = 0) {
-    const before = progress === undefined ? undefined : { progress, seconds: this.timing.chargeSeconds };
-    const after = { progress: revealProgress, seconds: this.timing.revealSeconds };
-    const volume = this.config.evolution.gain * (.32 + .68 * (progress ?? 0)) * (1 - revealProgress);
-    this.syncEvolutionTrack("evolution", before, volume, after);
-  }
-
-  updateJogressAscent(rise: AudioPhase) {
-    this.syncEvolutionTrack("jogressAscent", rise, this.config.jogressAscent.gain);
-  }
-
-  private syncEvolutionTrack(track: EvolutionTrack, before: AudioPhase | undefined, volume: number, after?: AudioPhase) {
     const context = this.context;
     const output = this.output;
     if (!context || !output) return;
     const now = context.currentTime;
-    const clip = this.clips.get(track);
-    if (!before || !clip || (after ?? before).progress >= 1 || this.isHidden() || context.state !== "running" || this.effectsVolume === 0) {
+    const clip = this.clips.get("evolution");
+    if (progress === undefined || !clip || revealProgress >= 1 || this.isHidden() || context.state !== "running" || this.effectsVolume === 0) {
       this.stopEvolution(now);
       return;
     }
 
-    const elapsed = before.seconds * before.progress + (after ? after.seconds * after.progress : 0);
+    const { chargeSeconds, revealSeconds } = this.timing;
+    const elapsed = chargeSeconds * progress + revealSeconds * revealProgress;
     const timelineStart = now - elapsed;
-    if (this.evolution && (this.evolution.track !== track || Math.abs(this.evolution.timelineStart - timelineStart) > .15)) {
+    if (this.evolution && Math.abs(this.evolution.timelineStart - timelineStart) > .15) {
       this.stopEvolution(now);
     }
     if (!this.evolution) {
       const source = context.createBufferSource();
       const level = context.createGain();
-      const firstLength = after ? this.config.evolution.revealOffsetSeconds : clip.duration;
-      let offset = before.progress * firstLength;
+      const firstLength = this.config.evolution.revealOffsetSeconds;
+      const endingLength = clip.duration - firstLength;
+      const offset = progress * firstLength + revealProgress * endingLength;
       source.buffer = clip;
-      if (before.progress < 1) source.playbackRate.setValueAtTime(firstLength / before.seconds, now);
-      if (after) {
-        const endingLength = clip.duration - firstLength;
-        source.playbackRate.setValueAtTime(endingLength / after.seconds, now + (1 - before.progress) * before.seconds);
-        offset += after.progress * endingLength;
-      }
+      if (progress < 1) source.playbackRate.setValueAtTime(firstLength / chargeSeconds, now);
+      source.playbackRate.setValueAtTime(endingLength / revealSeconds, now + (1 - progress) * chargeSeconds);
       level.gain.value = 0;
       source.connect(level).connect(output);
       source.onended = () => {
@@ -220,9 +246,10 @@ export class SoundEffects {
         level.disconnect();
       };
       source.start(now, offset);
-      this.evolution = { track, source, level, timelineStart };
+      this.evolution = { source, level, timelineStart };
     }
 
+    const volume = this.config.evolution.gain * (.32 + .68 * progress) * (1 - revealProgress);
     this.evolution.level.gain.setTargetAtTime(volume, now, .012);
   }
 

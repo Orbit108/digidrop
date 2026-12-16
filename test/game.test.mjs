@@ -247,7 +247,27 @@ test("多个个体共享肉的剩余资料，拖拽和进化时不进食", () =>
   assert.equal(world.meat.length, 0);
 });
 
-test("数据种避战找肉，病毒找低阶，疫苗找同阶，自由与可变种随机选择并保存策略", () => {
+test("数据种在强敌附近优先靠近落地的肉，停下吃完后再避战", () => {
+  const world = make(config => { config.behavior.tacticChance.forage = 1; });
+  const gatherer = add(world, "Gabumon", 100);
+  add(world, "Greymon", 100, 550);
+  world.placeMeat({ x: 480, y: 350 });
+  gatherer.nextTurn = world.meat[0].flight.landsAt;
+  while (world.state.tick < world.meat[0].flight.landsAt) world.step();
+  assert.ok(gatherer.vy > 0 && Math.abs(gatherer.vx) < 1e-9);
+  stepFor(world, 1.5);
+  assert.ok(gatherer.data > 100);
+  assert.equal(gatherer.vx, 0);
+  assert.equal(gatherer.vy, 0);
+  for (let i = 0; i < world.ticks(1) && world.meat.length; i++) world.step();
+  assert.equal(gatherer.data, 100 + settings.food.data);
+  assert.equal(world.meat.length, 0);
+  const nextTurn = gatherer.nextTurn;
+  while (world.state.tick < nextTurn) world.step();
+  assert.ok(gatherer.vx < 0);
+});
+
+test("数据种在肉落地前避战，病毒找低阶，疫苗找同阶，自由与可变种随机选择并保存策略", () => {
   const game = () => make(config => { config.behavior.tacticChance = { forage: 1, huntLower: 1, duel: 1 }; });
   const forage = game();
   const gatherer = add(forage, "Gabumon", 100);

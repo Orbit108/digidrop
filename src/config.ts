@@ -37,7 +37,7 @@ export interface SoundSettings {
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
   evolution: { gain: number; clip: string; revealOffsetSeconds: number };
-  jogressAscent: { gain: number; clip: string };
+  jogressMusic: { clip: string };
 }
 
 export interface Settings {
@@ -209,9 +209,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
     || !positive(evolutionSound.revealOffsetSeconds)
     || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(evolutionSound.clip)) invalid("sound.evolution");
-  const jogressSound = sound.jogressAscent;
-  if (!jogressSound || !positive(jogressSound.gain) || jogressSound.gain > 1
-    || typeof jogressSound.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(jogressSound.clip)) invalid("sound.jogressAscent");
+  if (typeof sound.jogressMusic?.clip !== "string" || !/^audio\/[\w-]+\.(?:mp3|wav)$/.test(sound.jogressMusic.clip)) invalid("sound.jogressMusic");
   if (soundCues.some(key => sound.cues[key].notes.length + 1 > sound.maxVoices)) invalid("sound.maxVoices");
   for (const [key, attr] of Object.entries(combat.attributes)) {
     if (!attr.label || !attr.color || !positive(attr.lossMultiplier)
