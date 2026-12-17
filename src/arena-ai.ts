@@ -1,4 +1,4 @@
-import { along, coordinate, direction, distance, type Position } from "./arena-combat.js";
+import { along, coordinate, destination, direction, distance, inArea, type Cast, type Position } from "./arena-combat.js";
 import type { ArenaFighter, ArenaMatch } from "./arena.js";
 import type { ArenaSkill } from "./arena-skills.js";
 
@@ -41,6 +41,13 @@ function choose(m: ArenaMatch, f: ArenaFighter, target: ArenaFighter, alive: Are
   if (pick) m.combat.start(f, victim, pick);
 }
 
+function threatActive(m: ArenaMatch, f: ArenaFighter, cast: Cast) {
+  if (m.fighters[cast.slot].cast === cast) return true;
+  // A locked blast can still be in flight after the caster has moved on or died.
+  return m.combat.shots.some(shot => shot.cast === cast && (cast.skill.type === "chargedProjectile"
+    || (f.x - shot.x) * Math.cos(shot.angle) + (f.y - shot.y) * Math.sin(shot.angle) >= 0));
+}
+
 function steer(m: ArenaMatch, f: ArenaFighter, ring: ArenaMatch["ring"], goal: Position, spacing: number, speed: number) {
   const { arena, movement } = m.config.settings;
   let angle = direction(f, goal);
@@ -56,6 +63,20 @@ function steer(m: ArenaMatch, f: ArenaFighter, ring: ArenaMatch["ring"], goal: P
     const turn = Math.PI / (arena.turnSeconds * m.tickRate);
     angle = heading + clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -turn, turn);
   }
+  // While the original attack is live, slide along its edge instead of chasing back into it.
+  const dodge = f.dodge;
+  if (dodge && m.tick >= dodge.end && inArea(dodge.threat, along(f, angle, speed), margin)) {
+    const turn = (Math.sin(angle - dodge.angle) >= 0 ? 1 : -1) * Math.PI / 2;
+    const safe = [dodge.angle + turn, dodge.angle - turn, dodge.angle].find(candidate => {
+      const next = along(f, candidate, speed);
+      return m.inside(next, ring) && !inArea(dodge.threat, next, margin);
+    });
+    if (safe === undefined) {
+      f.vx = f.vy = 0;
+      return;
+    }
+    angle = safe;
+  }
   f.vx = coordinate(Math.cos(angle) * speed);
   f.vy = coordinate(Math.sin(angle) * speed);
   if (Math.abs(f.vx) > speed * .15) f.facing = Math.sign(f.vx);
@@ -67,24 +88,37 @@ export function act(m: ArenaMatch, f: ArenaFighter, alive: ArenaFighter[], ring:
   f.previousX = f.x;
   f.previousY = f.y;
   if (f.push && f.push.until < m.tick) f.push = undefined;
-  if (f.dodge && f.dodge.end <= m.tick) f.dodge = undefined;
+  if (f.dodge && f.dodge.end <= m.tick && (!m.inside(f, ring) || !threatActive(m, f, f.dodge.threat))) {
+    f.dodge = undefined;
+  }
   if (f.push && !f.cast) {
     m.position(f, along(f, f.push.angle, f.push.speed / m.tickRate));
     return;
   }
   if (f.cast || f.recoverUntil > m.tick || alive.length < 2) return;
   const slow = f.slowUntil > m.tick ? 1 - arena.slowRatio : 1;
-  if (f.dodge && m.tick >= f.dodge.start) {
-    if (m.tick === f.dodge.start) {
+  const dodge = f.dodge;
+  const speed = movement.speedMax * slow / m.tickRate;
+  if (dodge && m.tick >= dodge.start) {
+    if (m.tick === dodge.start) {
+      const c = dodge.threat;
+      if (c.skill.type === "targetArea" || c.skill.type === "chargedProjectile") {
+        dodge.angle = direction(destination(c), f);
+      }
       m.combat.event("evade", f.slot, f);
     }
-    m.position(f, along(f, f.dodge.angle, arena.dodgeSpeed * slow / m.tickRate));
-    return;
+    const dashing = m.tick < dodge.end;
+    if (dashing || inArea(dodge.threat, f, movement.bodyRadius)) {
+      const next = along(f, dodge.angle, dashing ? arena.dodgeSpeed * slow / m.tickRate : speed);
+      f.vx = next.x - f.x;
+      f.vy = next.y - f.y;
+      m.position(f, next);
+      return;
+    }
   }
   const target = opponent(m, f, alive);
   f.opponentSlot = target.slot;
   const ready = f.cooldownUntil <= m.tick;
-  const speed = movement.speedMax * slow / m.tickRate;
   if (!m.inside(f, ring)) {
     steer(m, f, ring, { x: (ring.left + ring.right) / 2, y: (ring.top + ring.bottom) / 2 }, 0, speed);
     return;
@@ -101,7 +135,7 @@ export function act(m: ArenaMatch, f: ArenaFighter, alive: ArenaFighter[], ring:
     steer(m, f, ring, pickup, 0, speed);
     return;
   }
-  if (ready && !f.dodge) {
+  if (ready && (!dodge || m.tick >= dodge.end)) {
     choose(m, f, target, alive);
     if (f.cast) return;
   }

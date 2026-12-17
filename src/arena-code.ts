@@ -43,7 +43,7 @@ function rulesFingerprint(config: ArenaConfig, battle: ArenaBattle) {
   const { arena, combat, food, movement, simulation } = config.settings;
   const forms = battle.seats.map(seat => config.forms.get(seat.formId)!);
   const stageDp = arenaStageDp(config, forms[0].stage);
-  const source = JSON.stringify(["skill-battle-v1", arena, combat, food.data, food.reach, movement, simulation.ticksPerSecond,
+  const source = JSON.stringify(["skill-battle-v3", arena, combat, food.data, food.reach, movement, simulation.ticksPerSecond,
     stageDp, forms.map(form => [form.stage, form.dp, form.attribute, config.arenaSkills.get(form.id)])]);
   let hash = 2166136261;
   for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);

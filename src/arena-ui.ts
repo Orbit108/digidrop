@@ -1,90 +1,146 @@
-import { ARENA_HEIGHT, ARENA_SEATS, ARENA_WIDTH, ArenaMatch, prepareArenaBattle, type ArenaBattle, type ArenaEntry } from "./arena.js";
+import { ARENA_HEIGHT, ARENA_SEATS, ARENA_WIDTH, ArenaMatch, prepareArenaBattle, type ArenaBattle, type ArenaEntry, type ArenaFighter } from "./arena.js";
 import { ARENA_CODE_MAX, encodeArenaBattle, readArenaCode, showcaseArenaEntry } from "./arena-code.js";
-import { ARENA_SPRITE_SIZE, arenaFrame, drawArena } from "./arena-view.js";
+import { ARENA_SPRITE_SIZE, arenaFrame, drawArena, pickArenaFighter } from "./arena-view.js";
 import { get, text } from "./dom.js";
+import { positionInspection, renderIndividual } from "./individual.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { spriteMirror, type SpriteAssets } from "./sprites.js";
 import type { World } from "./world.js";
 import type { ArenaConfig } from "./arena-skills.js";
 import type { SoundEffects } from "./sound.js";
 
+interface LobbyPlayer {
+  entry: ArenaEntry;
+  showcaseId?: number;
+}
+
+export function arenaShowcaseChoices(world: World, players: readonly LobbyPlayer[]) {
+  if (players.length >= ARENA_SEATS) return [];
+  const forms = world.config.forms;
+  const stage = players.length ? forms.get(players[0].entry.formId)!.stage : undefined;
+  const joined = new Set(players.map(player => player.showcaseId));
+  return world.state.showcase.filter(item => {
+    const form = forms.get(item.formId);
+    return item.dp !== null && form?.dp != null && !joined.has(item.id)
+      && (stage === undefined || form.stage === stage);
+  });
+}
+
 export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAssets, sound: SoundEffects, onSwitch: () => void) {
   const field = get("habitat");
-  const title = get("field-name");
   const panel = get("arena-panel");
-  const toggle = get<HTMLButtonElement>("arena-switch");
+  panel.style.setProperty("--stand-sweep", config.settings.presentation.effects.arena.standSweepSeconds + "s");
+  const pastureButton = get<HTMLButtonElement>("pasture-switch");
+  const arenaButton = get<HTMLButtonElement>("arena-switch");
   const canvas = get<HTMLCanvasElement>("arena-field");
   const source = get<HTMLSelectElement>("arena-source");
   const add = get<HTMLButtonElement>("arena-add");
   const victory = get<HTMLDialogElement>("victory-dialog");
   const champion = get<HTMLImageElement>("victory-sprite");
   const start = get<HTMLButtonElement>("arena-start");
+  const lobby = get("arena-lobby");
+  const hint = get("arena-hint");
   const setup = get("arena-setup");
   const running = get("arena-running");
   const entryList = get("arena-entries");
   const fighters = get("arena-fighters");
-  const meter = get("arena-meter");
+  const inspection = get("arena-inspection");
+  const details = get("arena-individual");
+  const fighterState = get("arena-fighter-state");
+  const count = get("arena-count");
+  const timer = get("arena-time");
+  const lights = Array.from({ length: ARENA_SEATS }, () => document.createElement("i"));
+  get("arena-lights").append(...lights);
   const status = get("arena-status");
   const input = get<HTMLInputElement>("arena-input");
   const output = get("arena-output");
+  const share = get("arena-share");
+  const copy = get("arena-copy");
   const outputCode = get<HTMLInputElement>("arena-code");
-  const players: { entry: ArenaEntry; local: boolean }[] = [];
+  const players: LobbyPlayer[] = [];
   let battle: ArenaBattle | undefined;
   let match: ArenaMatch | undefined;
   let clock: SimulationClock | undefined;
   let frame: number | undefined;
   let finishAge = 0;
   let finishFrame: number | undefined;
-  let rows: HTMLElement[] = [];
+  let rows: ReturnType<typeof fighterRow>[] = [];
+  let targets: ReturnType<typeof drawArena> = [];
+  let pressed: ArenaFighter | undefined;
+  let inspected: { fighter: ArenaFighter; update: ReturnType<typeof renderIndividual> } | undefined;
   input.maxLength = ARENA_CODE_MAX;
 
   function updateChoices() {
     const selected = source.value;
-    const options = world.state.showcase.filter(item => item.dp !== null && config.forms.get(item.formId)?.dp != null);
+    const options = arenaShowcaseChoices(world, players);
     source.replaceChildren(...options.map(item => {
       const option = text("option", item.name + " · " + item.dp + " DP · " + item.data + " 资料") as HTMLOptionElement;
       option.value = String(item.id);
       return option;
     }));
-    if (!options.length) source.append(text("option", "展示栏暂无可参赛的数码兽"));
-    else if (options.some(item => String(item.id) === selected)) source.value = selected;
-    source.disabled = !options.length;
-    add.disabled = !options.length || players.length >= ARENA_SEATS || players.some(player => player.local);
+    if (!options.length) {
+      const message = players.length >= ARENA_SEATS ? "阵容已满"
+        : players.length ? "暂无其他同阶选手" : "展示栏暂无选手";
+      source.append(text("option", message));
+    } else if (options.some(item => String(item.id) === selected)) source.value = selected;
+    source.disabled = add.disabled = !options.length;
   }
 
-  function selectedEntry() {
-    const entry = showcaseArenaEntry(world, Number(source.value));
-    if (!entry) {
-      updateChoices();
-      throw new Error("请先将数码兽移入展示栏，再选择参赛个体。");
+  function updateMeter(total: number, seconds?: number) {
+    const label = (seconds === undefined ? "已报名 " : "存活 ") + total + "/" + ARENA_SEATS;
+    if (count.textContent !== label) {
+      count.textContent = label;
+      lights.forEach((light, index) => light.toggleAttribute("data-lit", index < total));
     }
-    return entry;
+    if (timer.hidden !== (seconds === undefined)) timer.hidden = seconds === undefined;
+    if (seconds !== undefined) {
+      const clock = [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+      if (timer.textContent !== clock) timer.textContent = clock;
+    }
   }
 
   function updateLobby() {
-    entryList.replaceChildren(...players.map(({ entry, local }, index) => {
-      const name = config.forms.get(entry.formId)!.name;
+    entryList.replaceChildren(...Array.from({ length: ARENA_SEATS }, (_, index) => {
+      const row = document.createElement("li");
+      const player = players[index];
+      if (!player) {
+        row.className = "vacant";
+        row.setAttribute("aria-label", "空位");
+        row.append(text("span", String(index + 1).padStart(2, "0"), "mono"));
+        return row;
+      }
+      const { entry, showcaseId } = player;
+      const local = showcaseId !== undefined;
+      const form = config.forms.get(entry.formId)!;
+      const name = form.name;
+      row.title = name + " · " + entry.data + " 资料";
+      row.toggleAttribute("data-local", local);
       const remove = text("button", "×") as HTMLButtonElement;
       remove.type = "button";
       remove.setAttribute("aria-label", "移除第 " + (index + 1) + " 位选手 " + name);
       remove.addEventListener("click", () => { players.splice(index, 1); updateLobby(); });
-      const row = document.createElement("li");
-      row.append(text("span", (index + 1) + " · " + name + (local ? "（本地）" : "")), remove);
+      row.append(sprites.portrait(form.frames[0], form, "", "icon"), text("strong", name),
+        text("small", local ? "本地" : "导入"), remove);
       return row;
     }));
+    status.textContent = "";
     start.disabled = !players.length;
-    meter.textContent = "已报名 " + players.length + "/" + ARENA_SEATS;
+    updateMeter(players.length);
+    hint.textContent = !players.length ? "加入至少 1 只数码兽开赛，空位由同阶对手补齐"
+      : players.length === ARENA_SEATS ? "阵容已满，准备开赛" : "开赛时将自动补入 " + (ARENA_SEATS - players.length) + " 只同阶对手";
     updateChoices();
   }
 
-  function addPlayer(entry: ArenaEntry, local: boolean) {
+  function addPlayer(entry: ArenaEntry, showcaseId?: number) {
     if (players.length >= ARENA_SEATS) throw new Error("阵容已满，请先移除一位选手。");
-    if (local && players.some(player => player.local)) throw new Error("已加入一只本地参赛数码兽。");
+    if (showcaseId !== undefined && players.some(player => player.showcaseId === showcaseId)) {
+      throw new Error("这只数码兽已加入阵容。");
+    }
     const first = players[0]?.entry;
     if (first && config.forms.get(first.formId)!.stage !== config.forms.get(entry.formId)!.stage) {
       throw new Error("请选择与首位选手同一养成阶段的数码兽。");
     }
-    players.push({ entry, local });
+    players.push({ entry, showcaseId });
     updateLobby();
   }
 
@@ -92,9 +148,12 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     status.textContent = error instanceof Error ? error.message : "无法处理对战码。";
   }
 
-  function showCode(code: string) {
+  function showCode(code?: string) {
+    output.hidden = !code;
+    share.setAttribute("aria-expanded", String(!!code));
+    if (!code) return;
+    copy.textContent = "复制";
     outputCode.value = code;
-    output.hidden = false;
     outputCode.focus();
     outputCode.select();
   }
@@ -102,6 +161,7 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
   function celebrate(game: ArenaMatch) {
     const winner = game.winner;
     if (!winner || victory.open) return;
+    closeDetails();
     const { form, facing, x, y } = winner;
     const bounds = canvas.getBoundingClientRect();
     const scale = bounds.width / ARENA_WIDTH;
@@ -132,22 +192,107 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     if (!panel.hidden) paint(false);
   });
 
-  function paint(updateStats = true) {
-    drawArena(canvas, sprites, match, match?.winner ? 1 : clock?.interpolation, finishAge, victory.open);
-    if (!match || !updateStats) return;
-    const alive = match.fighters.filter(fighter => fighter.data > 0).length;
-    const value = "剩余 " + alive + "/" + ARENA_SEATS + " · " + Math.floor(match.elapsed) + " 秒";
-    if (meter.textContent !== value) meter.textContent = value;
-    for (const fighter of match.fighters) {
-      const row = rows[fighter.slot];
-      row.toggleAttribute("data-out", fighter.data === 0);
-      const seconds = Math.ceil((fighter.proteinUntil - match.tick) / match.tickRate);
-      const summary = fighter.data > 0 ? fighter.data + " 资料 · " + match.combatDp(fighter) + " DP"
-        + (seconds > 0 ? " · 蛋白质 " + seconds + "s" : "") : "已淘汰";
-      const stats = row.lastElementChild!;
-      if (stats.textContent !== summary) stats.textContent = summary;
+  function positionDetails() {
+    if (inspected) positionInspection(inspection, panel.getBoundingClientRect());
+  }
+
+  function updateDetails(game: ArenaMatch) {
+    if (!inspected) return;
+    const { fighter, update } = inspected;
+    update(game.combatDp(fighter), fighter.data);
+    const seconds = Math.ceil((fighter.proteinUntil - game.tick) / game.tickRate);
+    const state = fighter.data === 0 ? "已淘汰" : fighter === game.winner ? "胜利者"
+      : seconds > 0 ? "蛋白质 " + seconds + "s" : "战斗中";
+    if (fighterState.textContent !== state) fighterState.textContent = state;
+  }
+
+  function inspect(fighter: ArenaFighter) {
+    if (!match || panel.hidden || victory.open || match.fighters[fighter.slot] !== fighter) return;
+    closeDetails();
+    const { form } = fighter;
+    const update = renderIndividual(config, sprites, details, {
+      formId: form.id, name: form.name, frame: form.frames[0], stageName: form.stageName,
+      dp: match.combatDp(fighter), data: fighter.data
+    });
+    inspected = { fighter, update };
+    rows[fighter.slot].button.setAttribute("aria-expanded", "true");
+    updateDetails(match);
+    inspection.showPopover();
+    inspection.scrollTop = 0;
+    positionDetails();
+  }
+
+  function closeDetails() {
+    if (inspected) inspection.hidePopover();
+  }
+
+  inspection.addEventListener("beforetoggle", event => {
+    if (event.newState === "closed" && inspected) {
+      rows[inspected.fighter.slot].button.setAttribute("aria-expanded", "false");
+      inspected = undefined;
     }
-    if (match.winner) status.textContent = "胜利者 · " + match.winner.form.name;
+  });
+  window.addEventListener("scroll", positionDetails, { passive: true });
+
+  // Remember the sprite under the finger before a fast dash can move it away.
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const scale = ARENA_WIDTH / rect.width;
+    pressed = pickArenaFighter(targets, sprites, (event.clientX - rect.left) * scale,
+      (event.clientY - rect.top) * ARENA_HEIGHT / rect.height, event.pointerType === "touch" ? 5 * scale : 0);
+  });
+  canvas.addEventListener("pointercancel", () => { pressed = undefined; });
+  canvas.addEventListener("click", () => {
+    if (pressed) {
+      inspect(pressed);
+      sound.play("click");
+    }
+    pressed = undefined;
+  });
+
+  function fighterRow(fighter: ArenaFighter) {
+    sprites.preload(fighter.form);
+    const row = document.createElement("li");
+    row.title = fighter.skills.map(s => s.name + " · " + s.label + " · 冷却 " + s.cooldown + " 秒").join("\n");
+    row.toggleAttribute("data-player", !fighter.bot);
+    const portrait = sprites.portrait(fighter.form.frames[0], fighter.form, fighter.form.name, "icon");
+    const bar = document.createElement("progress");
+    bar.max = config.settings.arena.dataCap;
+    bar.setAttribute("aria-label", "数码资料");
+    const data = text("b", "");
+    const dp = text("span", "");
+    const buff = text("small", "");
+    buff.title = "蛋白质剩余时间";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "查看" + fighter.form.name + "的个体资料");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", inspection.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => inspect(fighter));
+    row.append(portrait, data, bar, dp, buff, button);
+    return { row, data, bar, dp, buff, button };
+  }
+
+  function paint(updateStats = true) {
+    targets = drawArena(canvas, sprites, match, match?.winner ? 1 : clock?.interpolation, finishAge, victory.open);
+    if (!match || !updateStats) return;
+    updateDetails(match);
+    const alive = match.fighters.filter(fighter => fighter.data > 0).length;
+    updateMeter(alive, Math.floor(match.elapsed));
+    for (const fighter of match.fighters) {
+      const { row, data, dp, bar, buff } = rows[fighter.slot];
+      row.toggleAttribute("data-out", fighter.data === 0);
+      row.toggleAttribute("data-winner", fighter === match.winner);
+      const seconds = Math.ceil((fighter.proteinUntil - match.tick) / match.tickRate);
+      const boost = seconds > 0 && fighter.data > 0 ? "+" + seconds + "s" : "";
+      const power = fighter.data > 0 ? match.combatDp(fighter) + " DP" : "已淘汰";
+      if (bar.value !== fighter.data) bar.value = fighter.data;
+      if (data.textContent !== String(fighter.data)) data.textContent = String(fighter.data);
+      if (dp.textContent !== power) dp.textContent = power;
+      if (buff.textContent !== boost) buff.textContent = boost;
+    }
   }
 
   function animate(now: number) {
@@ -182,49 +327,55 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
   }
 
   function begin(next: ArenaBattle) {
+    closeDetails();
     battle = next;
     finishAge = 0;
     match = new ArenaMatch(config, next);
     clock = new SimulationClock(match.tickRate);
-    rows = match.fighters.map(fighter => {
-      sprites.preload(fighter.form);
-      const row = document.createElement("li");
-      row.title = fighter.skills.map(s => s.name + " · " + s.label + " · 冷却 " + s.cooldown + " 秒").join("\n");
-      const portrait = sprites.portrait(fighter.form.frames[0], fighter.form, fighter.form.name, "icon");
-      row.append(portrait, text("span", ""));
-      return row;
-    });
-    fighters.replaceChildren(...rows);
-    output.hidden = setup.hidden = true;
+    rows = match.fighters.map(fighterRow);
+    fighters.replaceChildren(...rows.map(item => item.row));
+    lobby.hidden = setup.hidden = true;
     running.hidden = false;
     status.textContent = "";
     syncPlayback();
   }
 
-  toggle.disabled = false;
-  toggle.addEventListener("click", () => {
-    const open = panel.hidden;
-    if (open) onSwitch();
+  function selectMode(open: boolean) {
+    if (open === !panel.hidden) return;
+    closeDetails();
+    onSwitch();
     panel.hidden = !open;
     field.dataset.mode = open ? "arena" : "pasture";
-    title.textContent = open ? "生存角斗场" : "数码牧场";
-    toggle.textContent = open ? "返回牧场" : "角斗场";
-    toggle.setAttribute("aria-expanded", String(open));
+    field.setAttribute("aria-labelledby", open ? arenaButton.id : pastureButton.id);
+    pastureButton.setAttribute("aria-pressed", String(!open));
+    arenaButton.setAttribute("aria-pressed", String(open));
     if (open && !match) updateLobby();
     syncPlayback();
+  }
+  pastureButton.disabled = arenaButton.disabled = false;
+  pastureButton.addEventListener("click", () => selectMode(false));
+  arenaButton.addEventListener("click", () => selectMode(true));
+  window.addEventListener("resize", () => {
+    if (!panel.hidden) { paint(); positionDetails(); }
   });
-  window.addEventListener("resize", () => { if (!panel.hidden) paint(); });
   document.addEventListener("visibilitychange", syncPlayback);
   source.addEventListener("focus", updateChoices);
   add.addEventListener("click", () => {
-    try { addPlayer(selectedEntry(), true); status.textContent = ""; } catch (error) { reportError(error); }
+    const id = Number(source.value);
+    const entry = showcaseArenaEntry(world, id);
+    if (!entry) {
+      updateChoices();
+      status.textContent = "请重新选择展示栏中的参赛个体。";
+      return;
+    }
+    try { addPlayer(entry, id); } catch (error) { reportError(error); }
   });
   get("arena-import").addEventListener("submit", event => {
     event.preventDefault();
     try {
       const result = readArenaCode(config, input.value);
       if ("battle" in result) begin(result.battle);
-      else { addPlayer(result.entry, false); status.textContent = ""; }
+      else addPlayer(result.entry);
       input.value = "";
     } catch (error) { reportError(error); }
   });
@@ -235,18 +386,22 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     } catch (error) { reportError(error); }
   });
   get("arena-return").addEventListener("click", () => {
+    closeDetails();
     battle = match = clock = undefined;
-    output.hidden = running.hidden = true;
-    setup.hidden = false;
-    status.textContent = "";
+    showCode();
+    running.hidden = true;
+    lobby.hidden = setup.hidden = false;
     updateLobby();
     syncPlayback();
   });
-  get("arena-share").addEventListener("click", () => { if (battle) showCode(encodeArenaBattle(config, battle)); });
-  get("arena-copy").addEventListener("click", async () => {
+  share.addEventListener("click", () => {
+    if (battle) showCode(output.hidden ? encodeArenaBattle(config, battle) : undefined);
+  });
+  get("arena-close-code").addEventListener("click", () => { showCode(); share.focus(); });
+  copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(outputCode.value);
-      if (!match?.winner) status.textContent = "已复制。";
+      copy.textContent = "已复制";
     } catch {
       outputCode.focus();
       outputCode.select();

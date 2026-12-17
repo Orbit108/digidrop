@@ -8,6 +8,7 @@ import { loadConfig, type Form } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionBranches } from "./evolution.js";
 import { enableFieldWindow } from "./field-window.js";
+import { positionInspection, renderIndividual } from "./individual.js";
 import { jogressPhase } from "./field-effects.js";
 import { bindGmConsole, executeGmCommand } from "./gm-console.js";
 import { Renderer } from "./renderer.js";
@@ -212,7 +213,7 @@ async function start() {
   }
 
   function openShowcaseDetails(entry: ShowcaseEntry) {
-    renderIndividual(showcaseDetails, entry);
+    renderIndividual(config, sprites, showcaseDetails, entry);
     showcaseCode.value = encodeArenaEntry(world, entry.id) ?? "";
     showcaseShare.hidden = !showcaseCode.value;
     showcaseCopy.textContent = "复制对战码";
@@ -244,55 +245,6 @@ async function start() {
     historyList.tabIndex = historyList.scrollWidth > historyList.clientWidth ? 0 : -1;
   }
 
-  function renderIndividual(container: HTMLElement, individual: Omit<ShowcaseEntry, "id" | "history">) {
-    const form = config.forms.get(individual.formId);
-    const identity = text("div", "", "identity");
-    const screen = text("span", "", "profile-screen");
-    screen.append(sprites.portrait(individual.frame, form, "", "icon"));
-    const name = document.createElement("div");
-    const attribute = form?.attribute ? config.settings.combat.attributes[form.attribute].label :
-      form?.dp === null ? "自然成长" : "";
-    const metadata = [form?.stageName ?? individual.stageName, attribute].filter(Boolean).join(" · ");
-    name.append(text("strong", individual.name), text("span", metadata, "form-meta"));
-    if (form?.dp != null) name.append(text("span", `基础 DP ${formatData(form.dp)}`, "form-meta"));
-    identity.append(screen, name);
-
-    const stats = document.createElement("dl");
-    stats.className = "form-stats";
-    const [dpValue, dataValue] = ["战斗 DP", "数码资料"].map(label => {
-      const item = document.createElement("div");
-      const value = document.createElement("dd");
-      item.append(text("dt", label), value);
-      stats.append(item);
-      return value;
-    });
-
-    const skills = text("section", "", "individual-skills");
-    skills.append(text("h3", "技能"));
-    if (form?.skills.length) {
-      const list = document.createElement("ul");
-      list.append(...form.skills.map(skill => text("li", skill.name)));
-      skills.append(list);
-    } else {
-      skills.append(text("p", "暂无技能记录。", "muted"));
-    }
-    container.replaceChildren(identity, stats, skills);
-    let lastDp: number | null | undefined;
-    let lastData: number | undefined;
-    function updateStats(dp: number | null, data: number) {
-      if (dp !== lastDp) {
-        dpValue.textContent = dp === null ? "—" : formatData(dp);
-        lastDp = dp;
-      }
-      if (data !== lastData) {
-        dataValue.textContent = formatData(data);
-        lastData = data;
-      }
-    }
-    updateStats(individual.dp, individual.data);
-    return updateStats;
-  }
-
   function updateInspection() {
     if (selected === undefined) return;
     const entity = world.state.entities.find(body => body.id === selected);
@@ -306,24 +258,7 @@ async function start() {
     renderInspection(entity);
     inspectionPopup.hidden = false;
     if (newIndividual) inspectionPopup.scrollTop = 0;
-    const margin = 12;
-    const gap = 10;
-    const width = inspectionPopup.offsetWidth;
-    const height = inspectionPopup.offsetHeight;
-    let x = anchor.right + gap;
-    let y = (anchor.top + anchor.bottom - height) / 2;
-    if (x + width > clientWidth - margin) {
-      x = anchor.left - gap - width;
-      if (x < margin) {
-        x = (anchor.left + anchor.right - width) / 2;
-        const below = anchor.bottom + gap;
-        const above = anchor.top - gap;
-        y = below + height <= clientHeight - margin || clientHeight - below >= above ? below : above - height;
-      }
-    }
-    x = clamp(x, margin, Math.max(margin, clientWidth - width - margin));
-    y = clamp(y, margin, Math.max(margin, clientHeight - height - margin));
-    inspectionPopup.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    positionInspection(inspectionPopup, anchor);
   }
 
   function closeInspection() {
@@ -351,7 +286,7 @@ async function start() {
     const previousEvolution = inspectionView?.evolution;
     if (!sameIndividual || inspectionView?.formId !== form.id) {
       const evolution = document.createElement("div");
-      const updateStats = renderIndividual(inspection, {
+      const updateStats = renderIndividual(config, sprites, inspection, {
         formId: form.id, name: form.name, frame: form.frames[0], stageName: form.stageName,
         dp: world.combatDp(entity), data: entity.data
       });
@@ -770,7 +705,7 @@ async function start() {
       if (!event.isTrusted) return;
       sound.unlock();
       const control = (event.target as Element | null)?.closest?.("button, summary");
-      if (!control || control.matches(":disabled, [role='tab'], #spawn, #drop-meat, #pause, #recycle-creature")) return;
+      if (!control || control.matches(":disabled, [role='tab'], .field-modes button, #spawn, #drop-meat, #pause, #recycle-creature")) return;
       sound.play("click");
     }, true);
     doc.addEventListener("pointerdown", event => {

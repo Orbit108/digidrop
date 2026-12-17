@@ -7,6 +7,7 @@
   <title>数码放置牧场</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./items/energy-egg.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./arena.css">
   <script type="module" src="./js/main.js"></script>
 </head>
 <body>
@@ -23,14 +24,35 @@
     <div id="notice" role="status" hidden></div>
     <div class="habitat-layout">
     <div class="habitat-column">
-        <section id="habitat" class="play" aria-labelledby="field-title">
+        <section id="habitat" class="play" aria-labelledby="pasture-switch">
           <div class="shell-edge shell-edge-top" aria-hidden="true">
             <div class="shell-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <span class="shell-lens"></span>
             <span class="shell-crown"></span>
           </div>
           <div class="field-heading">
-            <div id="field-title" class="field-label"><span aria-hidden="true"></span><strong id="field-name">数码牧场</strong></div>
+            <div class="field-modes" role="group" aria-label="场景切换">
+              <button id="pasture-switch" type="button" aria-label="数码牧场" aria-controls="viewport" aria-pressed="true" disabled>
+                <svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
+                  <path fill="#32998b" d="M2 4h5v1h2v2h2V4h2V3h5v4h-2v2h-5v5H9v-4H5V9H3V7H2z"/>
+                  <path fill="#80f7cf" d="M2 4h5v1h2v3H5V7H3V6H2zm9 3V4h2V3h5v2h-2v1h-2v1z"/>
+                  <path fill="#d1fff0" d="M2 4h4v1H2zm11-1h5v1h-5z"/>
+                  <path fill="#387f80" d="M1 13h18v3h-3v2H4v-2H1z"/>
+                  <path fill="#8af6dc" d="M1 13h3v-1h3v-1h2v2h2v-2h2v1h3v1h3v2H1z"/>
+                  <path fill="#205151" d="M5 15h2v2H5zm7 0h3v1h-3z"/>
+                </svg>
+                <span><span class="mode-prefix">数码</span>牧场</span>
+              </button>
+              <button id="arena-switch" type="button" aria-label="生存角斗场" aria-controls="arena-panel" aria-pressed="false" disabled>
+                <svg aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
+                  <path fill="#d58b3c" fill-rule="evenodd" d="M1 4h18v5h-1v2h-3v1H5v-1H2V9H1zm2 2v3h2V6zm12 0v3h2V6z"/>
+                  <path fill="#ffc864" d="M4 2h12v7h-1v2h-2v2h-2v3h4v2H5v-2h4v-3H7v-2H5V9H4z"/>
+                  <path fill="#fff0aa" d="M4 2h12v2H4zm2 3h2v4H6zm-1 11h7v1H5z"/>
+                  <path fill="#b96832" d="M14 4h2v5h-1v2h-2v2H9v-1h2v-2h2V8h1zM9 13h2v2H9zM5 18h10v1H5z"/>
+                </svg>
+                <span><span class="mode-prefix">生存</span>角斗场</span>
+              </button>
+            </div>
             <button id="volume-button" type="button" popovertarget="volume-panel" aria-label="音量设置" title="音量设置">
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -47,10 +69,14 @@
               <output for="effects-volume" id="effects-value"></output>
             </div>
             <div id="field-status" class="field-status mono">
-              <span id="population"><span class="field-number" id="creature-count">—</span> 只数码兽 · <span class="field-number" id="egg-count">—</span> 枚蛋</span>
+              <span id="population"><span class="field-number" id="creature-count">—</span> 只<span class="count-detail">数码兽 · </span><span class="field-number" id="egg-count">—</span> <span class="count-detail">枚</span>蛋</span>
               <span id="capacity" title="场上的数码兽和待孵化的数码蛋">容量 <span class="field-number" id="used-capacity">—</span>/<span id="total-capacity">—</span></span>
             </div>
-            <button id="arena-switch" type="button" class="subtle" aria-controls="arena-panel" aria-expanded="false" disabled>角斗场</button>
+            <div id="arena-meter" class="mono">
+              <span id="arena-count"></span>
+              <span id="arena-lights" aria-hidden="true"></span>
+              <span id="arena-time" hidden></span>
+            </div>
           </div>
           <div class="viewport" id="viewport">
             <canvas id="field" aria-label="点击空地投放数码蛋，点击个体查看资料"></canvas>
@@ -112,35 +138,57 @@
           <section id="arena-panel" aria-label="生存角斗场" hidden>
             <div class="viewport arena-viewport">
               <canvas id="arena-field" aria-label="生存角斗场擂台"></canvas>
-              <div id="arena-meter" class="mono"></div>
+              <div class="stand-lights" aria-hidden="true"></div>
+              <div class="stand-lights" aria-hidden="true"></div>
+              <div id="arena-lobby">
+                <h2>
+                  <svg aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">
+                    <g id="arena-blade">
+                      <path fill="#96b9c2" d="M2 2h6l16 16-6 6L2 8z"/>
+                      <path fill="#edffff" d="M2 2h6l15 15-3 3z"/>
+                      <path fill="#794d2c" d="M19 23l4-4 8 8-4 4z"/>
+                      <path fill="#ffbe59" d="M15 24l9-9 3 3-9 9zm10 4 3-3 3 3-3 3z"/>
+                      <path fill="#fff1b0" d="M15 24l9-9 1 1-9 9z"/>
+                    </g>
+                    <use href="#arena-blade" transform="translate(32) scale(-1 1)"/>
+                  </svg>
+                  生存角斗场
+                </h2>
+                <ul id="arena-entries" aria-label="参赛席位"></ul>
+                <p id="arena-hint"></p>
+              </div>
+              <p id="arena-status" role="status"></p>
             </div>
             <div class="arena-console">
               <div id="arena-setup">
-                <div class="arena-row">
-                  <select id="arena-source" aria-label="选择展示栏个体"></select>
-                  <button id="arena-add" type="button">加入阵容</button>
+                <div class="arena-channel">
+                  <label for="arena-source">展示栏报名</label>
+                  <div class="arena-row">
+                    <select id="arena-source" aria-label="选择展示栏个体"></select>
+                    <button id="arena-add" type="button">加入阵容</button>
+                  </div>
                 </div>
-                <form id="arena-import" class="arena-row">
-                  <input id="arena-input" type="text" aria-label="对战码或比赛码" placeholder="粘贴对战码或比赛码" autocomplete="off" spellcheck="false" required>
-                  <button type="submit">导入</button>
+                <form id="arena-import" class="arena-channel">
+                  <label for="arena-input">对战码 / 比赛码</label>
+                  <div class="arena-row">
+                    <input id="arena-input" type="text" placeholder="粘贴对战码或比赛码" autocomplete="off" spellcheck="false" required>
+                    <button type="submit">导入</button>
+                  </div>
                 </form>
-                <ul id="arena-entries" aria-label="已加入的参赛数码兽"></ul>
-                <div class="arena-row arena-actions">
-                  <button id="arena-start" type="button" disabled>开始比赛</button>
-                </div>
+                <button id="arena-start" type="button" disabled>开始比赛</button>
               </div>
               <div id="arena-running" hidden>
                 <ul id="arena-fighters" aria-label="擂台参赛席"></ul>
-                <div class="arena-row arena-actions">
+                <div id="arena-output" class="arena-row" hidden>
+                  <input id="arena-code" type="text" aria-label="生成的比赛码" readonly>
+                  <button id="arena-copy" type="button" aria-live="polite">复制</button>
+                  <button id="arena-close-code" type="button" aria-label="关闭比赛码">×</button>
+                </div>
+                <div class="arena-actions">
                   <button id="arena-return" type="button" class="subtle">返回阵容</button>
-                  <button id="arena-share" type="button">生成比赛码</button>
+                  <button id="arena-share" type="button" aria-controls="arena-output" aria-expanded="false">生成比赛码</button>
                 </div>
               </div>
-              <div id="arena-output" class="arena-row" hidden>
-                <input id="arena-code" type="text" aria-label="生成的比赛码" readonly>
-                <button id="arena-copy" type="button" class="subtle">复制</button>
-              </div>
-              <p id="arena-status" class="mono" role="status"></p>
             </div>
           </section>
           <div class="shell-edge shell-edge-bottom" aria-hidden="true">
@@ -174,7 +222,15 @@
       <span id="saved" class="mono">本地存档</span>
     </footer>
   </main>
-  <section id="inspection-popup" aria-labelledby="inspection-title" hidden>
+  <section id="arena-inspection" class="individual-popup" popover aria-labelledby="arena-inspection-title" role="dialog">
+    <div class="inspection-heading history-heading">
+      <h2 id="arena-inspection-title">个体资料</h2>
+      <span id="arena-fighter-state" class="mono"></span>
+      <button type="button" class="subtle" popovertarget="arena-inspection" popovertargetaction="hide" aria-label="关闭个体资料">×</button>
+    </div>
+    <div id="arena-individual" class="history-body"></div>
+  </section>
+  <section id="inspection-popup" class="individual-popup" aria-labelledby="inspection-title" hidden>
     <div class="inspection-heading">
       <h2 id="inspection-title">个体资料</h2>
       <button id="recycle-creature" type="button" aria-label="回收数码兽" title="回收数码兽" aria-controls="recycle-dialog" hidden>

@@ -63,7 +63,11 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
       doc.body.className = "floating-field";
       const panel = field.cloneNode(false) as HTMLElement;
       const heading = field.querySelector(".field-heading")!.cloneNode(true) as HTMLElement;
-      heading.querySelector("#arena-switch")?.remove();
+      const title = doc.createElement("strong");
+      title.textContent = heading.querySelector("#pasture-switch")!.getAttribute("aria-label");
+      heading.querySelector(".field-modes")!.replaceWith(title);
+      panel.removeAttribute("aria-labelledby");
+      panel.setAttribute("aria-label", title.textContent!);
       delete panel.dataset.mode;
       setDetached(true);
       panel.append(heading, viewport, field.querySelector(".controls")!.cloneNode(true));

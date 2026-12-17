@@ -93,6 +93,7 @@ export interface Settings {
     spriteSize: number; spriteSourceFacing: "left" | "right"; spriteVisibleSizeByStage: Record<string, number>;
     animationSeconds: number; effectSeconds: number; energyToastSeconds: number; recentEvents: number; eggColors: string[];
     effects: { lootSeconds: number; deathSeconds: number; rebirthSeconds: number;
+      arena: { triangleSeconds: number; standSweepSeconds: number };
       jogress: { riseHeight: number; orbitTurns: number; riseShare: number; burstShare: number; endScale: number; fallSeconds: number } };
   };
 }
@@ -222,6 +223,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     || !positive(presentation.animationSeconds) || !positive(presentation.effectSeconds) || !positive(presentation.energyToastSeconds)
     || !count(presentation.recentEvents) || !presentation.eggColors.length
     || !positive(presentation.effects?.lootSeconds) || !positive(presentation.effects?.deathSeconds)
+    || !positive(presentation.effects?.arena?.triangleSeconds) || !positive(presentation.effects.arena.standSweepSeconds)
     || !positive(presentation.effects?.rebirthSeconds) || !positive(presentation.effects.jogress?.riseHeight)
     || !positive(presentation.effects.jogress?.orbitTurns) || !positive(presentation.effects.jogress?.fallSeconds)) invalid("presentation");
   const { riseShare, burstShare, endScale } = presentation.effects.jogress;

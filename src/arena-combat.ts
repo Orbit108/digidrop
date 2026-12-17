@@ -89,7 +89,7 @@ export class ArenaCombat {
       const origin = skill.type === "nova" ? c : destination(c);
       const side = Math.sin(direction(c, victim) - angle);
       const escape = radial ? direction(origin, victim) : angle + (side > 0 ? 1 : -1) * Math.PI / 2;
-      victim.dodge = { start: m.tick + delay, end: m.tick + delay + m.ticks(arena.dodgeSeconds), angle: escape };
+      victim.dodge = { start: m.tick + delay, end: m.tick + delay + m.ticks(arena.dodgeSeconds), angle: escape, threat: c };
       victim.dodgeReady = victim.dodge.start + m.ticks(arena.dodgeCooldown);
     }
   }

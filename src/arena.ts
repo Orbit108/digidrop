@@ -21,7 +21,7 @@ export interface ArenaFighter extends ArenaSeat {
   tactic: string;
   cast?: Cast; lastCast?: Cast;
   recoverUntil: number; hitTick: number; dodgeReady: number; slowUntil: number;
-  dodge?: { start: number; end: number; angle: number };
+  dodge?: { start: number; end: number; angle: number; threat: Cast };
   push?: { angle: number; speed: number; until: number };
   burn?: { source: number; damage: number; next: number; end: number };
   opponentSlot?: number;
@@ -157,7 +157,7 @@ export class ArenaMatch {
     });
   }
 
-  inside(point: ArenaFighter | ArenaItem, ring: ArenaMatch["ring"]) {
+  inside(point: Position, ring: ArenaMatch["ring"]) {
     return point.x >= ring.left && point.x <= ring.right && point.y >= ring.top && point.y <= ring.bottom;
   }
 

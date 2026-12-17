@@ -5,9 +5,10 @@ import { ARENA_SEATS, ArenaMatch, arenaEntry, prepareArenaBattle } from "../dist
 import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry } from "../dist/js/arena-code.js";
 import { World } from "../dist/js/world.js";
 import { createConfig } from "../dist/js/config.js";
-import { arenaPosition } from "../dist/js/arena-view.js";
+import { arenaPosition, hazardPhase, pickArenaFighter } from "../dist/js/arena-view.js";
+import { arenaShowcaseChoices } from "../dist/js/arena-ui.js";
 import { withArenaSkills } from "../dist/js/arena-skills.js";
-import { damageMultiplier } from "../dist/js/arena-combat.js";
+import { damageMultiplier, inArea } from "../dist/js/arena-combat.js";
 import { SimulationClock } from "../dist/js/simulation-clock.js";
 
 const [settings, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(async file =>
@@ -16,6 +17,40 @@ const configure = (game = settings, effectTable = effects) => withArenaSkills(cr
 const config = configure();
 const first = arenaEntry(config, "War Greymon", 1010, 4001);
 const second = arenaEntry(config, "Metal Garurumon", 3011, 5900);
+
+test("角斗场点选按画面层级、镜像与透明像素区分同形态选手", () => {
+  const match = new ArenaMatch(config, prepareArenaBattle(config, [first, first], 42));
+  const [back, front] = match.fighters;
+  const sprites = { hasVisiblePixel: (image, u, v) => image === "back" || (u < .5 && v < .5) };
+  const rear = { fighter: back, image: "back", x: 100, y: 200, width: 60, height: 40, mirror: 1 };
+  const top = { ...rear, fighter: front, image: "top", mirror: -1 };
+  const targets = [rear, top];
+  assert.equal(pickArenaFighter(targets, sprites, 110, 190), front);
+  assert.equal(pickArenaFighter(targets, sprites, 90, 190), back);
+  assert.equal(pickArenaFighter(targets, sprites, 110, 210, 8), back);
+  assert.equal(pickArenaFighter([top], sprites, 90, 190), undefined);
+  assert.equal(pickArenaFighter([top], sprites, 134, 190, 8), front);
+  assert.equal(pickArenaFighter(targets, sprites, 150, 200, 8), undefined);
+});
+
+test("数码危机跟随对局缩圈时机，按配置依次点亮三角，重新开赛恢复静态", () => {
+  const game = structuredClone(settings);
+  game.arena.shrinkSeconds = 12;
+  game.presentation.effects.arena.triangleSeconds = .5;
+  const custom = configure(game);
+  const battle = prepareArenaBattle(custom, [first], 42);
+  const match = new ArenaMatch(custom, battle);
+  const start = game.arena.shrinkSeconds * match.tickRate;
+  match.tick = start - 1;
+  assert.equal(hazardPhase(match), undefined);
+  for (let i = 0; i < 7; i++) {
+    match.tick = start + i * match.tickRate / 2;
+    assert.equal(hazardPhase(match), i % 3);
+  }
+  assert.equal(hazardPhase(new ArenaMatch(custom, battle)), undefined);
+  game.presentation.effects.arena.triangleSeconds = 0;
+  assert.throws(() => configure(game), /presentation/);
+});
 
 function duel(n = 2) {
   const match = new ArenaMatch(config, prepareArenaBattle(config, [first, second], 0));
@@ -82,6 +117,18 @@ test("十类技能命中静止目标，连发和吐息分段结算，突进不�
   }
 });
 
+test("突进锁定近处目标仍冲满射程，并命中路径末端的对手", () => {
+  const m = duel(3), [a, near, far] = m.fighters;
+  const skill = sample("dash");
+  far.x = a.x + skill.range;
+  near.recoverUntil = far.recoverUntil = 999;
+  m.combat.start(a, near, skill);
+  const cast = a.cast;
+  while (m.tick < cast.end) m.step();
+  assert.equal(a.x, cast.x + skill.range);
+  assert.ok(near.data < 4000 && far.data < 4000);
+});
+
 test("锁定后离开预警区域可躲开，光束可贯穿而飞行弹命中首个目标即消失", () => {
   for (const type of Object.keys(types)) {
     const m = duel(), [a,b] = m.fighters;
@@ -133,6 +180,57 @@ test("侧移遵循反应时间和冷却，躲避时不免疫其他伤害", () =>
   assert.equal(b.dodge, undefined);
   m.combat.start(c,b,sample("beam"));
   assert.equal(b.dodge, undefined);
+});
+
+function dodgeDuel() {
+  const game = structuredClone(settings);
+  game.arena.dodgeChance = 1;
+  game.arena.reactionSeconds = [.2, .2];
+  const custom = configure(game);
+  const m = new ArenaMatch(custom, prepareArenaBattle(custom, [first], 1));
+  m.fighters.forEach((f, i) => Object.assign(f, {
+    x: 300 + i * 60, y: 273, data: i < 2 ? 4000 : 0, cooldownUntil: 999, meleeOnly: true
+  }));
+  m.fighters[1].vx = 3;
+  return m;
+}
+
+test("闪避后不会在落点攻击或蓄力弹爆炸前折返危险区", () => {
+  for (const type of ["targetArea", "chargedProjectile"]) {
+    const m = dodgeDuel(), [a, b] = m.fighters;
+    m.combat.start(a, b, sample(type));
+    const cast = a.cast, end = b.dodge.end;
+    let clear = false;
+    while (a.cast || m.combat.shots.some(shot => shot.cast === cast)) {
+      m.step();
+      if (m.tick < end - 1) continue;
+      const inside = inArea(cast, b, settings.movement.bodyRadius);
+      if (clear) assert.equal(inside, false, type);
+      if (!inside) clear = true;
+    }
+    assert.ok(clear, type);
+    assert.equal(b.data, 4000, type);
+    m.step();
+    assert.ok(!b.dodge);
+  }
+});
+
+test("落点里刷出肉时先避让，攻击结束后再回去拾取", () => {
+  const m = dodgeDuel(), [a, b] = m.fighters;
+  const meat = { kind: "meat", x: b.x, y: b.y, expiresAt: 999 };
+  m.combat.start(a, b, { ...sample("targetArea"), windup: 2 });
+  a.recoverUntil = 999;
+  const cast = a.cast;
+  while (a.cast) {
+    m.step();
+    const inside = inArea(cast, b, settings.movement.bodyRadius);
+    if (m.items.includes(meat)) assert.equal(inside, false);
+    else if (!inside) m.items.push(meat);
+  }
+  assert.ok(m.items.includes(meat));
+  assert.equal(b.data, 4000);
+  for (let i = 0; i < m.tickRate * 3 && m.items.includes(meat); i++) m.step();
+  assert.equal(b.data, 4000 + settings.food.data);
 });
 
 test("DP倍率封顶，属性克制、自由和可变种独立结算", () => {
@@ -225,6 +323,31 @@ test("仅展示栏个体可报名或生成对战码，同形态按个体读取",
   assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, a.id)).entry, first);
   assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, b.id)).entry,
     { formId: first.formId, growthDp: 382, data: 5522 });
+});
+
+test("展示栏可连续报名同阶个体，移除后可重选，满员后停止报名", () => {
+  const world = new World(config, 13);
+  const ids = ["Magnamon", "Nidhoggmon", "Magnamon", ...Array(6).fill(first.formId), "Examon"].map(formId => {
+    const fighter = world.addDigimon(formId, 5000);
+    assert.ok(world.retire(fighter.id));
+    return fighter.id;
+  });
+  const players = [];
+  const choices = () => arenaShowcaseChoices(world, players).map(item => item.id);
+  assert.deepEqual(choices(), ids);
+  for (const id of ids.slice(0, ARENA_SEATS)) {
+    assert.equal(choices()[0], id);
+    players.push({ entry: showcaseArenaEntry(world, id), showcaseId: id });
+    assert.ok(!choices().includes(id));
+    assert.ok(!choices().includes(ids.at(-1)));
+  }
+  assert.deepEqual(choices(), []);
+  players.splice(1, 1);
+  assert.deepEqual(choices(), [ids[1], ids[8]]);
+  players.splice(0, players.length, { entry: first });
+  assert.deepEqual(choices(), ids.slice(0, -1));
+  players.pop();
+  assert.deepEqual(choices(), ids);
 });
 
 test("对战码和比赛码可以往返传输，拒绝无法确认来源的旧个人码", () => {

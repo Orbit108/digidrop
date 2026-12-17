@@ -156,6 +156,7 @@
     "spriteSize": 84, "spriteSourceFacing": "left", "spriteVisibleSizeByStage": { "1": 24, "2": 29 },
     "animationSeconds": 0.27, "effectSeconds": 0.65, "energyToastSeconds": 3,
     "effects": { "lootSeconds": 0.62, "deathSeconds": 0.72, "rebirthSeconds": 0.95,
+      "arena": { "triangleSeconds": 0.4, "standSweepSeconds": 3.6 },
       "jogress": { "riseHeight": 112, "orbitTurns": 2, "riseShare": 0.6, "burstShare": 0.12, "endScale": 0.26, "fallSeconds": 0.8 } },
     "recentEvents": 12, "eggColors": ["#83f7bd", "#85c9ff", "#ffb486", "#eab5ff"]
   }
