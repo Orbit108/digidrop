@@ -1,7 +1,8 @@
 import type { Form, GameConfig, SoundCue } from "./config.js";
 
 const kinds = ["strike", "slash", "dash", "projectile", "chargedProjectile", "beam", "breath", "volley", "targetArea", "nova"] as const;
-const effects = ["gaia", "tornado", "starfall", "blizzard", "tyrant", "cannon", "claws", "quake"] as const;
+const effects = ["gaia", "tornado", "starfall", "blizzard", "tyrant", "cannon", "claws", "quake",
+  "accelKick", "criticalKick", "blitzKick"] as const;
 type Kind = typeof kinds[number];
 interface Template {
   label: string;
@@ -25,8 +26,17 @@ interface Element {
   status?: "burn" | "slow" | "push" | "drain";
 }
 interface Mapping { type: Kind; element: string }
-export type SkillOverride = Partial<Template & Mapping> & { effect?: typeof effects[number] };
-export type ArenaSkill = Template & Mapping & Element & { name: string; effect?: SkillOverride["effect"] };
+interface Special {
+  effect?: typeof effects[number];
+  interrupt?: boolean;
+  idleChargeDrain?: number;
+  backstep?: number;
+  pierceBodies?: number;
+  refundOnHit?: number;
+  launch?: { distance: number; seconds: number; stunSeconds: number; impactRatio: number };
+}
+export type SkillOverride = Partial<Template & Mapping> & Special;
+export type ArenaSkill = Template & Mapping & Element & Special & { name: string };
 export type SkillTypes = Record<Kind, Partial<Template>>;
 export interface SkillEffects {
   fx: Record<string, Mapping>;
@@ -59,6 +69,16 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
       || (["dash", "projectile", "chargedProjectile", "volley"].includes(type) && !speed)
       || (["slash", "breath"].includes(type) ? !angle || angle > 360 : !radius)
       || cooldown <= recovery + (count - 1) * interval) return invalid(path);
+    const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch } = result;
+    if ((interrupt !== undefined && typeof interrupt !== "boolean")
+      || (result.backstep !== undefined && (type !== "dash" || !positive(result.backstep)))
+      || (idleChargeDrain !== undefined && (!positive(idleChargeDrain) || idleChargeDrain > 1))
+      || (refundOnHit !== undefined && (type !== "dash" || !positive(refundOnHit) || refundOnHit > 1))
+      || (pierceBodies !== undefined && (type !== "dash" || launch || !positive(pierceBodies)))
+      || (launch !== undefined && (type !== "dash" || !launch
+        || ![launch.distance, launch.seconds, launch.stunSeconds, launch.impactRatio].every(positive)))) {
+      return invalid(path);
+    }
     if (form.skills.length === 1) result.damage = Math.round(damage * (1 + config.settings.arena.singleSkillBonus));
     return result;
   };

@@ -88,6 +88,11 @@ export function act(m: ArenaMatch, f: ArenaFighter, alive: ArenaFighter[], ring:
   f.previousX = f.x;
   f.previousY = f.y;
   if (f.push && f.push.until < m.tick) f.push = undefined;
+  if (f.push?.collision) {
+    m.advanceLaunch(f, alive);
+    return;
+  }
+  if (f.stunUntil > m.tick) return;
   if (f.dodge && f.dodge.end <= m.tick && (!m.inside(f, ring) || !threatActive(m, f, f.dodge.threat))) {
     f.dodge = undefined;
   }

@@ -254,7 +254,14 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
   function fighterRow(fighter: ArenaFighter) {
     sprites.preload(fighter.form);
     const row = document.createElement("li");
-    row.title = fighter.skills.map(s => s.name + " · " + s.label + " · 冷却 " + s.cooldown + " 秒").join("\n");
+    row.title = fighter.skills.map(s => {
+      const effect = s.refundOnHit ? "命中回充至 " + Math.round(s.refundOnHit * 100) + "%"
+        : s.launch ? "击退，撞墙时目标、撞人时双方受到 " + Math.round(s.launch.impactRatio * 100)
+          + "% 撞击伤害并眩晕 " + s.launch.stunSeconds + " 秒" : s.label;
+      const travel = s.backstep ? " · 后跳 " + s.backstep + " 再突进" : s.pierceBodies ? " · 穿过 " + s.pierceBodies + " 个身位" : "";
+      const drain = s.idleChargeDrain ? " · 未施法时扣除 " + Math.round(s.idleChargeDrain * 100) + "% 技能条" : "";
+      return s.name + " · " + effect + travel + drain + " · " + (s.refundOnHit ? "基础" : "") + "冷却 " + s.cooldown + " 秒";
+    }).join("\n");
     row.toggleAttribute("data-player", !fighter.bot);
     const portrait = sprites.portrait(fighter.form.frames[0], fighter.form, fighter.form.name, "icon");
     const bar = document.createElement("progress");

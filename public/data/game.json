@@ -14,6 +14,7 @@
     "lootRatio": 0.25, "dpScale": 5000, "maxDpSwing": 0.25, "damageVariance": 0.05,
     "advantage": 1.15, "disadvantage": 0.9, "freeAttack": 1.05, "freeDefense": 1.1,
     "secondaryDamage": 0.45, "heavyDamage": 800, "meleeGuard": 0.17, "singleSkillBonus": 0.045,
+    "interruptedCostRatio": 0.5,
     "burnSeconds": 3, "burnRatio": 0.12, "slowSeconds": 2, "slowRatio": 0.3, "drainRatio": 0.4,
     "pushSeconds": 0.15, "pushSpeed": 135, "windForce": 2,
     "reactionSeconds": [0.2, 0.5], "dodgeChance": 0.35, "dodgeCooldown": 3,

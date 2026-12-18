@@ -58,6 +58,7 @@ export interface Settings {
     lootRatio: number; dpScale: number; maxDpSwing: number; damageVariance: number;
     advantage: number; disadvantage: number; freeAttack: number; freeDefense: number;
     secondaryDamage: number; heavyDamage: number; meleeGuard: number; singleSkillBonus: number;
+    interruptedCostRatio: number;
     burnSeconds: number; burnRatio: number; slowSeconds: number; slowRatio: number; drainRatio: number;
     pushSeconds: number; pushSpeed: number; windForce: number;
     reactionSeconds: [number, number]; dodgeChance: number; dodgeCooldown: number;
@@ -177,7 +178,8 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     arena.heavyDamage, arena.dpScale, arena.proteinDp, arena.zoneDamagePerSecond].every(value => count(value) && positive(value))
     || arena.startingDataMin > arena.dataCap
     || ![arena.baseDpWeight, arena.lootRatio, arena.secondaryDamage, arena.drainRatio, arena.burnRatio, arena.slowRatio,
-      arena.dodgeChance, arena.rangedSpacing, arena.maxDpSwing, arena.damageVariance, arena.meleeGuard, arena.singleSkillBonus]
+      arena.dodgeChance, arena.rangedSpacing, arena.maxDpSwing, arena.damageVariance, arena.meleeGuard, arena.singleSkillBonus,
+      arena.interruptedCostRatio]
       .every(value => Number.isFinite(value) && value >= 0 && value <= 1)
     || !spawnRange(arena.reactionSeconds) || !spawnRange(arena.openingSeconds)
     || ![arena.advantage, arena.disadvantage, arena.freeAttack, arena.freeDefense, arena.burnSeconds,

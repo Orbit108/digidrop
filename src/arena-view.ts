@@ -1,6 +1,7 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, arenaFloor, type ArenaFighter, type ArenaMatch } from "./arena.js";
 import { spriteMirror, type SpriteAssets } from "./sprites.js";
-import { drawCombat, drawFighterAura, drawWarnings } from "./arena-effects.js";
+import { drawCombat, drawFighterAura, drawKickTrail, drawWarnings } from "./arena-effects.js";
+import { skillProgress } from "./arena-combat.js";
 
 export const ARENA_SPRITE_SIZE = 74;
 
@@ -258,12 +259,22 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
     ctx.fill();
     const index = arenaFrame(match, fighter);
     const image = sprites.image(form.frames[index]);
+    const cast = fighter.cast;
+    let rise = cast?.skill.effect === "gaia" ? 10 * (time - cast.start) / (cast.release - cast.start) : 0;
+    if (!reducedMotion && cast?.skill.effect?.endsWith("Kick")) {
+      const landing = cast.backstep ? cast.release - 1 : cast.start;
+      if (time < landing) {
+        const p = Math.max(0, (time - cast.start) / (landing - cast.start));
+        rise = 4 * p * (1 - p) * 30;
+      } else {
+        rise = Math.sin((time - landing) / (cast.end - landing) * Math.PI) * 18;
+      }
+    }
     if (image.complete && image.naturalWidth) {
       const size = ARENA_SPRITE_SIZE / Math.max(image.naturalWidth, image.naturalHeight);
       const w = image.naturalWidth * size, h = image.naturalHeight * size;
+      if (cast?.skill.effect?.endsWith("Kick")) drawKickTrail(ctx, cast, time, x, y, rise);
       ctx.save();
-      const cast = fighter.cast;
-      const rise = cast?.skill.effect === "gaia" ? 10 * (time - cast.start) / (cast.release - cast.start) : 0;
       const mirror = spriteMirror(fighter.facing, presentation.spriteSourceFacing);
       targets.push({ fighter, image, x: x + shakeX, y: y - rise - h / 2 + shakeY, width: w, height: h, mirror });
       ctx.translate(x, y - rise);
@@ -279,7 +290,7 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
       ctx.drawImage(image, -w / 2, -h, w, h);
       ctx.restore();
     }
-    drawFighterAura(ctx, fighter, time, x, y);
+    drawFighterAura(ctx, fighter, time, x, y - (cast?.backstep ? rise : 0));
   }
   drawCombat(ctx, match, sprites, time);
   for (const { x, y, fighter } of fighters) {
@@ -289,20 +300,21 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
     ctx.fillRect(x - 28, y + 8, 56, 5);
     ctx.fillStyle = color;
     ctx.fillRect(x - 28, y + 8, 56 * fighter.data / dataCap, 5);
-    if (lastCast && !match.winner && fighter.cooldownUntil > time) {
+    if ((lastCast || fighter.chargeReset) && !match.winner && fighter.cooldownUntil > time) {
       ctx.fillStyle = "#0c1a22";
       ctx.fillRect(x - 28, y + 14, 56, 2);
-      ctx.fillStyle = lastCast.skill.color;
-      ctx.fillRect(x - 28, y + 14, 56 * Math.max(0, (time - lastCast.start) / (fighter.cooldownUntil - lastCast.start)), 2);
+      ctx.fillStyle = lastCast?.skill.color ?? color;
+      ctx.fillRect(x - 28, y + 14, 56 * skillProgress(fighter, time, match.tickRate), 2);
     }
-    if (!lastCast || match.winner || time >= lastCast.start + match.tickRate * .7) continue;
+    if (!lastCast || lastCast.cancelled || fighter.stunUntil > time || match.winner || time >= lastCast.start + match.tickRate * .7) continue;
     ctx.fillStyle = "#07151bf5";
     const label = lastCast.skill.name;
     ctx.font = "bold 17px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const labelWidth = Math.min(176, ctx.measureText(label).width + 10);
-    const lift = fighter.cast?.skill.effect === "gaia" ? 50 : 0;
+    const effect = fighter.cast?.skill.effect;
+    const lift = effect === "gaia" ? 50 : fighter.cast?.backstep ? 30 : effect?.endsWith("Kick") ? 18 : 0;
     const top = Math.max(y - 88 - lift, Math.abs(x - ARENA_WIDTH / 2) < 156 ? 49 : 4);
     ctx.fillRect(x - labelWidth / 2, top, labelWidth, 21);
     ctx.fillStyle = lastCast.skill.color;

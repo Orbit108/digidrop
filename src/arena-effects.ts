@@ -76,10 +76,10 @@ function warning(ctx: Context, c: Cast, time: number) {
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
     const width = s.radius + (s.type === "volley" ? Math.tan(s.spread * Math.PI / 360) * s.range : 0);
-    ctx.moveTo(0, -s.radius);
-    ctx.lineTo(s.range, -width);
-    ctx.lineTo(s.range, width);
-    ctx.lineTo(0, s.radius);
+    ctx.moveTo(-(c.backstep ?? 0), -s.radius);
+    ctx.lineTo(c.dashReach ?? s.range, -width);
+    ctx.lineTo(c.dashReach ?? s.range, width);
+    ctx.lineTo(-(c.backstep ?? 0), s.radius);
     ctx.fill(); ctx.stroke();
   }
   ctx.restore();
@@ -179,9 +179,79 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
   }
 }
 
+function lightning(ctx: Context, length: number, phase: number, color: string) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (let i = 1; i < 8; i++) {
+    ctx.lineTo(pixel(length * (i + (i % 2 ? .6 : -.6)) / 8), pixel(Math.sin(i * 13 + phase) * 11));
+  }
+  ctx.lineTo(length, 0);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = "#fffde9";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// Draw behind the sprite and use its interpolated position so a blocked kick stops at contact.
+export function drawKickTrail(ctx: Context, c: Cast, time: number, x: number, y: number, rise: number) {
+  const { color, effect } = c.skill;
+  if (time < c.release) return;
+  const start = c.backstep ? along(c, c.angle, -c.backstep) : c;
+  const length = Math.min(140, Math.hypot(x - start.x, y - start.y));
+  ctx.save();
+  ctx.translate(x, y - 24 - rise);
+  ctx.rotate(c.angle);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  if (effect === "accelKick") {
+    for (let i = -3; i <= 3; i++) {
+      ctx.fillStyle = i % 2 ? color : "#e1ffff";
+      const size = length * (1 - Math.abs(i) * .13);
+      ctx.fillRect(-size, i * 6, size, i === 0 ? 5 : 2);
+    }
+    for (let i = 1; i <= 3; i++) {
+      const dx = -i * length / 4;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dx - 14, -25); ctx.lineTo(dx, 0); ctx.lineTo(dx - 14, 25); ctx.stroke();
+    }
+  } else if (effect === "criticalKick") {
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = side > 0 ? color : "#ffdcf0";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let i = 0; i <= length; i += 3) ctx.lineTo(-i, side * Math.sin(i * .08 + time * .6) * 15);
+      ctx.stroke();
+    }
+  } else if (effect === "blitzKick") {
+    for (let i = -1; i <= 1; i++) {
+      ctx.save(); ctx.rotate(i * .18); lightning(ctx, -length, Math.floor(time) + i, color); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
 export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: number, y: number) {
   ctx.save();
   ctx.translate(x, y - 28);
+  if (f.push?.collision) {
+    ctx.save();
+    ctx.rotate(f.push.angle);
+    ctx.fillStyle = f.push.collision.skill.color;
+    for (let i = -1; i <= 1; i++) ctx.fillRect(-56 + Math.abs(i) * 12, i * 10, 32, 3);
+    ctx.restore();
+  }
+  if (f.stunUntil > time) {
+    for (let i = 0; i < 3; i++) {
+      const a = time * .22 + i * tau / 3;
+      const dx = pixel(Math.cos(a) * 22), dy = pixel(-36 + Math.sin(a) * 6);
+      ctx.fillStyle = "#ffcd39";
+      ctx.fillRect(dx - 6, dy - 2, 12, 4); ctx.fillRect(dx - 2, dy - 6, 4, 12);
+      ctx.fillStyle = "#fffde9"; ctx.fillRect(dx - 2, dy - 2, 4, 4);
+    }
+  }
   if (f.burn || f.slowUntil > time) {
     for (let i = 0; i < 8; i++) {
       const step = (time + i * 13) % 23;
@@ -246,16 +316,42 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
         const progress = age / presentation.effects.lootSeconds;
         if (progress < 1) drawLoot(ctx, e, m.fighters[e.source], progress, e.tick + e.slot);
       }
-      const info = numbers.get(e.slot) ?? { loss: 0, gain: 0, age, at: e };
-      info.age = age;
-      if (e.kind === "damage") info.loss += e.amount!;
-      else info.gain += e.amount!;
-      numbers.set(e.slot, info);
+      if (e.collision) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (.8 - age) * 4);
+        label(ctx, "−" + e.amount, e.x, Math.max(12, e.y - 84 - age * 34), "#ffe16c");
+        ctx.restore();
+      } else {
+        const info = numbers.get(e.slot) ?? { loss: 0, gain: 0, age, at: e };
+        info.age = age;
+        if (e.kind === "damage") info.loss += e.amount!;
+        else info.gain += e.amount!;
+        numbers.set(e.slot, info);
+      }
     }
     ctx.save();
     ctx.translate(e.x, e.y - 24);
-    if (e.kind === "damage" && age < .22) {
+    if (e.kind === "interrupt" || e.kind === "refund" || e.kind === "stun" || e.kind === "chargeLoss") {
+      const color = e.kind === "refund" ? "#ff89b3" : e.kind === "stun" ? "#ffdf62" : "#46efff";
+      ctx.globalAlpha = Math.min(1, (.8 - age) * 3);
+      if (e.kind === "refund" && age < .4) {
+        const p = age / .4;
+        ctx.lineWidth = 4; ctx.strokeStyle = color;
+        ctx.beginPath(); ctx.arc(0, 0, 46 - p * 20, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        sparks(ctx, 1 - p, 58, color);
+      }
+      if (e.kind === "stun" && age < .28) sparks(ctx, age / .28, 65, color, 24);
+      const text = e.kind === "interrupt" ? "打断" : e.kind === "stun" ? "眩晕"
+        : e.kind === "refund" ? "回充 " + e.amount + "%" : "技能 −" + e.amount + "%";
+      label(ctx, text, 0, 54 + age * 18, color);
+    } else if (e.kind === "damage" && age < .22) {
       sparks(ctx, age / .22, 41, e.cast?.skill.color ?? "#ff9354");
+      if (e.cast?.skill.effect === "blitzKick" && !e.collision) {
+        ctx.globalAlpha = 1 - age / .22;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(tau / 6); lightning(ctx, 28 + age * 130, i + Math.floor(time), e.cast.skill.color);
+        }
+      }
       if (e.cast?.skill.effect === "tyrant") {
         ctx.rotate(.77); ctx.fillStyle = "#fff4d3";
         ctx.fillRect(-38, -3, 76, 6); ctx.fillRect(-3, -38, 6, 76);
@@ -263,10 +359,10 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
     } else if (e.kind === "evade" && age < .28) {
       ctx.globalAlpha = 1 - age / .28; ctx.fillStyle = "#aeefff";
       for (let i = -1; i <= 1; i++) ctx.fillRect(-15, i * 9, 38, 2);
-    } else if (e.cast) {
+    } else if (e.cast && (e.kind === "release" || e.kind === "impact")) {
       const s = e.cast.skill;
       const duration = s.type === "breath" ? s.count * s.interval : s.type === "dash" ? s.range / s.speed : .34;
-      if (age < duration && (e.kind === "release" || e.kind === "impact")) burst(ctx, e.cast, age / duration, e.kind === "impact");
+      if (age < duration && !s.effect?.endsWith("Kick") && !e.cast.cancelled) burst(ctx, e.cast, age / duration, e.kind === "impact");
     }
     ctx.restore();
   }

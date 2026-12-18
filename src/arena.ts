@@ -1,5 +1,5 @@
 import { act } from "./arena-ai.js";
-import { ArenaCombat, coordinate, distance as gapBetween, type Cast, type Position } from "./arena-combat.js";
+import { ArenaCombat, along, coordinate, distance as gapBetween, firstContact, type Cast, type Position } from "./arena-combat.js";
 import type { ArenaConfig, ArenaSkill } from "./arena-skills.js";
 import type { Form, GameConfig } from "./config.js";
 
@@ -15,6 +15,7 @@ export interface ArenaFighter extends ArenaSeat {
   slot: number; form: Form; dp: number; x: number; y: number;
   previousX: number; previousY: number;
   facing: number; cooldownUntil: number; proteinUntil: number;
+  chargeReset?: { tick: number; fraction: number; fullTicks: number };
   vx: number; vy: number;
   skills: readonly ArenaSkill[];
   meleeOnly: boolean;
@@ -22,7 +23,8 @@ export interface ArenaFighter extends ArenaSeat {
   cast?: Cast; lastCast?: Cast;
   recoverUntil: number; hitTick: number; dodgeReady: number; slowUntil: number;
   dodge?: { start: number; end: number; angle: number; threat: Cast };
-  push?: { angle: number; speed: number; until: number };
+  stunUntil: number;
+  push?: { angle: number; speed: number; until: number; collision?: Cast };
   burn?: { source: number; damage: number; next: number; end: number };
   opponentSlot?: number;
 }
@@ -117,7 +119,7 @@ export class ArenaMatch {
         ...seat, form, slot, dp: Math.round(baseline + base + growth),
         x, y, previousX: x, previousY: y,
         facing: Math.cos(angle) > 0 ? -1 : 1, cooldownUntil: this.spawnDelay(config.settings.arena.openingSeconds), proteinUntil: 0,
-        vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0,
+        vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0, stunUntil: 0,
         skills, meleeOnly: skills.every(s => ["strike", "slash", "dash", "nova"].includes(s.type)),
         tactic: ["free", "variable"].includes(form.attribute!) ? ["data", "virus", "vaccine"][Math.floor(this.random() * 3)] : form.attribute!
       };
@@ -166,10 +168,32 @@ export class ArenaMatch {
     f.y = coordinate(clamp(point.y, arenaFloor.top, arenaFloor.bottom));
   }
 
+  // Only the physical arena edge blocks movement, not the shrinking zone.
+  distanceToWall(f: Position, angle: number) {
+    const dx = coordinate(Math.cos(angle)), dy = coordinate(Math.sin(angle));
+    return Math.min(
+      dx ? ((dx > 0 ? arenaFloor.right : arenaFloor.left) - f.x) / dx : Infinity,
+      dy ? ((dy > 0 ? arenaFloor.bottom : arenaFloor.top) - f.y) / dy : Infinity);
+  }
+
+  advanceLaunch(f: ArenaFighter, alive: ArenaFighter[]) {
+    const push = f.push!;
+    const cast = push.collision!;
+    const length = push.speed / this.tickRate;
+    const wall = this.distanceToWall(f, push.angle);
+    const travel = Math.min(wall, length);
+    const contact = firstContact(f, push.angle, travel, this.config.settings.movement.bodyRadius * 2, alive, f.slot, cast.slot);
+    this.position(f, along(f, push.angle, contact?.travel ?? travel));
+    if (contact || wall <= length) {
+      this.combat.collide(cast, f);
+      if (contact) this.combat.collide(cast, contact.victim);
+    } else if (this.tick >= push.until) f.push = undefined;
+  }
+
   private separate(a: ArenaFighter, b: ArenaFighter, dx: number, dy: number, distance: number) {
     // A dash crosses other bodies, but its path still takes and deals hits.
-    if ((a.cast?.skill.type === "dash" && this.tick >= a.cast.release)
-      || (b.cast?.skill.type === "dash" && this.tick >= b.cast.release)) return;
+    if ((a.cast?.skill.type === "dash" && (a.cast.backstep || this.tick >= a.cast.release))
+      || (b.cast?.skill.type === "dash" && (b.cast.backstep || this.tick >= b.cast.release))) return;
     const clearance = this.config.settings.movement.bodyRadius * 1.45;
     if (distance >= clearance) return;
     const push = (clearance - distance) / 2;

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { ARENA_SEATS, ArenaMatch, arenaEntry, prepareArenaBattle } from "../dist/js/arena.js";
+import { ARENA_SEATS, ArenaMatch, arenaEntry, arenaFloor, prepareArenaBattle } from "../dist/js/arena.js";
 import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry } from "../dist/js/arena-code.js";
 import { World } from "../dist/js/world.js";
 import { createConfig } from "../dist/js/config.js";
 import { arenaPosition, hazardPhase, pickArenaFighter } from "../dist/js/arena-view.js";
 import { arenaShowcaseChoices } from "../dist/js/arena-ui.js";
 import { withArenaSkills } from "../dist/js/arena-skills.js";
-import { damageMultiplier, inArea } from "../dist/js/arena-combat.js";
+import { damageMultiplier, inArea, skillProgress } from "../dist/js/arena-combat.js";
 import { SimulationClock } from "../dist/js/simulation-clock.js";
 
 const [settings, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(async file =>
@@ -127,6 +127,276 @@ test("突进锁定近处目标仍冲满射程，并命中路径末端的对手",
   while (m.tick < cast.end) m.step();
   assert.equal(a.x, cast.x + skill.range);
   assert.ok(near.data < 4000 && far.data < 4000);
+});
+
+const justiceKick = arm => config.arenaSkills.get("Justimon: " + arm + " Arm").find(s => s.name === "正义飞踢");
+
+test("加速武装使用青色箭头并击退，电击武装使用黄色电弧并穿透打断", () => {
+  const accel = justiceKick("Accel"), blitz = justiceKick("Blitz");
+  assert.equal(accel.effect, "accelKick");
+  assert.equal(accel.element, "acceleration");
+  assert.ok(accel.launch && !accel.interrupt);
+  assert.equal(blitz.effect, "blitzKick");
+  assert.equal(blitz.element, "lightning");
+  assert.ok(blitz.interrupt && !blitz.launch && !blitz.backstep);
+  assert.ok(!justiceKick("Critical").backstep);
+});
+
+test("加速武装沿锁定方向反向跳 100，贴墙缩短后跳，空踢落点始终相对起跳点前进 200", () => {
+  for (const [start, sign, retreat] of [[300, 1, 100], [590, -1, 100], [arenaFloor.left + 25, 1, 25], [arenaFloor.right, -1, 0]]) {
+    const m = duel(), [a, b] = m.fighters;
+    a.x = start; b.x = start + sign * 180; b.recoverUntil = 999;
+    m.combat.start(a, b, justiceKick("Accel"));
+    const cast = a.cast;
+    b.y = 430;
+    while (m.tick < cast.release - 1) {
+      m.step();
+      assert.ok((a.x - a.previousX) * sign <= 0);
+      assert.equal(a.facing, sign);
+      assert.ok(m.inside(a, arenaFloor));
+    }
+    assert.equal(a.x, start - sign * retreat);
+    while (a.cast) {
+      m.step();
+      assert.ok((a.x - a.previousX) * sign >= 0);
+    }
+    assert.equal(a.x, start + sign * 200);
+    assert.deepEqual(cast.struck, []);
+  }
+});
+
+test("加速武装后跳不命中或推开身后对手，前冲时才在首个对手处停下", () => {
+  const m = duel(3), [a, b, behind] = m.fighters;
+  b.x = 420; behind.x = 260;
+  b.recoverUntil = behind.recoverUntil = 999;
+  m.combat.start(a, b, justiceKick("Accel"));
+  const cast = a.cast;
+  assert.ok(inArea(cast, behind, settings.movement.bodyRadius));
+  while (m.tick < cast.release - 1) m.step();
+  assert.equal(a.x, 200);
+  assert.equal(behind.x, 260);
+  assert.equal(behind.data, 4000);
+  assert.deepEqual(cast.struck, []);
+  while (a.cast) m.step();
+  assert.deepEqual(cast.struck, [behind.slot]);
+  assert.ok(behind.push?.collision);
+  assert.equal(b.data, 4000);
+});
+
+test("电击武装穿透多个敌人，蓄力和未完成的连发各在被打断时消耗半条", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  m.combat.start(b, a, sample("chargedProjectile"));
+  m.combat.start(c, a, { ...sample("volley"), windup: .1, interval: .4 });
+  const charge = b.cast, volley = c.cast;
+  m.combat.start(a, b, justiceKick("Blitz"));
+  const kick = a.cast;
+  while (m.tick < kick.end) m.step();
+  assert.deepEqual(kick.struck, [b.slot, c.slot]);
+  assert.ok(a.x > c.x && charge.cancelled && volley.cancelled);
+  const interrupts = m.combat.events.filter(e => e.kind === "interrupt");
+  assert.equal(interrupts.length, 2);
+  for (const { tick, slot } of interrupts) {
+    const f = m.fighters[slot];
+    assert.equal(f.cooldownUntil, tick + m.ticks(f.lastCast.skill.cooldown / 2));
+    assert.equal(skillProgress(f, tick, m.tickRate), .5);
+    assert.equal(skillProgress(f, (tick + f.cooldownUntil) / 2, m.tickRate), .75);
+    assert.equal(skillProgress(f, f.cooldownUntil, m.tickRate), 1);
+  }
+  assert.ok(!b.cast && !c.cast);
+  assert.ok(m.combat.events.some(e => e.kind === "release" && e.cast === volley));
+  while (m.tick <= charge.release) m.step();
+  assert.ok(!m.combat.events.some(e => e.kind === "release" && e.cast === charge));
+  assert.ok(!m.combat.shots.length);
+});
+
+test("电击飞踢按整条的 25% 扣减冷却进度，最低为零，恢复速度不变", () => {
+  for (const [hitTick, expected] of [[12, 0], [72, .35], [120, .75]]) {
+    const m = duel(), [a, b] = m.fighters;
+    const kick = justiceKick("Blitz");
+    m.combat.start(b, a, { ...sample("strike"), windup: .1, cooldown: 3.9, range: 10, lunge: 0 });
+    a.recoverUntil = b.recoverUntil = 999;
+    while (m.tick < hitTick - m.ticks(kick.windup)) m.step();
+    m.combat.start(a, b, kick);
+    while (m.tick < hitTick) m.step();
+    assert.equal(skillProgress(b, m.tick, m.tickRate), expected);
+    const fullTicks = hitTick === 120 ? m.ticks(3.9) : 120;
+    const until = hitTick + Math.round((1 - expected) * fullTicks);
+    assert.equal(b.cooldownUntil, until);
+    while (a.cast) m.step();
+    assert.equal(b.cooldownUntil, until);
+    const losses = m.combat.events.filter(e => e.kind === "chargeLoss");
+    assert.deepEqual(losses.map(e => e.amount), [hitTick === 12 ? 10 : 25]);
+    assert.ok(skillProgress(b, until - 1, m.tickRate) < 1);
+    assert.equal(skillProgress(b, until, m.tickRate), 1);
+  }
+});
+
+test("电击飞踢逐个判断施法状态，打断不叠加扣条，未出招的目标也会被扣条", () => {
+  const m = duel(4), [a, b, c, d] = m.fighters;
+  m.combat.start(b, a, sample("chargedProjectile"));
+  c.recoverUntil = d.recoverUntil = 999;
+  c.cooldownUntil = 0;
+  d.cooldownUntil = 30;
+  m.combat.start(a, b, justiceKick("Blitz"));
+  while (a.cast) m.step();
+  const events = m.combat.events.filter(e => e.kind === "chargeLoss" || e.kind === "interrupt");
+  assert.deepEqual(events.map(e => [e.slot, e.kind]), [[b.slot, "interrupt"], [c.slot, "chargeLoss"], [d.slot, "chargeLoss"]]);
+  assert.equal(skillProgress(b, events[0].tick, m.tickRate), .5);
+  assert.equal(skillProgress(c, events[1].tick, m.tickRate), .75);
+  assert.equal(skillProgress(d, events[2].tick, m.tickRate), events[2].tick / 30 - .25);
+  assert.equal(d.cooldownUntil, 38);
+});
+
+test("以首个命中点为准，电击武装穿过三个身位、临界武装两个，后续命中不延长", () => {
+  for (const [arm, range, bodies] of [["Blitz", 300, 3], ["Critical", 200, 2]]) {
+    const skill = justiceKick(arm);
+    assert.equal(skill.range, range);
+    for (const gap of [60, range]) {
+      const m = duel(3), [a, b, c] = m.fighters;
+      b.recoverUntil = c.recoverUntil = 999;
+      b.x = a.x + gap;
+      c.x = b.x + 60;
+      const expected = b.x + bodies * 2 * settings.movement.bodyRadius;
+      m.combat.start(a, gap === 60 ? c : b, skill);
+      const cast = a.cast;
+      while (a.cast) m.step();
+      assert.deepEqual(cast.struck, [b.slot, c.slot]);
+      assert.equal(a.x, expected);
+    }
+  }
+});
+
+test("电击武装能在 300 距离起手，空踢不追加穿透，靠墙不越界", () => {
+  for (const miss of [true, false]) {
+    const m = duel(), [a, b] = m.fighters;
+    a.skills = config.arenaSkills.get("Justimon: Blitz Arm");
+    a.cooldownUntil = 0;
+    a.x = miss ? 300 : 500;
+    b.x = a.x + 300;
+    b.recoverUntil = 999;
+    m.step();
+    const cast = a.cast;
+    assert.equal(cast?.skill, justiceKick("Blitz"));
+    if (miss) b.y = 400;
+    while (a.cast) m.step();
+    assert.equal(a.x, miss ? cast.x + 300 : arenaFloor.right);
+    assert.equal(cast.struck.length, miss ? 0 : 1);
+  }
+});
+
+test("临界武装首次命中才回充至半条，踢空不返还，穿透多人只触发一次", () => {
+  for (const miss of [false, true]) {
+    const m = duel(3), [a, b, c] = m.fighters;
+    b.recoverUntil = c.recoverUntil = 999;
+    const skill = justiceKick("Critical");
+    b.x = 440; c.x = 500;
+    m.combat.start(a, b, skill);
+    const cast = a.cast;
+    if (miss) b.y = c.y = 400;
+    while (m.tick < cast.release) m.step();
+    assert.equal(a.cooldownUntil, cast.release + m.ticks(skill.cooldown));
+    assert.ok(skillProgress(a, m.tick, m.tickRate) < .5);
+    while (a.cast && !cast.struck.length) m.step();
+    if (miss) {
+      assert.equal(a.cooldownUntil, cast.release + m.ticks(skill.cooldown));
+      assert.equal(a.x, cast.x + skill.range);
+    } else {
+      assert.equal(skillProgress(a, m.tick, m.tickRate), .5);
+      assert.equal(a.cooldownUntil, m.tick + m.ticks(skill.cooldown / 2));
+    }
+    const until = a.cooldownUntil;
+    while (a.cast) m.step();
+    assert.equal(a.cooldownUntil, until);
+    assert.equal(cast.struck.length, miss ? 0 : 2);
+    assert.equal(m.combat.events.filter(e => e.kind === "refund").length, miss ? 0 : 1);
+  }
+});
+
+test("临界武装前摇被打断只消耗半条，不额外触发命中回充", () => {
+  const m = duel(), [a, b] = m.fighters;
+  m.combat.start(b, a, { ...justiceKick("Critical"), windup: .6 });
+  m.combat.start(a, b, justiceKick("Blitz"));
+  while (b.cast) m.step();
+  assert.equal(skillProgress(b, m.tick, m.tickRate), .5);
+  assert.equal(b.cooldownUntil, m.tick + m.ticks(b.lastCast.skill.cooldown / 2));
+  assert.ok(!m.combat.events.some(e => e.kind === "refund"));
+});
+
+test("加速武装飞踢伤害与撞击分开结算，撞墙只伤自己，撞人双方各受一次撞击并眩晕一秒", () => {
+  for (const obstacle of ["fighter", "wall", "none"]) {
+    const m = duel(obstacle === "fighter" ? 3 : 2), [a, b, c] = m.fighters;
+    const skill = justiceKick("Accel");
+    if (obstacle === "wall") { a.x = 650; b.x = 790; }
+    else { b.x = 390; c.x = 490; }
+    const start = b.x;
+    b.recoverUntil = c.recoverUntil = 999;
+    m.combat.start(a, b, skill);
+    const cast = a.cast;
+    while (a.cast) m.step();
+    assert.deepEqual(cast.struck, [b.slot]);
+    assert.ok(a.x < start && b.push?.collision);
+    const damage = () => m.combat.events.filter(e => e.kind === "damage" && e.cast === cast);
+    assert.deepEqual(damage().map(e => e.slot), [b.slot]);
+    const afterKick = b.data;
+    while (b.push) m.step();
+    assert.equal(b.cooldownUntil, 999);
+    const impacts = damage().filter(e => e.collision);
+    assert.deepEqual(impacts.map(e => e.slot), obstacle === "none" ? [] : obstacle === "wall" ? [b.slot] : [b.slot, c.slot]);
+    assert.ok(impacts.every(e => e.source === a.slot && e.amount > 0 && e.tick === m.tick));
+    assert.equal(a.data, 4000 + damage().reduce((sum, hit) => sum + Math.floor(hit.amount * settings.arena.lootRatio), 0));
+    if (obstacle === "none") {
+      assert.equal(b.data, afterKick);
+      assert.ok(Math.abs(b.x - start - skill.launch.distance) < .001);
+      assert.equal(b.stunUntil, 0);
+      continue;
+    }
+    assert.equal(b.data, afterKick - impacts[0].amount);
+    if (obstacle === "fighter") {
+      assert.equal(c.data, 4000 - impacts[1].amount);
+      assert.equal(c.stunUntil, m.tick + m.tickRate);
+      assert.ok(!c.push);
+      assert.equal(c.x - b.x, settings.movement.bodyRadius * 2);
+    } else assert.equal(b.x, arenaFloor.right);
+    assert.equal(b.stunUntil, m.tick + m.tickRate);
+    b.cooldownUntil = b.recoverUntil = 0;
+    const x = b.x, y = b.y;
+    while (m.tick < b.stunUntil - 1) m.step();
+    assert.equal(damage().length, 1 + impacts.length);
+    assert.ok(!b.cast && b.x === x && b.y === y);
+    m.step();
+    assert.ok(b.cast || b.x !== x || b.y !== y);
+  }
+});
+
+test("加速武装撞击能中断被撞者并同时淘汰两只，仅按实际损失返还资料", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  const skill = justiceKick("Accel");
+  b.x = 390; c.x = 490;
+  b.recoverUntil = 999;
+  m.combat.start(c, a, sample("chargedProjectile"));
+  const charge = c.cast;
+  m.combat.start(a, b, skill);
+  while (a.cast) m.step();
+  const start = a.data;
+  b.data = 40; c.data = 60;
+  while (b.push && !m.winner) m.step();
+  assert.ok(charge.cancelled);
+  assert.equal(skillProgress(c, m.tick, m.tickRate), .5);
+  assert.equal(m.winner?.slot, a.slot);
+  assert.equal(a.data, start + Math.floor(40 * settings.arena.lootRatio) + Math.floor(60 * settings.arena.lootRatio));
+  assert.deepEqual(m.combat.events.filter(e => e.collision).map(e => e.amount), [40, 60]);
+});
+
+test("加速武装击退穿过缩圈线不会触发撞墙眩晕", () => {
+  const m = duel(), [a, b] = m.fighters;
+  m.tick = m.ticks((settings.arena.shrinkSeconds + settings.arena.suddenDeathSeconds) / 2);
+  a.x = 510; b.x = 600;
+  a.cooldownUntil = b.recoverUntil = b.dodgeReady = m.tick + m.tickRate * 2;
+  m.combat.start(a, b, justiceKick("Accel"));
+  while (a.cast || b.push) m.step();
+  assert.ok(b.x > m.ring.right && b.x < arenaFloor.right);
+  assert.equal(b.stunUntil, 0);
+  assert.ok(!m.combat.events.some(e => e.collision));
 });
 
 test("锁定后离开预警区域可躲开，光束可贯穿而飞行弹命中首个目标即消失", () => {

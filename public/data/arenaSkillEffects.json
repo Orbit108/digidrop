@@ -1,6 +1,8 @@
 {
   "elements": {
     "neutral": {"color":"#a6dafa","power":1},
+    "acceleration": {"color":"#46efff","power":1},
+    "critical": {"color":"#ff548f","power":1},
     "fire": {"color":"#ff8746","power":0.91,"status":"burn"},
     "ice": {"color":"#7adfff","power":0.95,"status":"slow"},
     "lightning": {"color":"#ffeb68","power":1},

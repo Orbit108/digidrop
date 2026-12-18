@@ -15720,7 +15720,15 @@
         {
           "name": "正义飞踢",
           "fx": 79,
-          "v": "default"
+          "v": "default",
+          "arena": {
+            "type": "dash",
+            "label": "击退撞晕",
+            "effect": "accelKick",
+            "element": "acceleration",
+            "backstep": 100,
+            "launch": { "distance": 260, "seconds": 0.4, "stunSeconds": 1, "impactRatio": 0.5 }
+          }
         }
       ]
     },
@@ -15745,7 +15753,17 @@
         {
           "name": "正义飞踢",
           "fx": 79,
-          "v": "default"
+          "v": "default",
+          "arena": {
+            "type": "dash",
+            "label": "穿透打断",
+            "effect": "blitzKick",
+            "element": "lightning",
+            "range": 300,
+            "pierceBodies": 3,
+            "idleChargeDrain": 0.25,
+            "interrupt": true
+          }
         }
       ]
     },
@@ -15770,7 +15788,15 @@
         {
           "name": "正义飞踢",
           "fx": 79,
-          "v": "default"
+          "v": "default",
+          "arena": {
+            "type": "dash",
+            "label": "命中回充",
+            "effect": "criticalKick",
+            "element": "critical",
+            "pierceBodies": 2,
+            "refundOnHit": 0.5
+          }
         }
       ]
     },
