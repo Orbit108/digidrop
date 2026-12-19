@@ -7321,5 +7321,16 @@
     ],
     "summary": "拥有流动如披风的白翼，带着悲悯与决心战斗，以终结痛苦来救赎对手。",
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=omegamon_merciful"
+  },
+  "Kazuchimon: Fenrir Rider": {
+    "level": "究极体",
+    "type": "神人型",
+    "attribute": "疫苗种",
+    "moves": [
+      "终极战刃建御雷神",
+      "绝极舞刀建御雷神"
+    ],
+    "summary": "建御雷兽主导联展进化，骑上芬里尔魔狼兽。每当狼爪踏地，黄绿电光便沿缰绳涌入薙刀。魔狼跃起的瞬间，建御雷兽借势挥出雷霆一斩。",
+    "source": null
   }
 }

@@ -1,4 +1,4 @@
-import type { Form, GameConfig, TargetDpCost } from "./config.js";
+import type { Form, GameConfig, JogressEvolution, TargetDpCost } from "./config.js";
 
 export interface EvolutionRequirement {
   threshold: number;
@@ -10,7 +10,19 @@ interface EvolutionOption extends EvolutionRequirement {
 }
 
 type EvolutionBranch = (EvolutionOption & { partner?: undefined })
-  | { target: Form; partner: Form; threshold?: undefined };
+  | { target: Form; partner: Form; threshold?: undefined; recipe: JogressEvolution };
+
+interface JogressParticipant { formId: string; data: number }
+
+export function matchesJogress(recipe: JogressEvolution, a: JogressParticipant, b: JogressParticipant) {
+  const [first, second] = recipe.materials;
+  const lead = a.formId === first.formId ? a : b;
+  const partner = lead === a ? b : a;
+  if (lead.formId !== first.formId || partner.formId !== second.formId) return false;
+  if (recipe.firstData === "greater") return lead.data > partner.data;
+  if (recipe.firstData === "greaterOrEqual") return lead.data >= partner.data;
+  return true;
+}
 
 export function evolutionRequirement(baseThreshold: number, thresholdBonus: number): EvolutionRequirement {
   return { threshold: baseThreshold + thresholdBonus, cost: Math.ceil(baseThreshold / 2) };
@@ -44,7 +56,8 @@ export function evolutionBranches(config: GameConfig, form: Form): EvolutionBran
     const partner = recipe.materials[1 - index];
     branches.push({
       target: config.forms.get(recipe.target)!,
-      partner: config.forms.get(partner.formId)!
+      partner: config.forms.get(partner.formId)!,
+      recipe
     });
   }
   return branches;

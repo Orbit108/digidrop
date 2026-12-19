@@ -676,6 +676,75 @@ test("旧存档取消已移除的普通进化，退回已消耗的资料", () =>
   assert.deepEqual(decodeSave(JSON.stringify(restored), world.config), restored);
 });
 
+test("魔狼兽和建御雷兽联展按资料分流，交换出场顺序与中途读档不改变结果", () => {
+  const wolf = "Fenriloogamon", rider = "Kazuchimon";
+  const blade = "Fenriloogamon: Takemikazuchi", mounted = "Kazuchimon: Fenrir Rider";
+  for (const [wolfData, riderData, target] of [
+    [5001, 5000, blade], [5000, 5001, mounted], [5000, 5000, mounted], [0, 0, mounted]
+  ]) {
+    for (const reverse of [false, true]) {
+      const world = make();
+      const pair = [[wolf, wolfData], [rider, riderData]];
+      if (reverse) pair.reverse();
+      for (const [id, data] of pair) {
+        const body = add(world, id, data);
+        body.dpBonus = id === wolf ? 6000 : 0;
+      }
+      world.step();
+      const [first, second] = world.state.entities;
+      assert.equal(first.target?.jogress?.partnerId, second.id);
+      assert.equal(first.target.id, target);
+      assert.equal(second.target.id, target);
+      const wrong = structuredClone(world.state);
+      for (const body of wrong.entities) body.target.id = target === blade ? mounted : blade;
+      assert.throws(() => decodeSave(JSON.stringify(wrong), world.config), /联展搭档/);
+      const resumed = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+      while (resumed.state.tick < first.target.completesAt) resumed.step();
+      assert.deepEqual(resumed.state.entities.map(body => body.formId), [target]);
+      assert.deepEqual(resumed.state.discovered, [target]);
+      assert.equal(resumed.state.entities[0].data, wolfData + riderData);
+      assert.equal(resumed.state.entities[0].dpBonus, 3000);
+      invariant(resumed);
+    }
+  }
+});
+
+test("芬里尔魔骑使用独立帧图，两个联展结果都可从双方的进化图谱查看", () => {
+  const { config } = make();
+  const { forms, jogressEvolutions } = config;
+  const wolf = "Fenriloogamon", rider = "Kazuchimon";
+  const blade = forms.get("Fenriloogamon: Takemikazuchi");
+  const mounted = forms.get("Kazuchimon: Fenrir Rider");
+  assert.equal(mounted.name, "建御雷兽：芬里尔魔骑");
+  assert.equal(mounted.attribute, "vaccine");
+  assert.equal(blade.attribute, "virus");
+  assert.equal(mounted.frames.length, 2);
+  assert.notDeepEqual(mounted.frames, blade.frames);
+  for (const id of [wolf, rider]) {
+    const branches = evolutionBranches(config, forms.get(id));
+    assert.deepEqual(new Set(branches.map(b => b.target.id)), new Set([blade.id, mounted.id]));
+    assert.ok(branches.every(b => b.partner.id === (id === wolf ? rider : wolf)));
+  }
+  for (const target of [blade, mounted]) {
+    const previous = evolutionGraph(forms, target.id, jogressEvolutions).find(column => column.level === -1);
+    assert.deepEqual(new Set(previous.forms.map(f => f.id)), new Set([wolf, rider]));
+  }
+});
+
+test("联展拒绝无效的资料条件、重叠的路线和重复的平局归属", () => {
+  const edited = structuredClone(catalog);
+  const recipe = edited.species.find(f => f.id === "Kazuchimon: Fenrir Rider").jogressEvolutions[0];
+  recipe.firstData = "unknown";
+  assert.throws(() => createConfig(settings, edited), /firstData/);
+  for (const rule of [undefined, "greater"]) {
+    recipe.firstData = rule;
+    assert.throws(() => createConfig(settings, edited), /资料条件冲突/);
+  }
+  recipe.firstData = "greaterOrEqual";
+  recipe.materials.reverse();
+  assert.throws(() => createConfig(settings, edited), /资料条件冲突/);
+});
+
 test("联展配方校验重复搭档和无效形态", () => {
   const edited = structuredClone(catalog);
   const target = edited.species.find(form => form.id === "Paildramon");
