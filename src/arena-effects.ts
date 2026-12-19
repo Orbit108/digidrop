@@ -1,5 +1,5 @@
-import { along, type Cast, type Position } from "./arena-combat.js";
-import type { ArenaMatch, ArenaFighter } from "./arena.js";
+import { along, destination, type Cast, type Position } from "./arena-combat.js";
+import { ARENA_WIDTH, arenaFloor, type ArenaMatch, type ArenaFighter } from "./arena.js";
 import { drawDisintegration, drawLoot } from "./field-effects.js";
 import { spriteMirror, type SpriteAssets } from "./sprites.js";
 
@@ -89,9 +89,168 @@ export function drawWarnings(ctx: Context, m: ArenaMatch, time: number) {
   if (m.winner) return;
   for (const f of m.fighters) {
     if (f.cast && f.cast.release > time) warning(ctx, f.cast, time);
+    if (f.cast?.diveStart !== undefined) drawDragonRifts(ctx, f, f.cast, time);
   }
   for (const shot of m.combat.shots) {
     if (shot.cast.skill.type === "chargedProjectile") warning(ctx, shot.cast, shot.cast.release);
+  }
+  for (const { cast, target, tick } of m.combat.blasts) {
+    const { radius } = cast.skill.delayedBlast!;
+    const p = Math.max(0, (time - cast.release) / (tick - cast.release));
+    ctx.save();
+    ctx.translate(target.x, target.y);
+    circle(ctx, 0, 0, radius);
+    ctx.fillStyle = cast.skill.color + "33";
+    ctx.fill();
+    ctx.strokeStyle = cast.skill.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, -Math.PI / 2, tau * p - Math.PI / 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Approach from the caster's side unless the wall leaves too little room for the rift.
+export function dragonFlight(c: Cast, time: number, height: number, width = height * 8 / 7) {
+  if (c.diveStart === undefined || time < c.diveStart) return;
+  const end = destination(c);
+  const p = Math.min(1, (time - c.diveStart) / (c.release - c.diveStart));
+  const sign = Math.cos(c.angle) < 0 ? -1 : 1;
+  const room = sign > 0 ? end.x : ARENA_WIDTH - end.x;
+  const entryScale = 1.45;
+  const margin = (width * Math.cos(.28) + height * Math.sin(.28)) * entryScale / 2 + 8;
+  const facing = room < margin + 70 ? -sign : sign;
+  // Hold for 0.3s, press down for 1s, then cover almost half the distance in the final 0.2s.
+  const press = Math.min(1, Math.max(0, (p - .2) * 1.5));
+  const slam = Math.max(0, (p * 15 - 13) / 2);
+  const remaining = 1 - (.55 * press ** 1.5 + .11 * slam + .34 * slam ** 2);
+  const offset = Math.min(180, Math.max(100, width * .65, end.y * .44),
+    (facing > 0 ? end.x : ARENA_WIDTH - end.x) - margin);
+  const x = end.x - facing * offset * remaining;
+  const rise = Math.min(145, end.y * .38);
+  const y = end.y - rise * remaining;
+  const tilt = facing * (.28 + .2 * press) * Math.min(1, remaining * 5);
+  // Keep the rift and torso on screen without shrinking large wings to fit the available headroom.
+  const scale = 1 + (entryScale - 1) * remaining;
+  const clearance = Math.min(end.y * .45, height * entryScale * .6 + 6);
+  const startCenter = Math.max(clearance, end.y - rise - height * entryScale / 2);
+  const centerY = startCenter * remaining + (end.y - height / 2) * (1 - remaining);
+  return { x, y, centerY, scale, tilt, facing, shadow: end, p, slam };
+}
+
+function rift(ctx: Context, x: number, y: number, size: number, open: number, phase: number) {
+  if (open <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(.35);
+  ctx.scale(size / 100, size / 100);
+  const aperture = Math.sin(Math.min(1, open) * Math.PI / 2);
+  ctx.beginPath();
+  for (const side of [-1, 1]) {
+    for (let i = 0; i <= 12; i++) {
+      const t = side < 0 ? i / 12 : 1 - i / 12;
+      const edge = Math.sin(t * Math.PI) * (33 + 8 * Math.sin(i * 7 + phase));
+      ctx.lineTo(side * edge * aperture + 6 * Math.sin(t * Math.PI * 6), (t - .5) * 152 * Math.sqrt(aperture));
+    }
+  }
+  ctx.closePath();
+  ctx.shadowColor = "#b642ff"; ctx.shadowBlur = 16;
+  ctx.strokeStyle = "#9e4bff"; ctx.lineWidth = 12; ctx.stroke();
+  ctx.fillStyle = "#100b20"; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#fff1ff"; ctx.lineWidth = 3; ctx.stroke();
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4;
+    const r = (i % 3 ? 1.25 : .48) + .18 * Math.sin(phase + i);
+    ctx.fillStyle = i % 2 ? "#df96ff" : "#fff5cf";
+    ctx.fillRect(pixel(Math.cos(a) * 40 * r * aperture), pixel(Math.sin(a) * 56 * r * aperture), 3, i % 3 + 3);
+  }
+  ctx.restore();
+}
+
+function drawDragonRifts(ctx: Context, f: ArenaFighter, c: Cast, time: number) {
+  const start = c.diveStart!;
+  const t = (time - start) / (start - c.start);
+  if (t < -.55 || t > 1.2) return;
+  const height = f.grownSprite?.height ?? 56;
+  const entry = dragonFlight(c, start, height)!;
+  const size = Math.min(158, Math.max(84, height * .85));
+  rift(ctx, c.x, Math.max(size * .8, c.y - height / 2), size, Math.min((t + .55) * 2, 1 - t * 3), t * 8);
+  rift(ctx, entry.x, entry.centerY, Math.min(size, entry.centerY * 1.1),
+    Math.min((t + .38) * 3, (1.2 - t) * 1.5), t * 9);
+}
+
+export function drawDragonPressure(ctx: Context, c: Cast, p: number) {
+  const end = destination(c);
+  const radius = c.skill.radius;
+  const wave = p * (c.skill.dive!.pulses + 1) % 1;
+  ctx.save();
+  ctx.translate(end.x, end.y);
+  ctx.fillStyle = "#1b071c66";
+  circle(ctx, 0, 0, radius); ctx.fill();
+  ctx.strokeStyle = "#ffb86e";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 16; i++) {
+    const a = i * tau / 16;
+    const x = Math.cos(a) * radius * .92;
+    const y = Math.sin(a) * radius * .92;
+    const top = y - (1 - wave) * (1 - p * .55) * (54 + i % 4 * 9);
+    ctx.globalAlpha = .35 + .55 * wave;
+    ctx.beginPath(); ctx.moveTo(x - 4, top - 12); ctx.lineTo(x, top); ctx.lineTo(x + 4, top - 12); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Ground layer: branching fractures persist after the flash and cool from white to ember.
+export function drawDragonCracks(ctx: Context, m: ArenaMatch, time: number, reducedMotion: boolean) {
+  for (const e of m.combat.events) {
+    if (e.kind !== "impact" || !e.cast?.skill.dive) continue;
+    const age = Math.max(0, time - e.tick) / m.tickRate;
+    if (age >= 1.2) continue;
+    const radius = e.cast.skill.radius;
+    const reach = radius * (reducedMotion ? 1 : Math.min(1, .4 + age * 6));
+    ctx.save();
+    const { left, right, top, bottom } = arenaFloor;
+    ctx.beginPath();
+    ctx.rect(left, top, right - left, bottom - top);
+    ctx.clip();
+    ctx.translate(e.x, e.y);
+    ctx.globalAlpha = Math.min(1, (1.2 - age) * 2);
+    const scorch = ctx.createRadialGradient(0, 0, 0, 0, 0, reach * 1.2);
+    scorch.addColorStop(0, "#0c0712ef");
+    scorch.addColorStop(.6, "#1d0e19ac");
+    scorch.addColorStop(1, "#28101900");
+    ctx.fillStyle = scorch;
+    ctx.fillRect(-reach * 1.2, -reach * 1.2, reach * 2.4, reach * 2.4);
+    ctx.lineJoin = "bevel";
+    for (let i = 0; i < 11; i++) {
+      const a = e.cast.angle + i * tau / 11 + .12 * Math.sin(i * 4);
+      ctx.save();
+      ctx.rotate(a);
+      const d = reach * (.74 + (i * 7 % 11) * .035);
+      const bend = d * (i % 2 ? -1 : 1) * (.05 + i * 3 % 7 * .011);
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(d * .32, -bend);
+      ctx.lineTo(d * .56, bend); ctx.lineTo(d * .77, -bend * .4); ctx.lineTo(d, bend * Math.cos(i));
+      if (i % 3) {
+        ctx.moveTo(d * .56, bend); ctx.lineTo(d * .62, bend * 2); ctx.lineTo(d * .85, bend * 2.4);
+      }
+      ctx.strokeStyle = "#080911"; ctx.lineWidth = 7; ctx.stroke();
+      ctx.strokeStyle = age < .13 ? "#fff1ae" : "#ff762f";
+      ctx.lineWidth = Math.max(.6, 3 - age * 3); ctx.stroke();
+      ctx.restore();
+      if (reducedMotion || age > .5) continue;
+      const t = age * 2, size = 4 + i % 3 * 2;
+      ctx.save();
+      const travel = d * (.5 + t * .66);
+      ctx.translate(Math.cos(a) * travel, Math.sin(a) * travel - 4 * t * (1 - t) * (28 + i % 4 * 9));
+      ctx.rotate(t * 7 + i);
+      ctx.fillStyle = "#101a24"; ctx.fillRect(-size, -size / 2, size * 2, size);
+      ctx.fillStyle = "#ed9453"; ctx.fillRect(-size, -size / 2, size * 2, 2);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }
 
@@ -101,7 +260,8 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
   if (impact || s.type === "nova") {
-    const radius = s.radius * Math.sqrt(p);
+    const reach = s.delayedBlast?.radius ?? s.radius;
+    const radius = reach * Math.sqrt(p);
     circle(ctx, 0, 0, radius);
     ctx.fillStyle = color + "42";
     ctx.fill(); ctx.lineWidth = 6 * (1 - p) + 1; ctx.stroke();
@@ -117,12 +277,24 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
         ctx.fillRect(i * 19, -146 * (1 - p) + (i * i * 17 % 43), 5, 122 * (1 - p));
       }
     }
-    sparks(ctx, p, s.radius * 1.35, color, 30);
+    sparks(ctx, p, reach * 1.35, color, 30);
     orb(ctx, Math.max(2, 32 * (1 - p)), color);
     return;
   }
   ctx.rotate(c.angle);
-  if (s.type === "beam") {
+  if (s.delayedBlast) {
+    ctx.fillStyle = color + "55";
+    ctx.fillRect(0, -s.radius, s.range, 2 * s.radius);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, -3, s.range, 6);
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, side * s.radius); ctx.lineTo(s.range * .7, side * s.radius);
+      ctx.lineTo(s.range, 0); ctx.lineWidth = 4; ctx.stroke();
+    }
+    ctx.translate(c.distance, 0);
+    sparks(ctx, p, 38, color);
+  } else if (s.type === "beam") {
     const half = s.radius * (1 - p * .8);
     ctx.fillStyle = color + "55";
     ctx.fillRect(0, -half * 1.55, s.range, 3.1 * half);
@@ -164,6 +336,15 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
   } else if (s.type === "dash") {
     ctx.fillStyle = color + "77";
     for (let i = -2; i <= 2; i++) ctx.fillRect(p * 75, i * 9, s.range * .62, 4);
+    if (s.effect === "tyrant") {
+      ctx.translate(p * s.range, 0);
+      ctx.fillStyle = "#ff602fcc";
+      ctx.beginPath();
+      ctx.moveTo(-52, -36); ctx.quadraticCurveTo(81, 0, -52, 36);
+      ctx.quadraticCurveTo(40, 0, -52, -36); ctx.fill();
+      ctx.strokeStyle = "#fff9d1"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-52, -36); ctx.quadraticCurveTo(81, 0, -52, 36); ctx.stroke();
+    }
     if (s.effect === "tornado") {
       for (let i = 0; i < 6; i++) {
         ctx.beginPath(); ctx.ellipse(s.range * p - i * 9, 0, 10, 36 - i * 4, .2, p * tau + i, p * tau + i + 4);
@@ -236,6 +417,22 @@ export function drawKickTrail(ctx: Context, c: Cast, time: number, x: number, y:
 export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: number, y: number) {
   ctx.save();
   ctx.translate(x, y - 28);
+  if (f.frozenUntil > time) {
+    ctx.save();
+    ctx.translate(0, 28);
+    ctx.scale((f.grownSprite?.width ?? 74) / 74, (f.grownSprite?.height ?? 74) / 74);
+    ctx.beginPath();
+    ctx.moveTo(-34, 0); ctx.lineTo(-42, -44); ctx.lineTo(-23, -72);
+    ctx.lineTo(2, -82); ctx.lineTo(32, -67); ctx.lineTo(42, -31); ctx.lineTo(31, 0);
+    ctx.closePath();
+    ctx.fillStyle = "#56d8ff66"; ctx.fill();
+    ctx.strokeStyle = "#cbfdff"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#e4ffff8c";
+    ctx.beginPath(); ctx.moveTo(-42, -44); ctx.lineTo(2, -82); ctx.lineTo(-24, -30); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(31, 0); ctx.lineTo(32, -67); ctx.lineTo(11, -19); ctx.fill();
+    ctx.restore();
+    label(ctx, "冰冻", 0, 57, "#a3efff");
+  }
   if (f.push?.collision) {
     ctx.save();
     ctx.rotate(f.push.angle);
@@ -268,7 +465,12 @@ export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: 
   const c = f.cast;
   if (c && time < c.release) {
     const p = Math.max(0, (time - c.start) / (c.release - c.start));
-    if (c.skill.type === "chargedProjectile") {
+    if (c.skill.dive && c.diveStart !== undefined && time < c.diveStart) {
+      const height = f.grownSprite?.height ?? 56;
+      ctx.translate(0, 28 - height / 2);
+      sparks(ctx, 1 - p * .8, height * .85, c.skill.color, 22);
+      orb(ctx, 5 + 15 * (time - c.start) / (c.diveStart - c.start), c.skill.color);
+    } else if (c.skill.type === "chargedProjectile") {
       if (c.skill.effect === "gaia") ctx.translate(0, -45 - 9 * p);
       else ctx.translate(Math.cos(c.angle) * 35, Math.sin(c.angle) * 35);
       sparks(ctx, 1 - p, 70, c.skill.color);
@@ -280,6 +482,14 @@ export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: 
 
 export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, time: number) {
   const presentation = m.config.settings.presentation;
+  for (const { cast, target, tick } of m.winner ? [] : m.combat.blasts) {
+    const p = Math.max(0, (time - cast.release) / (tick - cast.release));
+    ctx.save();
+    ctx.translate(target.x, target.y - (target.grownSprite?.height ?? 56) / 2);
+    orb(ctx, 5 + p * 7, cast.skill.color);
+    sparks(ctx, 1 - p, 34, cast.skill.color, 8);
+    ctx.restore();
+  }
   for (const shot of m.winner ? [] : m.combat.shots) {
     const c = shot.cast, s = c.skill;
     const travel = Math.max(0, shot.travel - s.speed * (m.tick - time) / m.tickRate);
@@ -306,8 +516,9 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
       if (!image.complete || !image.naturalWidth) continue;
       const { naturalWidth: width, naturalHeight: height } = image;
       const scale = 74 / Math.max(width, height);
-      drawDisintegration(ctx, e, { image, source: { x: 0, y: 0, width, height }, width: width * scale,
-        height: height * scale, mirror: spriteMirror(f.facing, presentation.spriteSourceFacing) }, progress, f.slot);
+      drawDisintegration(ctx, e, { image, source: { x: 0, y: 0, width, height },
+        width: f.grownSprite?.width ?? width * scale, height: f.grownSprite?.height ?? height * scale,
+        mirror: spriteMirror(f.facing, presentation.spriteSourceFacing) }, progress, f.slot);
       continue;
     }
     if (age > .8) continue;
@@ -316,10 +527,13 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
         const progress = age / presentation.effects.lootSeconds;
         if (progress < 1) drawLoot(ctx, e, m.fighters[e.source], progress, e.tick + e.slot);
       }
-      if (e.collision) {
+      const pulse = e.kind === "damage" && e.cast?.skill.dive && e.tick < e.cast.release;
+      if (e.collision || pulse || e.frozenBonus) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, (.8 - age) * 4);
-        label(ctx, "−" + e.amount, e.x, Math.max(12, e.y - 84 - age * 34), "#ffe16c");
+        ctx.globalAlpha = pulse ? Math.min(1, Math.max(0, (.45 - age) * 5)) : Math.min(1, (.8 - age) * 4);
+        const bonus = e.frozenBonus ? "×" + e.frozenBonus + " " : "";
+        const rise = pulse ? 45 + age * 90 : (e.frozenBonus ? 114 : 84) + age * 34;
+        label(ctx, bonus + "−" + e.amount, e.x, Math.max(12, e.y - rise), "#ffe16c");
         ctx.restore();
       } else {
         const info = numbers.get(e.slot) ?? { loss: 0, gain: 0, age, at: e };
@@ -330,8 +544,15 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
       }
     }
     ctx.save();
-    ctx.translate(e.x, e.y - 24);
-    if (e.kind === "interrupt" || e.kind === "refund" || e.kind === "stun" || e.kind === "chargeLoss") {
+    const ground = e.kind === "pulse" || (e.kind === "impact" && e.cast?.skill.dive);
+    ctx.translate(e.x, ground ? e.y : e.y - 24);
+    if (e.kind === "pulse" && e.cast && age < .3) {
+      const p = age / .3;
+      ctx.globalAlpha = 1 - p;
+      circle(ctx, 0, 0, e.cast.skill.radius * (.65 + p * .35));
+      ctx.fillStyle = "#ff87462b"; ctx.fill();
+      ctx.strokeStyle = "#ffdda1"; ctx.lineWidth = 5 - 4 * p; ctx.stroke();
+    } else if (e.kind === "interrupt" || e.kind === "refund" || e.kind === "stun" || e.kind === "chargeLoss") {
       const color = e.kind === "refund" ? "#ff89b3" : e.kind === "stun" ? "#ffdf62" : "#46efff";
       ctx.globalAlpha = Math.min(1, (.8 - age) * 3);
       if (e.kind === "refund" && age < .4) {
@@ -362,7 +583,9 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
     } else if (e.cast && (e.kind === "release" || e.kind === "impact")) {
       const s = e.cast.skill;
       const duration = s.type === "breath" ? s.count * s.interval : s.type === "dash" ? s.range / s.speed : .34;
-      if (age < duration && !s.effect?.endsWith("Kick") && !e.cast.cancelled) burst(ctx, e.cast, age / duration, e.kind === "impact");
+      if (age < duration && !s.effect?.endsWith("Kick") && !e.cast.cancelled && !(s.dive && e.kind === "release")) {
+        burst(ctx, e.cast, age / duration, e.kind === "impact");
+      }
     }
     ctx.restore();
   }

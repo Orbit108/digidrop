@@ -1,5 +1,6 @@
 import { act } from "./arena-ai.js";
-import { ArenaCombat, along, coordinate, distance as gapBetween, firstContact, type Cast, type Position } from "./arena-combat.js";
+import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
+import { ArenaCombat, airborne, along, coordinate, distance as gapBetween, firstContact, type Cast, type Position } from "./arena-combat.js";
 import type { ArenaConfig, ArenaSkill } from "./arena-skills.js";
 import type { Form, GameConfig } from "./config.js";
 
@@ -8,13 +9,15 @@ export const ARENA_WIDTH = 960;
 export const ARENA_HEIGHT = 520;
 export const arenaFloor = { left: 93, right: 867, top: 93, bottom: 453 };
 
-export interface ArenaEntry { formId: string; growthDp: number; data: number }
+export interface ArenaEntry { formId: string; growthDp: number; data: number; readonly pastureData?: number }
 export interface ArenaSeat extends ArenaEntry { bot: boolean }
 export interface ArenaBattle { seed: number; seats: ArenaSeat[] }
 export interface ArenaFighter extends ArenaSeat {
+  readonly grownSprite?: { width: number; height: number; shadowScale: number };
   slot: number; form: Form; dp: number; x: number; y: number;
   previousX: number; previousY: number;
   facing: number; cooldownUntil: number; proteinUntil: number;
+  skillCooldowns?: Map<ArenaSkill, number>;
   chargeReset?: { tick: number; fraction: number; fullTicks: number };
   vx: number; vy: number;
   skills: readonly ArenaSkill[];
@@ -23,7 +26,7 @@ export interface ArenaFighter extends ArenaSeat {
   cast?: Cast; lastCast?: Cast;
   recoverUntil: number; hitTick: number; dodgeReady: number; slowUntil: number;
   dodge?: { start: number; end: number; angle: number; threat: Cast };
-  stunUntil: number;
+  stunUntil: number; frozenUntil: number;
   push?: { angle: number; speed: number; until: number; collision?: Cast };
   burn?: { source: number; damage: number; next: number; end: number };
   opponentSlot?: number;
@@ -56,12 +59,14 @@ export function arenaEntry(config: GameConfig, formId: string, growthDp: number,
     throw new Error("参赛数码兽的数据无效。");
   }
   const { startingDataMin, dataCap } = config.settings.arena;
-  return { formId, growthDp, data: clamp(data, startingDataMin, dataCap) };
+  const startingData = clamp(data, startingDataMin, dataCap);
+  if (form.spriteGrowth && data !== startingData) return { formId, growthDp, data: startingData, pastureData: data };
+  return { formId, growthDp, data: startingData };
 }
 
 export function prepareArenaBattle(config: GameConfig, players: readonly ArenaEntry[], seed: number): ArenaBattle {
   if (players.length < 1 || players.length > ARENA_SEATS) throw new Error("请加入 1 至 8 只参赛数码兽。");
-  const entrants = players.map(({ formId, growthDp, data }) => arenaEntry(config, formId, growthDp, data));
+  const entrants = players.map(({ formId, growthDp, data, pastureData }) => arenaEntry(config, formId, growthDp, pastureData ?? data));
   const stage = config.forms.get(entrants[0].formId)!.stage;
   if (entrants.some(entry => config.forms.get(entry.formId)!.stage !== stage)) {
     throw new Error("同一场比赛的参赛数码兽必须属于同一养成阶段。");
@@ -84,6 +89,18 @@ export function prepareArenaBattle(config: GameConfig, players: readonly ArenaEn
     seats.push({ formId: form.id, growthDp, data, bot: true });
   }
   return { seed: seed >>> 0, seats };
+}
+
+function bodyScale(config: GameConfig, seat: ArenaEntry) {
+  const base = config.settings.movement.bodyRadius;
+  return bodyRadiusForData(config.forms.get(seat.formId)!, seat.pastureData ?? seat.data, base) / base;
+}
+
+// Resolve size once per entrant so targeting, warnings and replay validation use the same radius.
+export function arenaSeatSkills(config: ArenaConfig, seat: ArenaEntry) {
+  const skills = config.arenaSkills.get(seat.formId)!;
+  const scale = bodyScale(config, seat);
+  return scale === 1 ? skills : skills.map(s => s.dive ? { ...s, radius: s.radius * scale } : s);
 }
 
 export class ArenaMatch {
@@ -110,16 +127,23 @@ export class ArenaMatch {
     const baseline = arenaStageDp(config, config.forms.get(battle.seats[0].formId)!.stage);
     this.fighters = battle.seats.map((seat, slot) => {
       const form = config.forms.get(seat.formId)!;
-      const skills = config.arenaSkills.get(seat.formId)!;
+      const sizeData = seat.pastureData ?? seat.data;
+      const scale = spriteScaleForData(form, sizeData);
+      const grownSprite = form.spriteGrowth && {
+        width: form.spriteGrowth.spriteWidth * scale,
+        height: form.spriteGrowth.spriteHeight * scale,
+        shadowScale: bodyScale(config, seat)
+      };
+      const skills = arenaSeatSkills(config, seat);
       const base = clamp((form.dp! - baseline) * baseDpWeight, -baseDpSwing, baseDpSwing);
       const growth = growthDpCap * (seat.growthDp / (seat.growthDp + growthDpScale));
       const angle = startAngle + positions[slot] * (2 * Math.PI / ARENA_SEATS);
       const x = coordinate(480 + Math.cos(angle) * 155), y = coordinate(273 + Math.sin(angle) * 155);
       return {
-        ...seat, form, slot, dp: Math.round(baseline + base + growth),
+        ...seat, form, slot, grownSprite, dp: Math.round(baseline + base + growth),
         x, y, previousX: x, previousY: y,
         facing: Math.cos(angle) > 0 ? -1 : 1, cooldownUntil: this.spawnDelay(config.settings.arena.openingSeconds), proteinUntil: 0,
-        vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0, stunUntil: 0,
+        vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0, stunUntil: 0, frozenUntil: 0,
         skills, meleeOnly: skills.every(s => ["strike", "slash", "dash", "nova"].includes(s.type)),
         tactic: ["free", "variable"].includes(form.attribute!) ? ["data", "virus", "vaccine"][Math.floor(this.random() * 3)] : form.attribute!
       };
@@ -176,13 +200,15 @@ export class ArenaMatch {
       dy ? ((dy > 0 ? arenaFloor.bottom : arenaFloor.top) - f.y) / dy : Infinity);
   }
 
-  advanceLaunch(f: ArenaFighter, alive: ArenaFighter[]) {
+  advanceLaunch(f: ArenaFighter, grounded: ArenaFighter[]) {
+    if (airborne(f, this.tick)) return;
     const push = f.push!;
     const cast = push.collision!;
     const length = push.speed / this.tickRate;
     const wall = this.distanceToWall(f, push.angle);
     const travel = Math.min(wall, length);
-    const contact = firstContact(f, push.angle, travel, this.config.settings.movement.bodyRadius * 2, alive, f.slot, cast.slot);
+    const contact = firstContact(f, push.angle, travel, this.config.settings.movement.bodyRadius * 2,
+      grounded, f.slot, cast.slot);
     this.position(f, along(f, push.angle, contact?.travel ?? travel));
     if (contact || wall <= length) {
       this.combat.collide(cast, f);
@@ -191,6 +217,8 @@ export class ArenaMatch {
   }
 
   private separate(a: ArenaFighter, b: ArenaFighter, dx: number, dy: number, distance: number) {
+    // Airborne fighters don't displace the enemies beneath them before touchdown.
+    if (this.tick >= (a.cast?.diveStart ?? Infinity) || this.tick >= (b.cast?.diveStart ?? Infinity)) return;
     // A dash crosses other bodies, but its path still takes and deals hits.
     if ((a.cast?.skill.type === "dash" && (a.cast.backstep || this.tick >= a.cast.release))
       || (b.cast?.skill.type === "dash" && (b.cast.backstep || this.tick >= b.cast.release))) return;
@@ -199,7 +227,7 @@ export class ArenaMatch {
     const push = (clearance - distance) / 2;
     const x = (distance ? dx / distance : 1) * push;
     const y = (distance ? dy / distance : 0) * push;
-    const fixedA = !!a.cast, fixedB = !!b.cast;
+    const fixedA = !!a.cast || a.frozenUntil > this.tick, fixedB = !!b.cast || b.frozenUntil > this.tick;
     if (!fixedA) this.position(a, { x: a.x - x * (fixedB ? 2 : 1), y: a.y - y * (fixedB ? 2 : 1) });
     if (!fixedB) this.position(b, { x: b.x + x * (fixedA ? 2 : 1), y: b.y + y * (fixedA ? 2 : 1) });
   }
@@ -227,7 +255,9 @@ export class ArenaMatch {
       if (this.tick >= this.nextMeat) { this.spawn("meat", ring); this.nextMeat += this.spawnDelay(arena.meatSeconds); }
       if (this.tick >= this.nextProtein) { this.spawn("protein", ring); this.nextProtein += this.spawnDelay(arena.proteinSeconds); }
     }
-    for (const fighter of alive) act(this, fighter, alive, ring);
+    // All fighters act, but targeting and collision use the same snapshot of grounded opponents.
+    const grounded = alive.filter(f => !airborne(f, this.tick));
+    for (const fighter of alive) act(this, fighter, grounded, ring);
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
       if (item.expiresAt <= this.tick) { this.items.splice(i, 1); continue; }
@@ -257,12 +287,13 @@ export class ArenaMatch {
         this.separate(a, b, dx, dy, distance);
       }
     }
-    this.combat.step(alive);
+    this.combat.step(alive, grounded);
     const remaining = alive.filter(fighter => fighter.data > 0);
     if (remaining.length === 1) { this.winner = remaining[0]; return; }
     const zoneDamage = Math.floor(this.tick * arena.zoneDamagePerSecond / this.tickRate)
       - Math.floor((this.tick - 1) * arena.zoneDamagePerSecond / this.tickRate);
-    const contenders = remaining.filter(fighter => fighter.data > zoneDamage || (!suddenDeath && this.inside(fighter, ring)));
+    const exposed = (f: ArenaFighter) => !airborne(f, this.tick) && (suddenDeath || !this.inside(f, ring));
+    const contenders = remaining.filter(fighter => fighter.data > zoneDamage || !exposed(fighter));
     if (!contenders.length) {
       const strongest = remaining.sort((a, b) => b.data - a.data || this.combatDp(b) - this.combatDp(a));
       const best = strongest[0];
@@ -270,7 +301,7 @@ export class ArenaMatch {
       this.winner = tied[Math.floor(this.random() * tied.length)];
     }
     for (const fighter of remaining) {
-      if (fighter !== this.winner && (suddenDeath || !this.inside(fighter, ring))) fighter.data = Math.max(0, fighter.data - zoneDamage);
+      if (fighter !== this.winner && exposed(fighter)) fighter.data = Math.max(0, fighter.data - zoneDamage);
     }
     if (contenders.length === 1) this.winner = contenders[0];
   }

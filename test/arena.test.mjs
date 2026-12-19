@@ -6,6 +6,7 @@ import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry 
 import { World } from "../dist/js/world.js";
 import { createConfig } from "../dist/js/config.js";
 import { arenaPosition, hazardPhase, pickArenaFighter } from "../dist/js/arena-view.js";
+import { dragonFlight } from "../dist/js/arena-effects.js";
 import { arenaShowcaseChoices } from "../dist/js/arena-ui.js";
 import { withArenaSkills } from "../dist/js/arena-skills.js";
 import { damageMultiplier, inArea, skillProgress } from "../dist/js/arena-combat.js";
@@ -127,6 +128,497 @@ test("突进锁定近处目标仍冲满射程，并命中路径末端的对手",
   while (m.tick < cast.end) m.step();
   assert.equal(a.x, cast.x + skill.range);
   assert.ok(near.data < 4000 && far.data < 4000);
+});
+
+const [avalon, radiance, dragonRush] = config.arenaSkills.get("Examon");
+
+test("龙帝辉光单独使用光属性，共用 FX 的技能仍按各自配置解析", () => {
+  assert.equal(radiance.type, "beam");
+  assert.equal(radiance.element, "light");
+  assert.equal(radiance.color, effects.elements.light.color);
+  assert.deepEqual(effects.fx[32], { type: "beam", element: "neutral" });
+  assert.equal(skills.find(s => s.name === "三重能量炮").element, "neutral");
+  assert.equal(skills.find(s => s.name === "V箭吐息").element, "fire");
+});
+
+test("阿瓦隆之门命中前方矩形内全部敌人，1 秒后每个目标独立爆炸，重叠区域分别受伤", () => {
+  const m = duel(6), [a, b, c, behind, side, between] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  c.x = a.x + avalon.range;
+  c.y += avalon.radius;
+  behind.x = a.x - 45;
+  side.x = b.x;
+  side.y -= 80;
+  between.x = 580;
+  m.combat.start(a, b, avalon);
+  const cast = a.cast;
+  while (m.tick < cast.release) m.step();
+  const damageAt = tick => m.combat.events.filter(e => e.tick === tick && e.kind === "damage" && e.cast === cast)
+    .map(e => e.slot).sort();
+  assert.deepEqual(damageAt(cast.release), [b.slot, c.slot]);
+  assert.equal(m.combat.blasts.length, 2);
+  b.push = c.push = undefined;
+  b.x = 530;
+  c.x = 630;
+  while (m.tick < cast.release + m.tickRate) m.step();
+  const impacts = m.combat.events.filter(e => e.kind === "impact" && e.cast === cast);
+  assert.deepEqual(impacts.map(e => e.x).sort(), [b.x, c.x]);
+  assert.ok(impacts.every(e => e.tick === cast.release + m.tickRate));
+  assert.deepEqual(damageAt(m.tick), [b.slot, c.slot, between.slot, between.slot]);
+  assert.equal(m.combat.blasts.length, 0);
+});
+
+test("阿瓦隆之门在目标移动后以其新位置判定爆炸范围", () => {
+  const m = duel(4), [a, b, near, far] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  assert.equal(avalon.type, "strike");
+  m.combat.start(a, b, avalon);
+  const cast = a.cast;
+  const corner = { x: a.x + avalon.range, y: a.y + avalon.radius };
+  assert.ok(inArea(cast, corner, 0));
+  assert.ok(!inArea(cast, { ...corner, y: corner.y + 1 }, 0));
+  assert.ok(!inArea(cast, { x: a.x - 1, y: a.y }, settings.movement.bodyRadius));
+  while (m.tick < cast.release) m.step();
+  const hits = () => m.combat.events.filter(e => e.kind === "damage" && e.cast === cast).map(e => e.slot);
+  assert.deepEqual(hits(), [b.slot]);
+  b.push = undefined;
+  far.x = b.x;
+  b.x = 560;
+  near.x = b.x + avalon.delayedBlast.radius;
+  while (m.tick < cast.release + m.tickRate - 1) m.step();
+  assert.deepEqual(hits(), [b.slot]);
+  m.step();
+  assert.deepEqual(hits(), [b.slot, b.slot, near.slot]);
+  const impact = m.combat.events.find(e => e.kind === "impact");
+  assert.equal(impact.x, b.x);
+  assert.equal(impact.tick, cast.release + m.tickRate);
+  assert.equal(m.combat.blasts.length, 0);
+  assert.equal(far.data, 4000);
+});
+
+test("阿瓦隆之门击倒目标后仍在其最后位置爆炸，不伤施法者", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  b.data = 1;
+  c.recoverUntil = b.recoverUntil = 999;
+  m.combat.start(a, b, avalon);
+  const end = a.cast.release + m.tickRate;
+  a.recoverUntil = 999;
+  while (m.tick < end - 1) m.step();
+  assert.equal(b.data, 0);
+  assert.equal(c.data, 4000);
+  const before = a.data;
+  m.step();
+  assert.ok(a.data >= before && c.data < 4000);
+  assert.deepEqual(m.combat.events.filter(e => e.kind === "damage").map(e => e.slot), [b.slot, c.slot]);
+});
+
+test("阿瓦隆之门落空时不会引爆，普通打击也不产生延迟伤害", () => {
+  for (const skill of [avalon, sample("strike")]) {
+    const m = duel(), [a, b] = m.fighters;
+    b.recoverUntil = 999;
+    m.combat.start(a, b, skill);
+    if (skill === avalon) b.y += 110;
+    const end = a.cast.release + m.tickRate;
+    while (m.tick < end) m.step();
+    assert.equal(m.combat.events.filter(e => e.kind === "damage").length, skill === avalon ? 0 : 1);
+    assert.ok(!m.combat.events.some(e => e.kind === "impact"));
+  }
+});
+
+test("艾可萨兽只有龙激冲有独立冷却，落地后 5 秒可用其他技能，满 12 秒才可再选龙激冲", () => {
+  assert.deepEqual(config.arenaSkills.get("Examon").filter(s => s.independentCooldown !== undefined), [dragonRush]);
+  assert.equal(dragonRush.independentCooldown, 12);
+  for (const other of [avalon, radiance]) {
+    const m = duel(), [a, b] = m.fighters;
+    b.x = 500;
+    b.data = settings.arena.dataCap;
+    b.recoverUntil = 999;
+    a.skills = [dragonRush, other];
+    m.combat.start(a, b, dragonRush);
+    const cast = a.cast;
+    const ready = cast.release + m.ticks(12);
+    b.x = 720; // Even a missed landing consumes the independent cooldown.
+    while (m.tick < cast.release - 1) m.step();
+    assert.ok(!m.combat.onIndependentCooldown(a, dragonRush));
+    m.step();
+    assert.equal(a.cooldownUntil, cast.release + m.ticks(5));
+    assert.ok(m.combat.onIndependentCooldown(a, dragonRush));
+    assert.ok(!m.combat.onIndependentCooldown(b, dragonRush));
+    a.recoverUntil = a.cooldownUntil;
+    b.x = a.x + (other === avalon ? 60 : 160);
+    while (m.tick < cast.release + m.ticks(5)) m.step();
+    assert.equal(a.cast.skill, other);
+    assert.equal(a.cooldownUntil, a.cast.release + m.ticks(other.cooldown));
+    a.skills = [dragonRush];
+    while (m.tick < ready - 1) m.step();
+    assert.equal(a.lastCast.skill, other);
+    assert.ok(m.combat.onIndependentCooldown(a, dragonRush));
+    m.combat.start(a, b, dragonRush);
+    assert.equal(a.cast, undefined);
+    m.step();
+    assert.equal(a.cast.skill, dragonRush);
+    assert.equal(a.cast.start, ready);
+  }
+});
+
+test("龙激冲腾空 1.5 秒，圈内受四段伤害，落地才灼烧、打断并眩晕整整 1 秒", () => {
+  const m = duel(5), [a, aim, path, b, c] = m.fighters;
+  aim.x = 600;
+  b.x = 640;
+  c.x = 550;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  m.combat.start(a, aim, dragonRush);
+  const cast = a.cast;
+  aim.y = 410;
+  m.combat.start(b, a, { ...sample("chargedProjectile"), windup: 3 });
+  while (m.tick < cast.diveStart - 1) m.step();
+  assert.equal(a.x, 300);
+  m.step();
+  assert.equal(arenaPosition(a, .5).x, 600);
+  assert.equal(a.y, 273);
+  assert.equal(b.data, 4000);
+  assert.equal(cast.release - cast.diveStart, m.ticks(1.5));
+  while (m.tick < cast.release - 1) m.step();
+  const hits = f => m.combat.events.filter(e => e.kind === "damage" && e.cast === cast && e.slot === f.slot);
+  for (const f of [b, c]) {
+    assert.deepEqual(hits(f).map(e => e.tick), [1, 2, 3, 4].map(i => cast.diveStart + i * m.ticks(.3)));
+    assert.equal(f.stunUntil, 0);
+    assert.equal(f.burn, undefined);
+  }
+  assert.ok(b.cast);
+  m.step();
+  a.recoverUntil = 999; // Keep the caster from walking into the stunned fighters.
+  assert.ok(b.lastCast.cancelled);
+  for (const f of [aim, path]) {
+    assert.equal(f.data, 4000);
+    assert.equal(f.stunUntil, 0);
+  }
+  for (const f of [b, c]) {
+    assert.equal(hits(f).length, 5);
+    assert.ok(f.burn);
+    assert.equal(f.stunUntil, cast.release + m.tickRate);
+    f.recoverUntil = 0;
+  }
+  while (m.tick < b.stunUntil - 1) m.step();
+  assert.deepEqual([b.x, c.x], [640, 550]);
+  m.step();
+  assert.ok(b.x !== 640 || b.y !== 273);
+});
+
+test("龙激冲每段重查范围，离开后不再受伤，中途进入者也会被命中", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  b.x = 500;
+  c.x = 700;
+  b.recoverUntil = c.recoverUntil = 999;
+  m.combat.start(a, b, dragonRush);
+  const cast = a.cast;
+  while (m.tick < cast.diveStart + m.ticks(.6)) m.step();
+  const afterTwo = b.data;
+  assert.ok(afterTwo < 4000);
+  assert.equal(c.data, 4000);
+  b.x = 700;
+  c.x = 500;
+  while (m.tick < cast.release) m.step();
+  assert.equal(b.data, afterTwo);
+  assert.equal(b.stunUntil, 0);
+  assert.ok(c.stunUntil > m.tick);
+  assert.deepEqual(m.combat.events.filter(e => e.kind === "damage" && e.cast === cast).map(e => e.slot),
+    [b.slot, b.slot, c.slot, c.slot, c.slot]);
+});
+
+test("龙激冲悬停时体型最大，随下降逐渐缩小，靠近上沿也保持放大直到落地", () => {
+  for (const sign of [-1, 1]) {
+    const m = duel(), [a, b] = m.fighters;
+    a.x = 450;
+    b.x = 450 + sign * 180;
+    b.y = 125;
+    m.combat.start(a, b, dragonRush);
+    const c = a.cast;
+    const pose = p => dragonFlight(c, c.diveStart + (c.release - c.diveStart) * p, 280);
+    assert.equal(pose(-.1), undefined);
+    const high = pose(0), low = pose(.65), landing = pose(1);
+    assert.deepEqual([pose(.2).x, pose(.2).y], [high.x, high.y]);
+    const slow = pose(.6).y - pose(.5).y;
+    const fast = landing.y - pose(.9).y;
+    assert.ok(slow > 0 && fast > slow * 4);
+    assert.ok(high.centerY > 0 && high.centerY < b.y);
+    assert.ok(high.x > 0 && high.x < 960);
+    assert.ok(high.y < low.y && low.y < landing.y);
+    assert.ok((low.x - high.x) * sign > 0 && (landing.x - low.x) * sign > 0);
+    for (const h of [56, 168, 280]) {
+      let previous = 1.45;
+      for (let tick = c.diveStart; tick < c.release; tick++) {
+        const { scale, p } = dragonFlight(c, tick, h);
+        if (p <= .2) assert.equal(scale, 1.45);
+        else assert.ok(scale < previous && scale > 1);
+        previous = scale;
+      }
+    }
+    assert.deepEqual([landing.x, landing.y, landing.scale], [b.x, b.y, 1]);
+    assert.equal(landing.centerY, b.y - 140);
+    assert.deepEqual([a.x, a.y], [c.x, c.y]);
+  }
+});
+
+test("龙激冲腾空时清除旧目标，单挑对手不空放技能，落地当帧恢复选敌", () => {
+  const m = duel(), [a, b] = m.fighters;
+  b.x = 500;
+  m.combat.start(a, b, dragonRush);
+  const cast = a.cast;
+  b.x = 650;
+  b.opponentSlot = a.slot;
+  b.recoverUntil = cast.diveStart + 1;
+  b.cooldownUntil = cast.diveStart;
+  b.skills = [sample("beam")];
+  while (m.tick < cast.release - 1) {
+    m.step();
+    if (m.tick >= cast.diveStart) {
+      assert.equal(b.opponentSlot, undefined);
+      assert.equal(b.lastCast, undefined);
+    }
+  }
+  m.step();
+  assert.equal(b.opponentSlot, a.slot);
+  assert.equal(b.cast.start, cast.release);
+  assert.equal(b.cast.distance, 150);
+});
+
+test("地面选手改选其他敌人，区域技和蓄力弹不锁定空中的艾可萨兽", () => {
+  for (const type of ["beam", "targetArea", "chargedProjectile"]) {
+    const m = duel(3), [a, b, c] = m.fighters;
+    b.x = 450;
+    c.x = 800;
+    m.combat.start(a, b, dragonRush);
+    const cast = a.cast;
+    b.opponentSlot = a.slot;
+    b.x = 550;
+    b.recoverUntil = b.cooldownUntil = cast.diveStart + 1;
+    b.skills = [{ ...sample(type), range: 160 }];
+    c.recoverUntil = 999;
+    while (m.tick <= cast.diveStart) m.step();
+    assert.equal(b.opponentSlot, c.slot);
+    assert.equal(b.lastCast, undefined, type);
+    c.x = b.x + 140;
+    m.step();
+    assert.equal(b.cast.distance, 140, type);
+    assert.equal(b.cast.angle, 0);
+  }
+});
+
+test("龙激冲从悬停到重砸免疫攻击、打断和已有灼烧，落地当帧恢复受伤", () => {
+  const m = duel(), [a, b] = m.fighters;
+  b.x = 500;
+  b.recoverUntil = 999;
+  m.combat.start(a, b, dragonRush);
+  const cast = a.cast;
+  a.burn = { source: b.slot, damage: 150, next: cast.diveStart, end: cast.release - 1 };
+  const attack = { ...sample("nova"), windup: 1 / m.tickRate, recovery: 2, damage: 100, interrupt: true };
+  const received = () => m.combat.events.filter(e => e.kind === "damage" && e.slot === a.slot);
+  while (m.tick < cast.diveStart - 1) m.step();
+  for (const tick of [cast.diveStart, cast.diveStart + m.ticks(.8), cast.release - 1]) {
+    while (m.tick < tick - 1) m.step();
+    m.combat.start(b, a, attack);
+    m.step();
+    assert.equal(a.cast, cast);
+    assert.equal(received().length, 0);
+    assert.ok(a.data >= 4000);
+  }
+  assert.equal(a.burn, undefined);
+  m.combat.start(b, a, attack);
+  m.step();
+  assert.equal(m.tick, cast.release);
+  assert.deepEqual(received().map(e => e.tick), [cast.release]);
+  assert.equal(m.combat.events.filter(e => e.kind === "damage" && e.cast === cast).length, 5);
+  assert.equal(b.stunUntil, cast.release + m.tickRate);
+});
+
+test("龙激冲空中不承受缩圈伤害，也不会被判定为即将淘汰", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  m.tick = m.ticks(settings.arena.suddenDeathSeconds) - m.ticks(dragonRush.windup);
+  b.recoverUntil = c.recoverUntil = Infinity;
+  m.combat.start(a, b, dragonRush);
+  const cast = a.cast;
+  b.x = 680;
+  c.x = 780;
+  while (m.tick < cast.diveStart) m.step();
+  a.data = b.data = 1;
+  m.step();
+  assert.equal(a.data, 1);
+  assert.equal(b.data, 0);
+  assert.equal(m.winner, undefined);
+  while (m.tick < cast.release - 1) m.step();
+  assert.equal(a.data, 1);
+  m.step();
+  assert.equal(a.data, 0);
+  assert.equal(m.winner, c);
+});
+
+test("阿瓦隆之门的延迟爆炸不能命中已经腾空的艾可萨兽", () => {
+  const m = duel(3), [a, b, c] = m.fighters;
+  a.recoverUntil = c.recoverUntil = 999;
+  m.combat.start(b, a, avalon);
+  while (b.cast) m.step();
+  const afterStrike = a.data;
+  assert.ok(afterStrike < 4000);
+  m.combat.start(a, c, dragonRush);
+  const cast = a.cast;
+  const detonation = m.combat.blasts[0].tick;
+  assert.ok(detonation > cast.diveStart && detonation < cast.release);
+  while (m.tick < detonation) m.step();
+  assert.ok(a.data >= afterStrike);
+  assert.ok(!m.combat.events.some(e => e.kind === "damage" && e.slot === a.slot && e.tick === detonation));
+});
+
+test("龙激冲蓄力被打断后不瞬移也不造成伤害或眩晕", () => {
+  const m = duel(), [a, b] = m.fighters;
+  b.x = 500;
+  m.combat.start(a, b, dragonRush);
+  const rush = a.cast;
+  m.combat.start(b, a, { ...sample("beam"), damage: 100, interrupt: true });
+  while (a.cast) m.step();
+  assert.ok(rush.cancelled);
+  assert.ok(!m.combat.onIndependentCooldown(a, dragonRush));
+  assert.equal(a.cooldownUntil, m.tick + m.ticks(dragonRush.cooldown / 2));
+  a.recoverUntil = 999;
+  while (m.tick <= rush.release) m.step();
+  assert.equal(a.x, rush.x);
+  assert.equal(b.stunUntil, 0);
+  assert.ok(!m.combat.events.some(e => e.cast === rush));
+});
+
+test("龙激冲按每只选手入场时的体型扩大预警和实际伤害范围，不修改技能模板", () => {
+  const entries = [30_000, 120_000, 480_000].map(data => arenaEntry(config, "Examon", 0, data));
+  const battle = prepareArenaBattle(config, entries, 99);
+  const replay = readArenaCode(config, encodeArenaBattle(config, battle)).battle;
+  for (const slot of [0, 1, 2]) {
+    const m = new ArenaMatch(config, replay);
+    const a = m.fighters[slot], [target, edge, outside] = m.fighters.slice(3);
+    for (const f of m.fighters) {
+      f.data = [a, target, edge, outside].includes(f) ? 4000 : 0;
+      f.recoverUntil = f.dodgeReady = 999;
+      f.y = 260;
+    }
+    a.x = 200;
+    target.x = 500;
+    const rush = a.skills[2];
+    assert.equal(rush.radius, dragonRush.radius * (slot + 1));
+    edge.x = target.x + rush.radius + settings.movement.bodyRadius;
+    outside.x = edge.x + 40;
+    m.combat.start(a, target, rush);
+    assert.ok(inArea(a.cast, edge, settings.movement.bodyRadius));
+    assert.ok(!inArea(a.cast, outside, settings.movement.bodyRadius));
+    while (a.cast) m.step();
+    assert.ok(edge.data < 4000 && edge.stunUntil > m.tick);
+    assert.equal(outside.data, 4000);
+    assert.equal(outside.stunUntil, 0);
+  }
+  assert.equal(dragonRush.radius, 60);
+});
+
+const [cannon, sword] = config.arenaSkills.get("Omegamon");
+
+test("普通奥米加兽两招共享冷却为零，各自独立冷却 5 秒，兹瓦特的同名技能保持原样", () => {
+  for (const s of [cannon, sword]) {
+    assert.equal(s.cooldown, 0);
+    assert.equal(s.independentCooldown, 5);
+  }
+  assert.equal(cannon.type, "beam");
+  assert.equal(cannon.freezeSeconds, 1);
+  assert.equal(sword.type, "dash");
+  assert.equal(sword.frozenDamageMultiplier, 2);
+  const [ice, dark] = config.arenaSkills.get("Omegamon Zwart");
+  assert.equal(ice.status, "slow");
+  assert.equal(ice.freezeSeconds, undefined);
+  assert.equal(ice.cooldown, types.beam.cooldown);
+  assert.equal(dark.type, "slash");
+  assert.equal(dark.cooldown, types.slash.cooldown);
+  assert.equal(dark.frozenDamageMultiplier, undefined);
+  assert.equal(dark.element, "dark");
+});
+
+test("奥米加兽自动先炮后剑，收招后即可衔接，两个 5 秒独立冷却互不重置", () => {
+  const m = duel(), [a, b] = m.fighters;
+  a.skills = [cannon, sword];
+  a.cooldownUntil = 0;
+  b.x = 460;
+  b.data = 6500;
+  b.recoverUntil = 999;
+  m.step();
+  const beam = a.cast;
+  assert.equal(beam.skill, cannon);
+  assert.equal(a.cooldownUntil, beam.release);
+  while (m.tick < beam.release) m.step();
+  assert.equal(skillProgress(a, m.tick, m.tickRate), 1);
+  assert.equal(a.skillCooldowns.get(cannon), beam.release + m.ticks(5));
+  assert.equal(m.combat.onIndependentCooldown(a, sword), false);
+  const next = a.recoverUntil;
+  while (m.tick < next) m.step();
+  const dash = a.cast;
+  assert.equal(dash.skill, sword);
+  assert.equal(dash.start, next);
+  assert.equal(a.cooldownUntil, dash.release);
+  while (m.tick < dash.end) m.step();
+  assert.ok(m.combat.events.some(e => e.cast === dash && e.kind === "damage" && e.frozenBonus === 2));
+  assert.equal(a.skillCooldowns.get(sword), dash.release + m.ticks(5));
+  assert.equal(a.skillCooldowns.get(cannon), beam.release + m.ticks(5));
+  a.recoverUntil = 999;
+  for (const c of [beam, dash]) {
+    while (m.tick < c.release + m.ticks(5) - 1) m.step();
+    assert.ok(m.combat.onIndependentCooldown(a, c.skill));
+    m.step();
+    assert.ok(!m.combat.onIndependentCooldown(a, c.skill));
+  }
+});
+
+test("加鲁鲁炮沿光束冰冻所有命中者 1 秒，打断蓄力并阻止移动、施法和闪避，不留下减速", () => {
+  const m = duel(4), [a, b, c, outside] = m.fighters;
+  outside.y += 100;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  m.combat.start(b, a, { ...sample("chargedProjectile"), windup: 1.4 });
+  const interrupted = b.cast;
+  m.combat.start(a, b, cannon);
+  const release = a.cast.release;
+  while (m.tick < release) m.step();
+  assert.ok(interrupted.cancelled);
+  assert.equal(outside.frozenUntil, 0);
+  for (const f of [b, c]) {
+    assert.equal(f.frozenUntil, release + m.tickRate);
+    assert.equal(f.slowUntil, 0);
+    assert.equal(f.stunUntil, 0);
+    assert.ok(!f.dodge && !f.push);
+    f.cooldownUntil = f.recoverUntil = 0;
+    f.skills = [sample("beam")];
+  }
+  while (m.tick < release + m.tickRate - 1) m.step();
+  assert.deepEqual([b.x, c.x], [360, 420]);
+  assert.ok(!b.cast && !c.cast);
+  m.step();
+  assert.ok(b.cast && c.cast);
+});
+
+test("暴龙剑只命中前方突进路径每人一次，逐人按命中瞬间的冰冻判定双倍，减速或眩晕无效", () => {
+  function slash(nearIce, farIce) {
+    const m = duel(5), [a, near, far, side, rear] = m.fighters;
+    far.x = 480;
+    side.y += 100;
+    rear.x = 265;
+    for (const f of m.fighters) f.recoverUntil = 999;
+    m.combat.start(a, near, sword);
+    const cast = a.cast;
+    near.frozenUntil = nearIce ? cast.release + 1 : 0;
+    far.frozenUntil = farIce ? cast.release + 10 : cast.release + 1;
+    near.slowUntil = far.stunUntil = 100;
+    while (m.tick < cast.end) m.step();
+    assert.equal(a.x, cast.x + sword.range);
+    const hits = m.combat.events.filter(e => e.cast === cast && e.kind === "damage");
+    assert.deepEqual(hits.map(e => e.slot), [near.slot, far.slot]);
+    assert.equal(side.data, 4000);
+    assert.equal(rear.data, 4000);
+    return hits.map(e => e.amount);
+  }
+  const [near, far] = slash(false, false);
+  assert.deepEqual(slash(true, false), [near * 2, far]);
+  assert.deepEqual(slash(false, true), [near, far * 2]);
 });
 
 const justiceKick = arm => config.arenaSkills.get("Justimon: " + arm + " Arm").find(s => s.name === "正义飞踢");
@@ -593,6 +1085,32 @@ test("仅展示栏个体可报名或生成对战码，同形态按个体读取",
   assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, a.id)).entry, first);
   assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, b.id)).entry,
     { formId: first.formId, growthDp: 382, data: 5522 });
+});
+
+test("艾可萨兽按展示栏资料固定体型，对战码、比赛码和场内资料变化都保留各自尺寸", () => {
+  const world = new World(config, 13);
+  const entries = [360_000, 60_000].map(data => {
+    const body = world.addDigimon("Examon", 5000);
+    body.data = data;
+    assert.ok(world.retire(body.id));
+    const entry = showcaseArenaEntry(world, body.id);
+    assert.equal(entry.data, settings.arena.dataCap);
+    assert.deepEqual(readArenaCode(config, encodeArenaEntry(world, body.id)).entry, entry);
+    return entry;
+  });
+  const battle = prepareArenaBattle(config, entries, 99);
+  const replay = readArenaCode(config, encodeArenaBattle(config, battle)).battle;
+  assert.deepEqual(replay, battle);
+  const match = new ArenaMatch(config, replay);
+  const [large, small] = match.fighters;
+  const dimensions = () => [large, small].map(f => [f.grownSprite.width, f.grownSprite.height]);
+  assert.deepEqual(dimensions(), [[288, 252], [128, 112]]);
+  assert.equal(large.data, settings.arena.dataCap);
+  large.data = 1;
+  match.items.push({ kind: "meat", x: large.x, y: large.y, expiresAt: 10 });
+  match.step();
+  assert.equal(large.data, 1 + settings.food.data);
+  assert.deepEqual(dimensions(), [[288, 252], [128, 112]]);
 });
 
 test("展示栏可连续报名同阶个体，移除后可重选，满员后停止报名", () => {

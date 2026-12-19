@@ -15,6 +15,8 @@
 
 普通进化音效使用 FLAC，两首背景音乐使用 MP3。旧旋升音效已移至 docs/ 归档。
 
+日常背景音乐《I Wish》按副歌和主歌分段，循环 18 小节，共 43.2 秒。保留原曲开头的副歌，跳过第 23.4 至 28.2 秒的两小节器乐过门。主歌在原曲第 47.4 秒收尾，接回第 88.2 秒的副歌起拍。两处切点各做 10 毫秒交叉淡化。首尾各补入 0.24 秒的循环片段，编码为 64 kbps 立体声 MP3。游戏播放 `public/audio/i-wish-retro-loop.mp3` 的第 0.2 至 43.4 秒，避开编码边界。
+
 进化音效打包在 `public/audio/digirip-evolution.flac`。扫描音约在 1.08 秒处接入，尾段保留原音高并延长至光圈结束。配置项 `revealOffsetSeconds` 标记光圈开始淡出时对应的音轨位置，默认是第 3 秒。原始采样来自数码兽拆拆乐的[分解音](https://digirip.fun/assets/audio/dm-evo-disintegrate.wav)和[扫描音](https://digirip.fun/assets/audio/dm-evo-scan.wav)。
 
 联展曲使用 public/audio/beat-hit-retro.mp3（35.59 秒，80 kbps，立体声）。[UST/SVP 配谱](https://bowlroll.net/file/308013) by 动次打次的音箱/OikawaKurobaba，扒谱：动次打次的音箱。配谱说明限非营利用途。

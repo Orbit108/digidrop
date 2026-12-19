@@ -28,11 +28,17 @@ interface Element {
 interface Mapping { type: Kind; element: string }
 interface Special {
   effect?: typeof effects[number];
+  independentCooldown?: number;
+  freezeSeconds?: number;
+  frozenDamageMultiplier?: number;
+  forwardOnly?: boolean;
   interrupt?: boolean;
   idleChargeDrain?: number;
   backstep?: number;
   pierceBodies?: number;
   refundOnHit?: number;
+  delayedBlast?: { seconds: number; radius: number; damageRatio: number };
+  dive?: { pulses: number; interval: number; damageRatio: number; stunSeconds: number };
   launch?: { distance: number; seconds: number; stunSeconds: number; impactRatio: number };
 }
 export type SkillOverride = Partial<Template & Mapping> & Special;
@@ -61,16 +67,26 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
     const result = { radius: 0, speed: 0, angle: 0, lunge: 0, count: 1, interval: 0, spread: 0,
       ...types[type], ...custom, ...variant, type, element, name: skill.name } as ArenaSkill;
     const { range, damage, windup, cooldown, recovery, count, interval, speed, radius, angle, lunge, spread } = result;
+    const validCooldown = cooldown === 0 ? result.independentCooldown !== undefined
+      : positive(cooldown) && cooldown > recovery + (count - 1) * interval;
     if (!result.label || !Object.hasOwn(config.settings.sound.cues, result.cue) || (result.effect && !effects.includes(result.effect))
-      || ![range, damage, windup, cooldown, recovery, count].every(positive)
+      || ![range, damage, windup, recovery, count].every(positive)
       || ![speed, radius, interval, angle, lunge, spread].every(n => Number.isFinite(n) && n >= 0)
       || !Number.isSafeInteger(damage) || !Number.isSafeInteger(count) || count > 16
       || (count > 1 && (!interval || !["breath", "volley"].includes(type)))
       || (["dash", "projectile", "chargedProjectile", "volley"].includes(type) && !speed)
       || (["slash", "breath"].includes(type) ? !angle || angle > 360 : !radius)
-      || cooldown <= recovery + (count - 1) * interval) return invalid(path);
-    const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch } = result;
+      || !validCooldown) return invalid(path);
+    const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch, delayedBlast, dive } = result;
     if ((interrupt !== undefined && typeof interrupt !== "boolean")
+      || (result.independentCooldown !== undefined && !positive(result.independentCooldown))
+      || (result.freezeSeconds !== undefined && !positive(result.freezeSeconds))
+      || (result.forwardOnly !== undefined && (type !== "dash" || typeof result.forwardOnly !== "boolean"))
+      || (result.frozenDamageMultiplier !== undefined && (!positive(result.frozenDamageMultiplier) || result.frozenDamageMultiplier <= 1))
+      || (delayedBlast !== undefined && (type !== "strike" || !delayedBlast
+        || ![delayedBlast.seconds, delayedBlast.radius, delayedBlast.damageRatio].every(positive)))
+      || (dive !== undefined && (type !== "targetArea" || !dive || !Number.isSafeInteger(dive.pulses) || dive.pulses > 16
+        || ![dive.pulses, dive.interval, dive.damageRatio, dive.stunSeconds].every(positive)))
       || (result.backstep !== undefined && (type !== "dash" || !positive(result.backstep)))
       || (idleChargeDrain !== undefined && (!positive(idleChargeDrain) || idleChargeDrain > 1))
       || (refundOnHit !== undefined && (type !== "dash" || !positive(refundOnHit) || refundOnHit > 1))
@@ -79,6 +95,7 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
         || ![launch.distance, launch.seconds, launch.stunSeconds, launch.impactRatio].every(positive)))) {
       return invalid(path);
     }
+    if (result.freezeSeconds && result.status === "slow") delete result.status;
     if (form.skills.length === 1) result.damage = Math.round(damage * (1 + config.settings.arena.singleSkillBonus));
     return result;
   };

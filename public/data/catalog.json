@@ -18285,17 +18285,31 @@
         {
           "name": "阿瓦隆之门",
           "fx": 72,
-          "v": "default"
+          "v": "default",
+          "arena": {
+            "type": "strike",
+            "label": "打击前方矩形内所有敌人，1 秒后每个目标各自爆炸",
+            "delayedBlast": { "seconds": 1, "radius": 50, "damageRatio": 0.5 }
+          }
         },
         {
           "name": "龙帝辉光",
           "fx": 32,
-          "v": "default"
+          "v": "light",
+          "arena": { "label": "光属性直线光束" }
         },
         {
           "name": "龙激冲",
           "fx": 82,
-          "v": "fire"
+          "v": "fire",
+          "arena": {
+            "type": "targetArea",
+            "label": "瞬移至半空，免伤且无法被选为目标，俯冲造成 4 次范围伤害，落地眩晕 1 秒，范围随体型增大",
+            "windup": 0.7,
+            "independentCooldown": 12,
+            "radius": 60,
+            "dive": { "pulses": 4, "interval": 0.3, "damageRatio": 0.15, "stunSeconds": 1 }
+          }
         }
       ]
     },
@@ -18381,13 +18395,23 @@
           "name": "加鲁鲁炮",
           "fx": 32,
           "v": "ice",
-          "arena": {"effect":"cannon","radius":20}
+          "arena": {
+            "effect": "cannon", "radius": 20,
+            "label": "贯穿冰炮，冰冻命中的敌人 1 秒",
+            "cooldown": 0, "independentCooldown": 5,
+            "freezeSeconds": 1
+          }
         },
         {
           "name": "暴龙剑",
           "fx": 91,
           "v": "fire",
-          "arena": {"effect":"tyrant","lunge":34}
+          "arena": {
+            "type": "dash", "effect": "tyrant", "damage": 900, "forwardOnly": true,
+            "label": "向前突进斩击沿途敌人，对冰冻目标造成 2 倍伤害",
+            "cooldown": 0, "independentCooldown": 5,
+            "frozenDamageMultiplier": 2
+          }
         }
       ]
     },

@@ -1,4 +1,4 @@
-import { ARENA_SEATS, arenaEntry, arenaStageDp, type ArenaBattle, type ArenaEntry } from "./arena.js";
+import { ARENA_SEATS, arenaEntry, arenaSeatSkills, arenaStageDp, type ArenaBattle, type ArenaEntry } from "./arena.js";
 import type { GameConfig } from "./config.js";
 import type { ArenaConfig } from "./arena-skills.js";
 import type { World } from "./world.js";
@@ -37,14 +37,15 @@ function readEntry(config: GameConfig, entry: unknown) {
   return arenaEntry(config, entry[0], entry[1], entry[2]);
 }
 
-function pack({ formId, growthDp, data }: ArenaEntry) { return [formId, growthDp, data]; }
+// The reader reapplies the arena cap after recovering the original size from this value.
+function pack({ formId, growthDp, data, pastureData }: ArenaEntry) { return [formId, growthDp, pastureData ?? data]; }
 
 function rulesFingerprint(config: ArenaConfig, battle: ArenaBattle) {
   const { arena, combat, food, movement, simulation } = config.settings;
   const forms = battle.seats.map(seat => config.forms.get(seat.formId)!);
   const stageDp = arenaStageDp(config, forms[0].stage);
   const source = JSON.stringify(["skill-battle-v3", arena, combat, food.data, food.reach, movement, simulation.ticksPerSecond,
-    stageDp, forms.map(form => [form.stage, form.dp, form.attribute, config.arenaSkills.get(form.id)])]);
+    stageDp, forms.map((form, i) => [form.stage, form.dp, form.attribute, arenaSeatSkills(config, battle.seats[i])])]);
   let hash = 2166136261;
   for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
   return (hash >>> 0).toString(16);

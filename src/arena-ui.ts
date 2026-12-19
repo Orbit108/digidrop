@@ -166,8 +166,9 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     const bounds = canvas.getBoundingClientRect();
     const scale = bounds.width / ARENA_WIDTH;
     const image = sprites.image(form.frames[arenaFrame(game, winner)]);
-    const size = ARENA_SPRITE_SIZE * scale;
-    const height = size * image.naturalHeight / (Math.max(image.naturalWidth, image.naturalHeight) || 1);
+    const size = (winner.grownSprite ? Math.max(winner.grownSprite.width, winner.grownSprite.height) : ARENA_SPRITE_SIZE) * scale;
+    const height = winner.grownSprite ? winner.grownSprite.height * scale
+      : size * image.naturalHeight / (Math.max(image.naturalWidth, image.naturalHeight) || 1);
     const mirror = spriteMirror(facing, config.settings.presentation.spriteSourceFacing);
     champion.src = image.src;
     champion.style.transform = "scaleX(" + mirror + ")";
@@ -260,7 +261,9 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
           + "% 撞击伤害并眩晕 " + s.launch.stunSeconds + " 秒" : s.label;
       const travel = s.backstep ? " · 后跳 " + s.backstep + " 再突进" : s.pierceBodies ? " · 穿过 " + s.pierceBodies + " 个身位" : "";
       const drain = s.idleChargeDrain ? " · 未施法时扣除 " + Math.round(s.idleChargeDrain * 100) + "% 技能条" : "";
-      return s.name + " · " + effect + travel + drain + " · " + (s.refundOnHit ? "基础" : "") + "冷却 " + s.cooldown + " 秒";
+      const cooldown = s.independentCooldown ? "共享冷却 " + s.cooldown + " 秒 · 独立冷却 " + s.independentCooldown + " 秒"
+        : (s.refundOnHit ? "基础" : "") + "冷却 " + s.cooldown + " 秒";
+      return s.name + " · " + effect + travel + drain + " · " + cooldown;
     }).join("\n");
     row.toggleAttribute("data-player", !fighter.bot);
     const portrait = sprites.portrait(fighter.form.frames[0], fighter.form, fighter.form.name, "icon");

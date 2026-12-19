@@ -35,7 +35,7 @@ function setup(t, fetchClip = async clip => ({ ok: true, async arrayBuffer() { r
       return source;
     },
     async decodeAudioData(clip) {
-      const duration = clip === sound.jogressMusic.clip ? 35.585 : clip === sound.evolution.clip ? 4 : 19.68;
+      const duration = clip === sound.jogressMusic.clip ? 35.585 : clip === sound.evolution.clip ? 4 : 43.68;
       return { clip, duration };
     }
   };
@@ -58,19 +58,19 @@ test("加载时暂停不会误播，循环后暂停和恢复保留曲目位置",
   assert.equal(sources.length, 1);
   assert.equal(sources[0].loop, true);
   assert.equal(sources[0].loopStart, .2);
-  assert.equal(sources[0].loopEnd, 19.4);
+  assert.ok(Math.abs(sources[0].loopEnd - 43.4) < 1e-9);
   assert.equal(sources[0].offset, .2);
-  audio.currentTime = 23;
+  audio.currentTime = sound.music.loopSeconds + 3.8;
   player.setRunning(false);
-  assert.equal(sources[0].stopAt, 23.5);
-  audio.currentTime = 40;
+  assert.equal(sources[0].stopAt, audio.currentTime + .5);
+  audio.currentTime += 10;
   player.setRunning(true);
   assert.ok(Math.abs(sources[1].offset - 4.5) < 1e-9);
-  audio.currentTime = 42;
+  audio.currentTime += 2;
   audio.hidden = true;
   player.updateVisibility();
-  assert.equal(sources[1].stopAt, 42);
-  audio.currentTime = 52;
+  assert.equal(sources[1].stopAt, audio.currentTime);
+  audio.currentTime += 10;
   audio.hidden = false;
   player.updateVisibility();
   assert.ok(Math.abs(sources[2].offset - 6.5) < 1e-9);
@@ -160,7 +160,7 @@ test("联展只切歌一次，进化音效照常播放，曲终从原循环位�
   const resumed = sources[3];
   assert.equal(resumed.buffer.clip, sound.music.clip);
   assert.equal(resumed.loop, true);
-  assert.ok(Math.abs(resumed.offset - (.2 + normal.stopAt % 19.2)) < 1e-9);
+  assert.ok(Math.abs(resumed.offset - (sound.music.loopStart + normal.stopAt)) < 1e-9);
   player.playJogressMusic(810);
   assert.equal(sources.length, 4);
   player.playJogressMusic(1800);
