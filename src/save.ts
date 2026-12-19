@@ -1,5 +1,5 @@
 import { isLocalSpritePath, movementTactics, type GameConfig } from "./config.js";
-import { evolutionRequirement, thresholdForTargetDp } from "./evolution.js";
+import { evolutionRequirement, matchesJogress, thresholdForTargetDp } from "./evolution.js";
 import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, Snapshot } from "./world.js";
 
 export const SAVE_KEY = "digidrop.save";
@@ -98,7 +98,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         const removedRoute = target?.removedEvolutionSources?.includes(form.id);
         // Older saves may already have paid for a direct route converted to a joint evolution.
         const convertedRoute = form.dp !== null && target && target.stage > form.stage
-          && config.jogressEvolutions.some(recipe => recipe.target === target.id);
+          && config.jogressEvolutions.some(recipe => recipe.target === target.id && !recipe.firstData);
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
           ? !form.evolutions.includes(target.id) && !convertedRoute && !removedRoute
           : !jogress || form.dp === null || !isCount(jogress.partnerId) || jogress.partnerId === body.id
@@ -136,8 +136,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     const other = partner?.target;
     if (other?.jogress?.partnerId !== body.id || other.id !== id || other.completesAt !== completesAt
       || other.jogress.startsAt !== jogress!.startsAt || !config.jogressEvolutions.some(recipe =>
-        recipe.target === id && ((recipe.materials[0].formId === body.formId && recipe.materials[1].formId === partner!.formId)
-          || (recipe.materials[1].formId === body.formId && recipe.materials[0].formId === partner!.formId)))) {
+        recipe.target === id && matchesJogress(recipe, body, partner!))) {
       throw new Error("存档内的联展搭档无效");
     }
   }

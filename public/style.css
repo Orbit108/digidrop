@@ -651,6 +651,14 @@ html:has(#victory-dialog[open]) { overflow: hidden; }
 }
 .evolution-node .dex-portrait { width: min(50px, 100%); height: 44px; flex-shrink: 0; }
 .evolution-node strong, .evolution-node small { max-width: 100%; }
+.evolution-data-rule { gap: 1px; padding: 2px; line-height: 1.15; }
+.evolution-data-rule strong { word-break: keep-all; }
+.evolution-data-rule small { white-space: pre-line; text-wrap: balance; word-break: keep-all; }
+.evolution-data-rule .dex-portrait { height: 34px; }
+@container (max-width: 320px) {
+  .evolution-data-rule { padding-inline: 0; font-size: .625rem; }
+  .evolution-data-rule .dex-portrait { height: 28px; }
+}
 .evolution-node small { color: #a9cacf; font-size: .63rem; }
 .evolution-node-locked { background: #3d5057; border-color: #54696e; }
 .evolution-node[aria-current="true"] { border: 2px solid #80f7e2; background: #224548; box-shadow: 0 0 0 3px #80f7e230; }

@@ -14,6 +14,7 @@ export interface TargetDpCost { dp: number; cost: number }
 interface JogressMaterial { formId: string }
 interface JogressRecipe {
   materials: [JogressMaterial, JogressMaterial];
+  firstData?: "greater" | "greaterOrEqual";
 }
 
 export interface JogressEvolution extends JogressRecipe {
@@ -312,6 +313,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     }))) invalid(`${form.id}.removedEvolutionSources`);
   }
   const jogressEvolutions: JogressEvolution[] = [];
+  const routesByPair = new Map<string, JogressEvolution[]>();
   for (const target of forms.values()) {
     const recipes = target.jogressEvolutions;
     if (recipes === undefined) continue;
@@ -324,15 +326,23 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
       if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)) return invalid(path);
       return { formId: source.id };
     };
-    const pairs = new Set<string>();
     for (const recipe of recipes) {
       if (!recipe || !Array.isArray(recipe.materials) || recipe.materials.length !== 2) invalid(path);
       const first = validateMaterial(recipe.materials[0]);
       const second = validateMaterial(recipe.materials[1]);
       const pair = JSON.stringify([first.formId, second.formId].sort());
-      if (pairs.has(pair)) invalid(`${path} 重复路线`);
-      pairs.add(pair);
-      jogressEvolutions.push({ materials: [first, second], target: target.id });
+      const { firstData } = recipe;
+      if (firstData !== undefined && (first.formId === second.formId
+        || (firstData !== "greater" && firstData !== "greaterOrEqual"))) invalid(`${path}.firstData`);
+      const previous = routesByPair.get(pair) ?? [];
+      // 同一对搭档只能按相反的主导方分流，平局恰好归入其中一条路线。
+      if (previous.some(route => route.target === target.id || !route.firstData || !firstData
+        || route.materials[0].formId === first.formId || route.firstData === firstData)) {
+        invalid(`${path} 重复路线或资料条件冲突`);
+      }
+      const route: JogressEvolution = { materials: [first, second], target: target.id, firstData };
+      routesByPair.set(pair, [...previous, route]);
+      jogressEvolutions.push(route);
     }
   }
   return { settings, forms, eggs, jogressEvolutions };

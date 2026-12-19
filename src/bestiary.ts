@@ -1,4 +1,4 @@
-import type { DigimonProfile, Form } from "./config.js";
+import type { DigimonProfile, Form, JogressEvolution } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionBranches, evolutionOptions } from "./evolution.js";
 import { drawEvolutionChart } from "./evolution-chart.js";
@@ -109,13 +109,22 @@ export class Bestiary {
     }
   }
 
+  private jogressHint(recipe: JogressEvolution, compact = false) {
+    const name = (id: string) => this.isUnlocked(id) ? this.world.config.forms.get(id)!.name : "未激活搭档";
+    const [first, second] = recipe.materials;
+    const sign = recipe.firstData === "greater" ? ">" : "≥";
+    const comparison = `${name(first.formId)} ${sign} ${name(second.formId)}`;
+    return compact ? `联展资料\n${comparison}` : `交战时的数码资料 · ${comparison}`;
+  }
+
   branches(options: ReturnType<typeof evolutionBranches>) {
     return options.map(option => {
       const item = text("li", "", "dex-branch");
       const unlocked = this.isUnlocked(option.target.id);
       const content = unlocked ? this.formButton(option.target) : item;
       const partner = option.partner;
-      const encounter = partner ? `与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战` : "";
+      const encounter = !partner ? "" : option.recipe.firstData ? this.jogressHint(option.recipe)
+        : `与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战`;
       const condition = partner ? encounter
         : `数码资料 > ${formatData(option.threshold)}`;
       content.append(this.portrait(option.target, unlocked));
@@ -258,7 +267,10 @@ export class Bestiary {
           const sourceId = level > 0 ? form.id : node.id;
           const targetId = level > 0 ? node.id : form.id;
           const recipe = jointRoutes.find(route => route.target === targetId && route.materials.some(material => material.formId === sourceId));
-          if (recipe) {
+          if (recipe?.firstData) {
+            tile.classList.add("evolution-data-rule");
+            tile.append(text("small", this.jogressHint(recipe, true)));
+          } else if (recipe) {
             const index = recipe.materials.findIndex(material => material.formId === sourceId);
             const partner = config.forms.get(recipe.materials[1 - index].formId)!;
             tile.append(text("small", `联展 · 与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战`));

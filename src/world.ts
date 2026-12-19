@@ -1,8 +1,8 @@
-import { movementTactics, type Form, type GameConfig, type JogressEvolution, type Tactic } from "./config.js";
+import { movementTactics, type Form, type GameConfig, type Tactic } from "./config.js";
 import { chooseMovementTarget, nearestMeat } from "./behavior.js";
 import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
 import { resolveCombat } from "./combat.js";
-import { evolutionOptions } from "./evolution.js";
+import { evolutionOptions, matchesJogress } from "./evolution.js";
 import { levelProgress } from "./progression.js";
 
 export interface Point { x: number; y: number }
@@ -510,16 +510,9 @@ export class World {
     return form;
   }
 
-  private startJogress(a: Creature, b: Creature) {
-    for (const recipe of this.config.jogressEvolutions) {
-      if (this.beginJogress(a, b, recipe) || this.beginJogress(b, a, recipe)) return true;
-    }
-    return false;
-  }
-
-  private beginJogress(first: Creature, second: Creature, recipe: JogressEvolution) {
-    const [a, b] = recipe.materials;
-    if (first.formId !== a.formId || second.formId !== b.formId) return false;
+  private startJogress(first: Creature, second: Creature) {
+    const recipe = this.config.jogressEvolutions.find(route => matchesJogress(route, first, second));
+    if (!recipe) return false;
     // knockBack schedules the end of both partners' outward movement on the same tick.
     const startsAt = first.nextTurn;
     const completesAt = startsAt + this.ticks(this.config.settings.evolution.durationSeconds);

@@ -18302,6 +18302,15 @@
     {
       "id": "Fenriloogamon: Takemikazuchi",
       "name": "芬里尔魔狼兽：建御雷神",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Fenriloogamon" },
+            { "formId": "Kazuchimon" }
+          ],
+          "firstData": "greater"
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 16000,
@@ -18799,6 +18808,40 @@
           "name": "虞玲刀",
           "fx": 67,
           "v": "light"
+        }
+      ]
+    },
+    {
+      "id": "Kazuchimon: Fenrir Rider",
+      "name": "建御雷兽：芬里尔魔骑",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Kazuchimon" },
+            { "formId": "Fenriloogamon" }
+          ],
+          "firstData": "greaterOrEqual"
+        }
+      ],
+      "stage": 7,
+      "stageName": "究极体",
+      "dp": 16000,
+      "attribute": "vaccine",
+      "frames": [
+        "dmdd-assets/custom/kazuchimon-fenrir-rider/00.png",
+        "dmdd-assets/custom/kazuchimon-fenrir-rider/01.png"
+      ],
+      "evolutions": [],
+      "skills": [
+        {
+          "name": "终极战刃建御雷神",
+          "fx": 67,
+          "v": "lightning"
+        },
+        {
+          "name": "绝极舞刀建御雷神",
+          "fx": 69,
+          "v": "lightning"
         }
       ]
     }
