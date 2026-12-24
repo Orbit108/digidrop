@@ -1,4 +1,6 @@
 node_modules/
 dist/
+dist-toy/
+digidrop-toy.zip
 .browser-test/
 recording/

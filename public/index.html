@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./items/energy-egg.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./arena.css">
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/platform/web.js"></script>
 </head>
 <body>
   <div class="binary-flow" aria-hidden="true">
@@ -201,7 +201,10 @@
             <button id="dex-tab" type="button" role="tab" aria-selected="false" aria-controls="dex" tabindex="-1">图鉴</button>
           </div>
           <div id="showcase" role="tabpanel" aria-labelledby="showcase-tab">
-            <div class="collection-info"><span id="showcase-count" class="mono" role="status">0 只</span></div>
+            <div class="collection-info">
+              <span id="showcase-hint" hidden></span>
+              <span id="showcase-count" class="mono" role="status">0 只</span>
+            </div>
             <p id="showcase-empty" class="muted">可展示的数码兽拖出数码牧场后会出现在这里。</p>
             <ul id="showcase-list" hidden></ul>
           </div>

@@ -1,12 +1,18 @@
 import { cp, readFile, stat } from "node:fs/promises";
-import { createConfig } from "../dist/js/config.js";
-import { withArenaSkills } from "../dist/js/arena-skills.js";
+const toy = process.argv.includes("--toy");
+const output = new URL(toy ? "../dist-toy/" : "../dist/", import.meta.url);
+const { createConfig } = await import(new URL("js/config.js", output));
+const { withArenaSkills } = await import(new URL("js/arena-skills.js", output));
 
 const publicDir = new URL("../public/", import.meta.url);
 const json = async (path) => JSON.parse(await readFile(new URL(path, publicDir), "utf8"));
 const [settings, catalog, profiles] = await Promise.all([
   json("data/game.json"), json("data/catalog.json"), json("data/digimon-profiles.json")
 ]);
+if (toy) {
+  settings.gm.enabled = false;
+  settings.sound.evolution.clip = "audio/digirip-evolution.wav";
+}
 const { forms } = withArenaSkills(createConfig(settings, catalog),
   await json("data/arenaSkillTypes.json"), await json("data/arenaSkillEffects.json"));
 for (const id of forms.keys()) {
@@ -24,7 +30,14 @@ frames.add(settings.sound.music.clip);
 frames.add(settings.sound.evolution.clip);
 frames.add(settings.sound.jogressMusic.clip);
 await Promise.all([...frames].map(async (frame) => {
-  const file = await stat(new URL(frame, publicDir)).catch(() => null);
+  const source = toy && frame === settings.sound.evolution.clip
+    ? new URL("../docs/digirip-evolution.wav", import.meta.url) : new URL(frame, publicDir);
+  const file = await stat(source).catch(() => null);
   if (!file?.isFile()) throw new Error(`项目素材不存在：public/${frame}`);
 }));
-await cp(publicDir, new URL("../dist/", import.meta.url), { recursive: true });
+if (toy) {
+  const { buildToy } = await import("./build-toy.mjs");
+  await buildToy(output, publicDir, settings, await json("data/about.json"), frames);
+} else {
+  await cp(publicDir, output, { recursive: true });
+}

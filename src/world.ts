@@ -18,6 +18,7 @@ export interface Creature extends Body {
   formId: string;
   data: number;
   dpBonus: number;
+  showcased?: boolean;
   vx: number;
   vy: number;
   facing: number;
@@ -31,7 +32,7 @@ export interface Creature extends Body {
 }
 export type Entity = Egg | Creature;
 interface CreatureDrag { entity: Creature; position: Point; outside: boolean }
-export type EventKind = "egg" | "hatch" | "fight" | "draw" | "evolving" | "evolved" | "death" | "retire" | "recycle";
+export type EventKind = "egg" | "hatch" | "fight" | "draw" | "evolving" | "evolved" | "death" | "retire" | "return" | "recycle";
 export interface GameEvent {
   id: number;
   kind: EventKind;
@@ -333,10 +334,36 @@ export class World {
       id, ...portrait(form), stageName: form.stageName, dp: this.combatDp(entity), data: entity.data, history: entity.history
     });
     this.refundEnergy(this.config.settings.energy.retirementRefund);
-    this.gainExperience(this.config.settings.progression.showcaseXp);
-    this.state.stats.retired++;
+    if (!entity.showcased) {
+      this.gainExperience(this.config.settings.progression.showcaseXp);
+      this.state.stats.retired++;
+    }
     this.emit("retire", `${form.name} 已移入展示栏`, entity, "已入栏");
     return true;
+  }
+
+  returnFromShowcase(id: number, point: Point) {
+    if (this.dragState || !this.insideField(point)) return "cancelled";
+    const { showcase, entities } = this.state;
+    const index = showcase.findIndex(item => item.id === id);
+    if (index < 0) return "cancelled";
+    const entry = showcase[index];
+    const form = this.config.forms.get(entry.formId);
+    if (!form) return "unavailable";
+    if (entities.length >= this.capacity) return "full";
+    const cost = this.config.settings.energy.eggCost;
+    if (this.state.energy < cost) return "energy";
+
+    const entity = this.createCreature(id, form, point, entry.data);
+    entity.history = entry.history;
+    entity.showcased = true;
+    if (entry.dp !== null && form.dp !== null) entity.dpBonus = Math.max(0, entry.dp - form.dp);
+    Object.assign(entity, this.constrain(point, entity));
+    showcase.splice(index, 1);
+    entities.push(entity);
+    this.state.energy -= cost;
+    this.emit("return", `${form.name} 回到养成区`, entity, "继续养成");
+    return "returned";
   }
 
   recycle(id: number) {
@@ -499,6 +526,7 @@ export class World {
 
   private applyEvolution(entity: Creature, target: string, inheritedDpBonus = entity.dpBonus) {
     entity.formId = target;
+    delete entity.showcased;
     entity.target = null;
     delete entity.tactic;
     this.discover(entity.formId);

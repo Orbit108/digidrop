@@ -115,6 +115,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         || !isCount(landing.startsAt) || !isCount(landing.landsAt) || landing.startsAt > state.tick || landing.landsAt <= state.tick
         || !Number.isFinite(landing.height) || landing.height <= 0)) throw new Error("存档内的联展落地状态无效");
       if (!validData(body.data) || !isCount(body.dpBonus) || (form.dp === null && body.dpBonus > 0)
+        || (body.showcased !== undefined && typeof body.showcased !== "boolean")
         || !Number.isSafeInteger((form.dp ?? 0) + body.dpBonus) || ![body.vx, body.vy, body.facing].every(Number.isFinite)
         || ![body.nextGrowth, body.nextTurn, body.coolUntil].every(isCount)
         || (body.tactic !== undefined && (!body.tactic || !movementTactics.includes(body.tactic.kind) || !isCount(body.tactic.until)))

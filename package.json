@@ -3,14 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
+    "build:toy": "tsc --outDir dist-toy/js && node scripts/build.mjs --toy",
+    "preview:toy": "node scripts/serve.mjs --toy",
+    "stress:toy": "npm run build:toy && node scripts/stress-toy-save.mjs",
     "dev": "npm run build && node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "npm run build && node --test --test-isolation=none"
+    "test": "npm run build && npm run build:toy && node --test --test-isolation=none"
   },
   "devDependencies": {
+    "fflate": "0.8.2",
     "typescript": "5.9.3"
   }
 }

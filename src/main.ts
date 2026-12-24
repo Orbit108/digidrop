@@ -7,12 +7,10 @@ import { spriteScaleForData } from "./body-size.js";
 import { loadConfig, type Form } from "./config.js";
 import { get, text } from "./dom.js";
 import { evolutionBranches } from "./evolution.js";
-import { enableFieldWindow } from "./field-window.js";
+import type { Platform, SaveReason } from "./platform/session.js";
 import { positionInspection, renderIndividual } from "./individual.js";
 import { jogressPhase } from "./field-effects.js";
-import { bindGmConsole, executeGmCommand } from "./gm-console.js";
 import { Renderer } from "./renderer.js";
-import { decodeSave, SAVE_KEY } from "./save.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { SoundEffects } from "./sound.js";
 import { SpriteAssets } from "./sprites.js";
@@ -62,18 +60,10 @@ function report(message: string) {
   notice.hidden = false;
 }
 
-async function start() {
+async function start(platform: Platform) {
   const config = await loadConfig();
-  let snapshot;
-  let localSaveAvailable = true;
-  try {
-    const input = localStorage.getItem(SAVE_KEY);
-    if (input) snapshot = decodeSave(input, config);
-  } catch {
-    localSaveAvailable = false;
-    report("存档无法读取。本次可继续养成，刷新前请保留旧存档数据。");
-  }
-  const world = new World(config, crypto.getRandomValues(new Uint32Array(1))[0], snapshot);
+  const session = await platform.openSave(config, get("saved"), report, lock);
+  const world = new World(config, crypto.getRandomValues(new Uint32Array(1))[0], session.snapshot);
   let fieldHost: Window = window;
   const allHidden = () => document.hidden && fieldHost.document.hidden;
   const evolutionDuration = world.ticks(config.settings.evolution.durationSeconds);
@@ -105,7 +95,6 @@ async function start() {
   const experienceCount = get("pasture-xp-count");
   const fieldCountDigits = String(Math.max(field.capacity, world.usedCapacity)).length;
   get("field-status").style.setProperty("--field-count-width", `${fieldCountDigits}ch`);
-  const saved = get("saved");
   const inspection = get("inspection");
   const inspectionPopup = get("inspection-popup");
   const recycleButton = get<HTMLButtonElement>("recycle-creature");
@@ -116,6 +105,8 @@ async function start() {
   const showcaseList = get("showcase-list");
   const showcaseCount = get("showcase-count");
   const showcaseEmpty = get("showcase-empty");
+  const showcaseHint = get("showcase-hint");
+  showcaseHint.textContent = `拖回养成区 · 消耗 ${energy.eggCost} 点能量`;
   const historyDialog = get<HTMLDialogElement>("history-dialog");
   const showcaseDetails = get("showcase-details");
   const historyList = get("history-list");
@@ -139,6 +130,7 @@ async function start() {
   });
   const dragPreview = get("drag-preview");
   const dragImage = dragPreview.querySelector("img")!;
+  const dragLabel = dragPreview.querySelector("span")!;
   const energyToast = get("energy-toast");
   let energyToastTimeout: number | undefined;
   let selected: number | undefined;
@@ -163,39 +155,51 @@ async function start() {
     updateEvolution?: (data: number) => void;
   } | undefined;
   let shownEntries = 0;
+  let suppressCardClick = false;
   let pointer: {
     id: number; entity?: Entity; x: number; y: number; canceledTap: boolean;
+    source?: { entry: ShowcaseEntry; button: HTMLButtonElement; card: HTMLElement };
   } | undefined;
 
-  function save() {
-    if (!localSaveAvailable || otherTab) return;
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(world.state));
-      lastSave = world.state.tick;
-      lastSavedEvent = world.state.events.at(-1)?.id;
-      saved.textContent = "进度已保存";
-    } catch {
-      localSaveAvailable = false;
-      saved.textContent = "无法保存";
-      report("当前浏览器无法保存进度。保持此页面打开可继续养成。");
-    }
+  function save(reason: SaveReason = "auto") {
+    if (otherTab) return;
+    session.write(world.state, reason);
+    lastSave = world.state.tick;
+    lastSavedEvent = world.state.events.at(-1)?.id;
   }
 
   function saveProgress() {
-    if (world.state.events.at(-1)?.id !== lastSavedEvent
-      || world.state.tick - lastSave >= world.ticks(simulation.autosaveSeconds)) save();
+    const event = world.state.events.at(-1);
+    if (event?.id !== lastSavedEvent) save(event?.kind === "evolved" ? "milestone" : "auto");
+    else if (world.state.tick - lastSave >= world.ticks(simulation.autosaveSeconds)) save();
   }
 
   function updateShowcase() {
     const entries = world.state.showcase;
+    const hideHint = !entries.length || !active || fieldHost !== window || !arenaPanel.hidden;
+    if (showcaseHint.hidden !== hideHint) showcaseHint.hidden = hideHint;
     if (entries.length === shownEntries) return;
-    for (const entry of entries.slice(shownEntries)) {
+    // A successful return already removed its own card. Keep the rest and their scroll position.
+    for (const entry of entries.slice(showcaseList.childElementCount)) {
       const card = text("li", "", "showcase-card");
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-label", `查看${entry.name}的个体资料`);
-      button.addEventListener("click", () => openShowcaseDetails(entry));
+      button.setAttribute("aria-describedby", "showcase-hint");
+      button.addEventListener("click", event => {
+        if (!suppressCardClick || event.detail === 0) openShowcaseDetails(entry);
+      });
+      button.addEventListener("pointerdown", event => {
+        if (pointer || event.button !== 0 || !event.isPrimary) return;
+        suppressCardClick = false;
+        if (!active || fieldHost !== window || !arenaPanel.hidden) return;
+        pointer = {
+          id: event.pointerId, x: event.clientX, y: event.clientY, canceledTap: false,
+          source: { entry, button, card }
+        };
+        button.setPointerCapture(event.pointerId);
+      });
       const form = config.forms.get(entry.formId);
       const image = sprites.portrait(entry.frame, form);
       const stageName = form?.stageName ?? entry.stageName;
@@ -205,9 +209,9 @@ async function start() {
       card.append(button);
       showcaseList.prepend(card);
     }
-    showcaseList.hidden = false;
-    showcaseList.scrollLeft = 0;
-    showcaseEmpty.hidden = true;
+    showcaseList.hidden = entries.length === 0;
+    if (entries.length > shownEntries) showcaseList.scrollLeft = 0;
+    showcaseEmpty.hidden = entries.length > 0;
     showcaseCount.textContent = `${entries.length} 只`;
     shownEntries = entries.length;
   }
@@ -485,6 +489,19 @@ async function start() {
   }
 
   function updateDragPreview() {
+    if (pointer?.source && pointer.canceledTap) {
+      // A short Toy viewport can put the entire pasture above the visible cards.
+      const { x, y } = pointer;
+      if (y < 64) {
+        const top = canvas.getBoundingClientRect().top;
+        if (top < 0) window.scrollBy(0, Math.max(top, -24));
+      }
+      const inside = world.insideField(renderer.toWorld(x, y));
+      canvas.classList.toggle("return-target", inside);
+      const label = inside ? "松手继续养成" : "拖到养成区";
+      if (dragLabel.textContent !== label) dragLabel.textContent = label;
+      return;
+    }
     const drag = world.dragged;
     const leaving = world.draggingOut;
     dragPreview.hidden = !leaving;
@@ -493,6 +510,7 @@ async function start() {
       if (dropZone.dataset.state !== state) dropZone.dataset.state = state;
     }
     if (drag && leaving) {
+      if (dragLabel.textContent !== "可展示") dragLabel.textContent = "可展示";
       const form = world.form(drag.entity);
       const frame = form.frames[0];
       if (dragImage.getAttribute("src") !== frame) dragImage.src = frame;
@@ -501,10 +519,15 @@ async function start() {
   }
 
   function cancelGesture() {
-    const id = pointer?.id;
+    const gesture = pointer;
     pointer = undefined;
     world.cancelDrag();
-    if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    if (gesture) {
+      const target = gesture.source?.button ?? canvas;
+      if (target.hasPointerCapture(gesture.id)) target.releasePointerCapture(gesture.id);
+      gesture.source?.card.classList.remove("returning");
+      canvas.classList.remove("return-target");
+    }
     updateDragPreview();
   }
 
@@ -530,20 +553,23 @@ async function start() {
     renderer.draw(selected);
   }
 
+  function showToast(message: string) {
+    energyToast.textContent = message;
+    window.clearTimeout(energyToastTimeout);
+    energyToastTimeout = window.setTimeout(() => { energyToast.textContent = ""; }, presentation.energyToastSeconds * 1000);
+  }
+
   function place(item: Placement, point: Point) {
     if (!active) return;
     if (item === "meat") {
       if (!world.placeMeat(point)) return;
     } else if (!world.drop(point)) {
-      energyToast.textContent = world.usedCapacity >= world.capacity
+      showToast(world.usedCapacity >= world.capacity
         ? "养成容量已满。"
-        : "能量不足。可在个体资料中回收数码兽，或将可展示的个体移入展示栏。";
-      window.clearTimeout(energyToastTimeout);
-      energyToastTimeout = window.setTimeout(() => { energyToast.textContent = ""; }, presentation.energyToastSeconds * 1000);
+        : "能量不足。可在个体资料中回收数码兽，或将可展示的个体移入展示栏。");
       return;
     }
     sound.play(item);
-    if (localSaveAvailable) notice.hidden = true;
     closeInspection();
     save();
     renderer.draw(selected);
@@ -565,7 +591,7 @@ async function start() {
     if (manualPause) {
       clock.advance(performance.now(), stepWorld);
       sound.follow(world.state.events);
-      save();
+      save("leave");
     }
     syncRunState();
   }
@@ -619,7 +645,7 @@ async function start() {
     updateEvolutionSound();
     if (allHidden()) {
       cancelGesture();
-      save();
+      save("leave");
     } else {
       saveProgress();
       refresh();
@@ -630,7 +656,7 @@ async function start() {
   document.addEventListener("visibilitychange", updateVisibility);
   window.addEventListener("pagehide", () => {
     clock.advance(performance.now(), stepWorld);
-    save();
+    save("leave");
   });
   function redraw() {
     updateInspection();
@@ -680,15 +706,10 @@ async function start() {
       confirmRecycle.disabled = true;
     }
   });
-  const gmConsole = config.settings.gm.enabled ? bindGmConsole(config.forms, command => {
-    if (otherTab) return { ok: false, message: "另一个标签页正在养成，请刷新本页后再执行。" };
-    const result = executeGmCommand(world, command);
-    if (result.ok) {
-      save();
-      refresh();
-      renderer.draw(selected);
-    }
-    return result;
+  const gmConsole = config.settings.gm.enabled ? platform.enableGm?.(world, () => otherTab, () => {
+    save();
+    refresh();
+    renderer.draw(selected);
   }) : undefined;
   function bindInput(doc: Document) {
     if (gmConsole) doc.addEventListener("keydown", gmConsole.handleKey);
@@ -720,7 +741,7 @@ async function start() {
   bindInput(document);
   const fieldOverlays = [inspectionPopup, dragPreview, energyToast.parentElement!, recycleDialog];
   if (gmConsole) fieldOverlays.push(gmConsole.panel);
-  enableFieldWindow(fieldOverlays, host => {
+  platform.enableFieldWindow?.(fieldOverlays, host => {
     fieldHost = host;
     panels.length = 1;
     gmConsole?.close();
@@ -738,12 +759,60 @@ async function start() {
     }
     updateVisibility();
   }, report);
+  function lock(message: string) {
+    otherTab = true;
+    session.stop?.(message);
+    syncRunState();
+    report(message);
+  }
+  session.bindManager?.(() => save("manual"), () => world.state);
   window.addEventListener("storage", event => {
-    if (event.key === SAVE_KEY && event.newValue) {
-      otherTab = true;
-      syncRunState();
-      report("另一个标签页已保存进度。刷新本页即可继续。");
+    if (event.key === session.key && event.newValue) lock("另一个标签页已保存进度。刷新本页即可继续。");
+  });
+  showcaseList.addEventListener("dragstart", event => event.preventDefault());
+  showcaseList.addEventListener("pointermove", event => {
+    if (!pointer?.source || pointer.id !== event.pointerId) return;
+    const { card, entry } = pointer.source;
+    if (!pointer.canceledTap) {
+      if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= 7) return;
+      suppressCardClick = true;
+      pointer.canceledTap = true;
+      sound.play("grab");
+      card.classList.add("returning");
+      dragImage.src = entry.frame;
+      dragImage.style.removeProperty("--drag-sprite-scale");
+      dragPreview.hidden = false;
     }
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    dragPreview.style.left = `${pointer.x}px`;
+    dragPreview.style.top = `${pointer.y}px`;
+    updateDragPreview();
+  });
+  showcaseList.addEventListener("pointerup", event => {
+    if (!pointer?.source || pointer.id !== event.pointerId) return;
+    const { source: { entry, card }, canceledTap } = pointer;
+    cancelGesture();
+    if (!canceledTap || !active || fieldHost !== window || !arenaPanel.hidden) return;
+    const result = world.returnFromShowcase(entry.id, renderer.toWorld(event.clientX, event.clientY));
+    if (result === "full") return showToast("养成容量已满，请先腾出位置。");
+    if (result === "energy") return showToast(`继续养成需要 ${energy.eggCost} 点能量。`);
+    if (result === "unavailable") return showToast("当前版本没有这个形态，已保留在展示栏。");
+    if (result !== "returned") return;
+    card.remove();
+    withdrawFromLobby(entry.id);
+    sound.play("land");
+    save("milestone");
+    refresh();
+    renderer.draw(selected);
+  });
+  showcaseList.addEventListener("pointercancel", cancelPointer);
+  showcaseList.addEventListener("lostpointercapture", cancelPointer);
+  window.addEventListener("blur", () => {
+    if (pointer?.source) cancelGesture();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && pointer?.source) cancelGesture();
   });
   canvas.addEventListener("pointerdown", event => {
     if (!active || pointer || event.button !== 0) return;
@@ -781,7 +850,7 @@ async function start() {
     refresh();
     if (result) {
       sound.play(result === "showcase" ? "showcase" : "land");
-      save();
+      save(result === "showcase" ? "milestone" : "auto");
     }
     if (result === "showcase" && fieldHost === window) {
       bestiary.showShowcase();
@@ -797,8 +866,7 @@ async function start() {
   historyDialog.addEventListener("click", event => {
     if (event.target === historyDialog) historyDialog.close();
   });
-  if (!localSaveAvailable) saved.textContent = "无法保存";
-  bindArena(world, config, sprites, sound, () => {
+  const withdrawFromLobby = bindArena(world, config, sprites, sound, () => {
     cancelGesture();
     closeInspection();
     sound.play("toggle");
@@ -806,9 +874,10 @@ async function start() {
   syncRunState();
 }
 
-bindAbout();
-bindAnnouncements();
-void start().catch((error: unknown) => {
-  get("session").textContent = "加载失败";
-  report(error instanceof Error ? error.message : "无法加载养成区");
-});
+export function launch(platform: Platform) {
+  bindAbout();
+  void start(platform).then(() => bindAnnouncements()).catch((error: unknown) => {
+    get("session").textContent = "加载失败";
+    report(error instanceof Error ? error.message : "无法加载养成区");
+  });
+}

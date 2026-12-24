@@ -417,4 +417,9 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
       outputCode.select();
     }
   });
+  // An ongoing match keeps its own snapshot. Rebuild the lobby on the next visit.
+  return (id: number) => {
+    const index = players.findIndex(player => player.showcaseId === id);
+    if (index >= 0) players.splice(index, 1);
+  };
 }

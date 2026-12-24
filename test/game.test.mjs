@@ -943,6 +943,77 @@ test("战败和展示只返还离场后容量能容纳的能量", () => {
   assert.equal(world.usedCapacity, capacity);
 });
 
+test("展示栏拖回指定个体并恢复成长与联展历程，读档后再次入栏不重复奖励", () => {
+  const world = make();
+  const first = add(world, "Blitz Greymon", 2000);
+  const other = add(world, "Blitz Greymon", 3000);
+  const ancestor = { formId: "Agumon", name: "亚古兽", frame: world.config.forms.get("Agumon").frames[0] };
+  first.history.ancestors.push(ancestor);
+  first.history.jogress = [{ sourceIndex: 0, partner: ancestor, history: { complete: false, ancestors: [ancestor] } }];
+  first.dpBonus = 517;
+  world.retire(first.id);
+  world.retire(other.id);
+  const xp = world.state.experience;
+  const reload = data => new World(world.config, 1, decodeSave(JSON.stringify(data), world.config));
+  const resumed = reload(world.state);
+  const point = { x: 324, y: 270 };
+  assert.equal(resumed.returnFromShowcase(first.id, point), "returned");
+  assert.deepEqual(resumed.state.showcase.map(entry => entry.id), [other.id]);
+  const [body] = resumed.state.entities;
+  assert.equal(body.id, first.id);
+  assert.equal(body.data, first.data);
+  assert.equal(body.dpBonus, first.dpBonus);
+  assert.equal(body.x, point.x);
+  assert.equal(body.y, point.y);
+  assert.deepEqual(body.history, first.history);
+  assert.equal(resumed.returnFromShowcase(first.id, point), "cancelled");
+  invariant(resumed);
+  const reopened = reload(resumed.state);
+  stepFor(reopened, settings.growth.intervalSeconds);
+  assert.ok(reopened.state.entities[0].dpBonus > first.dpBonus);
+  assert.equal(reopened.retire(first.id), true);
+  assert.equal(reopened.state.experience, xp);
+  assert.equal(reopened.state.stats.retired, 2);
+  assert.deepEqual(reopened.state.showcase.at(-1).history, first.history);
+  invariant(reopened);
+});
+
+test("拖回失败保留展示个体和能量，允许旧档未知形态继续展示", () => {
+  const world = make();
+  const body = add(world, "Blitz Greymon", 9000);
+  world.retire(body.id);
+  const reject = (status, point = { x: 480, y: 300 }) => {
+    const before = structuredClone(world.state);
+    assert.equal(world.returnFromShowcase(body.id, point), status);
+    assert.deepEqual(world.state, before);
+  };
+  reject("cancelled", { x: -1, y: 0 });
+  reject("cancelled", { x: 0, y: NaN });
+  world.state.showcase[0].formId = "unlisted";
+  reject("unavailable");
+  world.state.showcase[0].formId = body.formId;
+  world.state.energy = 0;
+  reject("energy");
+  world.state.energy = world.capacity;
+  for (let i = 0; i < world.capacity; i++) assert.ok(world.drop({ x: 200, y: 180 }));
+  reject("full");
+});
+
+test("从展示栏拖回后进化为新形态可再次获得入栏经验", () => {
+  const world = make();
+  const body = add(world, "Shine Greymon", 10000);
+  assert.ok(world.retire(body.id));
+  assert.equal(world.returnFromShowcase(body.id, { x: 0, y: 0 }), "returned");
+  const [returned] = world.state.entities;
+  assert.ok(returned.x > 0 && returned.y > 0);
+  returned.target = { id: world.form(returned).evolutions[0], completesAt: world.state.tick + 1 };
+  world.step();
+  assert.notEqual(returned.formId, body.formId);
+  const xp = world.state.experience;
+  assert.ok(world.retire(body.id));
+  assert.equal(world.state.experience, xp + settings.progression.showcaseXp);
+});
+
 test("手动回收在场数码兽返还 1 点，保留图鉴且不占展示栏", () => {
   const world = make(game => { game.energy.initial = game.field.capacity; });
   const individual = add(world, "War Greymon", 2000);

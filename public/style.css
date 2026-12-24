@@ -362,6 +362,12 @@ h2 { font-size: .88rem; margin: 0; padding: 12px 14px; border-bottom: 1px solid 
 #showcase, #dex { display: flex; flex: 1; flex-direction: column; min-block-size: 0; }
 #showcase-list, #dex-grid { min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
 #showcase-empty { padding: 13px 14px; }
+#showcase-hint { margin-right: auto; color: var(--soft); }
+#showcase-count { white-space: nowrap; }
+#field.return-target { outline: 2px solid var(--accent); outline-offset: -3px; }
+.showcase-card.returning { opacity: .45; }
+.showcase-card button { touch-action: pan-x pinch-zoom; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.showcase-card button:active { cursor: grabbing; }
 #showcase-list { display: flex; gap: 9px; list-style: none; margin: 0; padding: 11px 13px; }
 .showcase-card { flex: 0 0 151px; max-width: 100%; min-width: 0; }
 .showcase-card button { display: block; width: 100%; height: 100%; padding: 7px 9px; border: 1px solid var(--stroke); border-radius: 2px; background: var(--surface-dark); color: var(--text); text-align: left; }
@@ -713,6 +719,7 @@ footer { display: flex; align-items: center; justify-content: space-between; col
   /* Let the habitat set the shared row height, even when the dex has hundreds of entries. */
   #collection { block-size: auto; contain: size; }
   #showcase-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .showcase-card button { touch-action: pan-y pinch-zoom; }
 }
 @media (min-width: 880px) and (min-height: 500px) {
   main {
