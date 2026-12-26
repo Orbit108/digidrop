@@ -1,0 +1,36 @@
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior-y: contain;
+}
+#field { touch-action: none; }
+footer { flex-wrap: wrap; }
+#saved { margin-inline-start: auto; }
+.toy-save { margin-inline-start: 6px; min-height: 40px; color: var(--accent); }
+@media (max-width: 400px) {
+  .footer-actions { display: grid; grid-template-columns: auto auto; }
+  #build-version { grid-column: 1 / -1; margin: 0 4px 4px; }
+}
+#save-dialog { width: min(386px, calc(100vw - 28px)); }
+#save-dialog .history-heading { padding: 12px 16px; background: var(--device-header); }
+#save-title { font-size: 1.04rem; letter-spacing: .06em; margin: 0; }
+.save-body { margin: 0 7px 7px; padding: 16px; background: var(--device-panel); font-size: .87rem; color: var(--soft); }
+.save-row, .save-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.save-row + .save-row { margin-top: 10px; }
+#save-time { color: var(--text); font: .83rem var(--mono); }
+#save-status, #save-percent { color: var(--accent); }
+.save-size { margin-top: 16px; padding: 12px; background: var(--lcd); border: 1px solid #365355; }
+#save-meter { display: block; width: 100%; margin: 10px 0; height: 8px; accent-color: var(--accent); }
+#save-meter.is-full { accent-color: #ffc46e; }
+#save-warning { margin: 8px 0 0; color: #ffd28a; }
+#save-detail { margin: 14px 0; line-height: 1.7; }
+.save-actions button { min-height: 42px; flex: 1; }
+#save-now { border-color: #63c6b6; background: #174440; color: var(--accent); }
+html:has(#save-dialog[open]) { overflow: hidden; }
+.toy-conflict { width: min(92vw, 380px); padding: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--stroke); }
+.toy-conflict::backdrop { background: #061115cc; }
+.toy-conflict h2 { font-size: 1.1rem; margin: 0; }
+.toy-conflict p { color: var(--soft); font-size: .9rem; }
+.toy-conflict button { width: 100%; margin-top: 8px; padding: 12px 6px; border: 1px solid var(--stroke); background: var(--device-cell); color: var(--accent); }
+@media (min-width: 880px) and (min-height: 500px) {
+  main { block-size: calc(100dvh - var(--topbar-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}

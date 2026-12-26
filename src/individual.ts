@@ -3,7 +3,8 @@ import { text } from "./dom.js";
 import type { SpriteAssets } from "./sprites.js";
 import { clamp, formatData, type ShowcaseEntry } from "./world.js";
 
-export function renderIndividual(config: GameConfig, sprites: SpriteAssets, container: HTMLElement, individual: Omit<ShowcaseEntry, "id" | "history">) {
+export function renderIndividual(config: GameConfig, sprites: SpriteAssets, container: HTMLElement,
+  individual: Omit<ShowcaseEntry, "id" | "history">, action?: HTMLButtonElement) {
   const form = config.forms.get(individual.formId);
   const identity = text("div", "", "identity");
   const screen = text("span", "", "profile-screen");
@@ -15,6 +16,7 @@ export function renderIndividual(config: GameConfig, sprites: SpriteAssets, cont
   name.append(text("strong", individual.name), text("span", metadata, "form-meta"));
   if (form?.dp != null) name.append(text("span", `基础 DP ${formatData(form.dp)}`, "form-meta"));
   identity.append(screen, name);
+  if (action) identity.append(action);
 
   const stats = document.createElement("dl");
   stats.className = "form-stats";

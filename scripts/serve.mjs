@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../dist", import.meta.url));
+const toy = process.argv.includes("--toy");
+const root = fileURLToPath(new URL(toy ? "../dist-toy" : "../dist", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -16,7 +17,7 @@ const types = {
   ".wav": "audio/wav"
 };
 const host = process.env.DIGIDROP_HOST ?? "127.0.0.1";
-const port = Number(process.env.DIGIDROP_PORT ?? 5173);
+const port = Number(process.env.DIGIDROP_PORT ?? (toy ? 5174 : 5173));
 
 createServer(async (request, response) => {
   try {

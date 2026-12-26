@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./items/energy-egg.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./arena.css">
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/platform/web.js"></script>
 </head>
 <body>
   <div class="binary-flow" aria-hidden="true">
@@ -201,7 +201,10 @@
             <button id="dex-tab" type="button" role="tab" aria-selected="false" aria-controls="dex" tabindex="-1">图鉴</button>
           </div>
           <div id="showcase" role="tabpanel" aria-labelledby="showcase-tab">
-            <div class="collection-info"><span id="showcase-count" class="mono" role="status">0 只</span></div>
+            <div class="collection-info">
+              <span id="showcase-hint" hidden></span>
+              <span id="showcase-count" class="mono" role="status">0 只</span>
+            </div>
             <p id="showcase-empty" class="muted">可展示的数码兽拖出数码牧场后会出现在这里。</p>
             <ul id="showcase-list" hidden></ul>
           </div>
@@ -218,6 +221,7 @@
           <span class="about-icon" aria-hidden="true">!</span>
         </button>
         <button id="open-announcements" type="button" aria-haspopup="dialog" aria-controls="announcements-dialog">公告</button>
+        <span id="build-version" class="mono" title="游戏版本">__BUILD_VERSION__</span>
       </div>
       <span id="saved" class="mono">本地存档</span>
     </footer>
@@ -274,7 +278,14 @@
       <button id="close-history" type="button" class="subtle" aria-label="关闭个体资料" autofocus>×</button>
     </div>
     <div class="history-body">
-      <div id="showcase-details"></div>
+      <div id="showcase-details">
+        <button id="showcase-return" type="button" aria-label="继续养成" title="继续养成">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 8a11 11 0 1 1-1.8 9M5 3v5h5"/>
+            <path d="M14 20v-5m0 2c-3.6 0-5.5-1.7-5.5-5.5 3.6 0 5.5 1.8 5.5 5.5Zm0-2c0-4 2-6 6-6 0 4-2 6-6 6Z" fill="currentColor" stroke-width="1.3"/>
+          </svg>
+        </button>
+      </div>
       <section class="history-section" aria-labelledby="history-label">
         <h3 id="history-label">进化历程</h3>
         <p id="history-note" class="muted" hidden></p>
@@ -285,6 +296,7 @@
         <button id="showcase-copy" type="button" class="subtle" aria-live="polite">复制对战码</button>
       </div>
     </div>
+    <div class="energy-toast" role="status" aria-atomic="true"><span id="showcase-return-status"></span></div>
   </dialog>
   <dialog id="dex-dialog" aria-labelledby="dex-title">
     <header class="history-heading">

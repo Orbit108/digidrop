@@ -4,6 +4,9 @@ import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, S
 
 export const SAVE_KEY = "digidrop.save";
 
+// Only targets covered by the original single-to-jogress save migration can finish solo.
+const legacyJointTargets = new Set(["Paildramon", "Dinobeemon", "Shakkoumon", "Silphymon", "Examon", "Omegamon"]);
+
 type FixedDpCreature = Omit<Creature, "dpBonus">;
 type PreviousSnapshot = Omit<Snapshot, "version" | "experience" | "capacityFloor"> & { version: 6 };
 type FixedDpSnapshot = Omit<PreviousSnapshot, "version" | "entities"> & {
@@ -97,7 +100,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         const jogress = body.target.jogress;
         const removedRoute = target?.removedEvolutionSources?.includes(form.id);
         // Older saves may already have paid for a direct route converted to a joint evolution.
-        const convertedRoute = form.dp !== null && target && target.stage > form.stage
+        const convertedRoute = form.dp !== null && target && target.stage > form.stage && legacyJointTargets.has(target.id)
           && config.jogressEvolutions.some(recipe => recipe.target === target.id && !recipe.firstData);
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
           ? !form.evolutions.includes(target.id) && !convertedRoute && !removedRoute
@@ -115,6 +118,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         || !isCount(landing.startsAt) || !isCount(landing.landsAt) || landing.startsAt > state.tick || landing.landsAt <= state.tick
         || !Number.isFinite(landing.height) || landing.height <= 0)) throw new Error("存档内的联展落地状态无效");
       if (!validData(body.data) || !isCount(body.dpBonus) || (form.dp === null && body.dpBonus > 0)
+        || (body.showcased !== undefined && typeof body.showcased !== "boolean")
         || !Number.isSafeInteger((form.dp ?? 0) + body.dpBonus) || ![body.vx, body.vy, body.facing].every(Number.isFinite)
         || ![body.nextGrowth, body.nextTurn, body.coolUntil].every(isCount)
         || (body.tactic !== undefined && (!body.tactic || !movementTactics.includes(body.tactic.kind) || !isCount(body.tactic.until)))

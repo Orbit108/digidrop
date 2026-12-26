@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 import { get } from "./dom.js";
 
 interface DocumentPiP {
@@ -54,7 +55,7 @@ export function enableFieldWindow(overlays: HTMLElement[], onMove: (host: Window
       base.href = document.baseURI;
       const css = doc.createElement("link");
       css.rel = "stylesheet";
-      css.href = new URL("./style.css", document.baseURI).href;
+      css.href = new URL(assetPath("style.css"), document.baseURI).href;
       doc.head.append(base, css);
       const meta = doc.createElement("meta");
       meta.name = "viewport";

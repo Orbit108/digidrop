@@ -7332,5 +7332,17 @@
     ],
     "summary": "建御雷兽主导联展进化，骑上芬里尔魔狼兽。每当狼爪踏地，黄绿电光便沿缰绳涌入薙刀。魔狼跃起的瞬间，建御雷兽借势挥出雷霆一斩。",
     "source": null
+  },
+  "Mastemon": {
+    "level": "究极体",
+    "type": "天使型",
+    "attribute": "疫苗种",
+    "moves": [
+      "神圣希望",
+      "黑暗绝望",
+      "混沌降阶"
+    ],
+    "summary": "天女兽与妖女兽合体进化而成。莫斯提兽能将双臂的光暗之力汇成异次元之门，召来天使与堕天使并肩作战。",
+    "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mastemon"
   }
 }
