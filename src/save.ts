@@ -4,6 +4,9 @@ import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, S
 
 export const SAVE_KEY = "digidrop.save";
 
+// Only targets covered by the original single-to-jogress save migration can finish solo.
+const legacyJointTargets = new Set(["Paildramon", "Dinobeemon", "Shakkoumon", "Silphymon", "Examon", "Omegamon"]);
+
 type FixedDpCreature = Omit<Creature, "dpBonus">;
 type PreviousSnapshot = Omit<Snapshot, "version" | "experience" | "capacityFloor"> & { version: 6 };
 type FixedDpSnapshot = Omit<PreviousSnapshot, "version" | "entities"> & {
@@ -97,7 +100,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         const jogress = body.target.jogress;
         const removedRoute = target?.removedEvolutionSources?.includes(form.id);
         // Older saves may already have paid for a direct route converted to a joint evolution.
-        const convertedRoute = form.dp !== null && target && target.stage > form.stage
+        const convertedRoute = form.dp !== null && target && target.stage > form.stage && legacyJointTargets.has(target.id)
           && config.jogressEvolutions.some(recipe => recipe.target === target.id && !recipe.firstData);
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
           ? !form.evolutions.includes(target.id) && !convertedRoute && !removedRoute

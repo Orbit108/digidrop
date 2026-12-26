@@ -122,7 +122,7 @@ test("首次图鉴激活、完全体进化和展示分别加经验，达到扩�
 
   const before = world.usedCapacity;
   assert.equal(world.retire(mature.id), false);
-  const emeritus = add(world, "Matadrmon", 200, 800);
+  const emeritus = add(world, "Mihiramon", 200, 800);
   assert.equal(world.retire(emeritus.id), true);
   assert.equal(world.retire(emeritus.id), false);
   assert.equal(world.state.experience, discoveryXp * 2 + evolutionXp + showcaseXp);
@@ -593,13 +593,27 @@ test("个体资料列出普通分支的资料门槛和联展分支的搭档", ()
   assert.deepEqual(evolutionOptions(config, xv), []);
 });
 
-test("五个新增联展形态只能由指定搭档合体，图谱没有普通进化入口", () => {
+const additionalJogressRoutes = [
+  ["Mastemon", "Angewomon", "Lady Devimon"],
+  ["Omegamon Zwart", "Black War Greymon", "Metal Garurumon (Black)"],
+  ["Rafflesimon", "Rosemon", "Lotusmon"],
+  ["Ragna Lordmon", "Durandamon", "Bryweludramon"],
+  ["Proximamon", "Siriusmon", "Arcturusmon"],
+  ["Susanoomon", "Kaiser Greymon", "Magna Garurumon"],
+  ["Alphamon: Ouryuken", "Alphamon", "Ouryumon"],
+  ["Shoutmon DX", "Omega Shoutmon", "Zeke Greymon"],
+  ["Imperialdramon: Paladin Mode", "Imperialdramon: Fighter Mode", "Omegamon"]
+];
+
+test("联展形态只能由指定搭档合体，图谱没有普通进化入口", () => {
   const routes = [
     ["Dinobeemon", "Shadramon", "XV-mon"],
     ["Shakkoumon", "Angemon", "Ankylomon"],
     ["Silphymon", "Tailmon", "Aquilamon"],
     ["Omegamon", "War Greymon", "Metal Garurumon"],
-    ["Examon", "Slayerdramon", "Breakdramon"]
+    ["Examon", "Slayerdramon", "Breakdramon"],
+    ["Grace Novamon", "Apollomon", "Dianamon"],
+    ...additionalJogressRoutes
   ];
   for (const [target, firstForm, secondForm] of routes) {
     const world = make();
@@ -631,12 +645,108 @@ test("五个新增联展形态只能由指定搭档合体，图谱没有普通�
   }
 });
 
-test("帝皇龙甲兽龙形态、瓦尔基里兽和维京兽只保留指定进化来源", () => {
+test("联展分支从双方均可查看，逆序零资料交战后读档仍能完成合体", () => {
+  for (const [target, a, b] of additionalJogressRoutes) {
+    const world = make();
+    const { forms, jogressEvolutions } = world.config;
+    for (const [source, partner] of [[a, b], [b, a]]) {
+      const branches = evolutionBranches(world.config, forms.get(source)).filter(branch => branch.target.id === target);
+      assert.deepEqual(branches.map(branch => branch.partner?.id), [partner], source);
+      const next = evolutionGraph(forms, source, jogressEvolutions).find(column => column.level === 1);
+      assert.ok(next.forms.some(form => form.id === target), source);
+    }
+    const first = add(world, b, 0, 480);
+    const second = add(world, a, 0, 500);
+    world.step();
+    assert.equal(first.target?.jogress?.partnerId, second.id, target);
+    const resumed = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+    while (resumed.state.tick < first.target.completesAt) resumed.step();
+    assert.deepEqual(resumed.state.entities.map(body => body.formId), [target]);
+    assert.ok(resumed.state.discovered.includes(target));
+    assert.equal(resumed.state.entities[0].history.jogress[0].partner.formId, a);
+    invariant(resumed);
+  }
+});
+
+test("同阶联展须显式开启，不能把目标自身或更高阶段用作搭档", () => {
+  const edited = structuredClone(catalog);
+  const target = edited.species.find(form => form.id === "Rafflesimon");
+  const [recipe] = target.jogressEvolutions;
+  assert.equal(target.stage, 6);
+  delete recipe.allowSameStage;
+  assert.throws(() => createConfig(settings, edited), /Rafflesimon\.jogressEvolutions/);
+  recipe.allowSameStage = true;
+  for (const formId of ["Rafflesimon", "Omegamon"]) {
+    recipe.materials[0].formId = formId;
+    assert.throws(() => createConfig(settings, edited), /Rafflesimon\.jogressEvolutions/);
+  }
+});
+
+test("阿波罗兽与狄安娜兽可双向联展，优雅新星兽读档时也必须有搭档", () => {
+  const world = make();
+  const moon = add(world, "Dianamon", 500, 480);
+  const sun = add(world, "Apollomon", 100, 500);
+  for (const [body, partner] of [[moon, sun], [sun, moon]]) {
+    const branches = evolutionBranches(world.config, world.form(body));
+    assert.deepEqual(branches.map(b => [b.target.id, b.partner?.id]), [["Grace Novamon", partner.formId]]);
+  }
+  const solo = structuredClone(world.state);
+  solo.entities[0].target = { id: "Grace Novamon", completesAt: 10 };
+  assert.throws(() => decodeSave(JSON.stringify(solo), world.config), /进化状态无效/);
+  world.step();
+  assert.equal(moon.target?.jogress?.partnerId, sun.id);
+  const resumed = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+  while (resumed.state.tick < moon.target.completesAt) resumed.step();
+  assert.deepEqual(resumed.state.entities.map(body => body.formId), ["Grace Novamon"]);
+  assert.ok(resumed.state.discovered.includes("Grace Novamon"));
+  assert.equal(resumed.state.entities[0].data, 600);
+});
+
+test("旧存档展示的麒麟兽可继续养成，战胜后普通进化为御魂兽", () => {
+  const previous = structuredClone(catalog);
+  previous.species.find(form => form.id === "Tyilinmon").evolutions = [];
+  const oldWorld = new World(createConfig(settings, previous), 475849);
+  const kirin = add(oldWorld, "Tyilinmon", 40_000);
+  assert.equal(oldWorld.retire(kirin.id), true);
+
+  const { config } = make(game => { game.evolution.stages["5"].chance = 1; });
+  const world = new World(config, 0, decodeSave(JSON.stringify(oldWorld.state), config));
+  assert.equal(world.returnFromShowcase(kirin.id, { x: 480, y: 290 }), "returned");
+  const [body] = world.state.entities;
+  assert.equal(world.canRetire(body), false);
+  assert.deepEqual(evolutionOptions(config, world.form(body)).map(option => option.target.id), ["Mitamamon"]);
+  add(world, "Agumon", 100, 490);
+  world.step();
+  assert.equal(body.target?.id, "Mitamamon");
+  const finish = body.target.completesAt;
+  while (world.state.tick < finish) world.step();
+  assert.equal(body.formId, "Mitamamon");
+  assert.ok(world.state.discovered.includes("Mitamamon"));
+  assert.equal(world.canRetire(body), true);
+  invariant(world);
+});
+
+test("图鉴与普通进化选项只保留指定来源", () => {
   const { config } = make();
   const routes = [
     ["Imperialdramon: Dragon Mode", ["Paildramon", "Dinobeemon"]],
     ["Valkyrimon", ["Silphymon"]],
-    ["Vikemon", ["Shakkoumon", "Zudomon"]]
+    ["Vikemon", ["Shakkoumon", "Zudomon"]],
+    ["Dukemon", ["Megalo Growmon"]],
+    ["Megidramon", ["Megalo Growmon"]],
+    ["Chaos Dukemon", ["Megalo Growmon (Orange)"]],
+    ["Apollomon", ["Flaremon"]],
+    ["Dianamon", ["Crescemon"]],
+    ["Grand Dracumon", ["Matadrmon"]],
+    ["DORUgoramon", ["DORUguremon", "Death-X-Doruguremon", "Grademon"]],
+    ["Death-X-Dorugoramon", ["DORUgoramon"]],
+    ["Plutomon", ["Cerberumon"]],
+    ["Venom Vamdemon", ["Vamdemon"]],
+    ["Holydramon", ["Angewomon"]],
+    ["Ragnamon", ["Destromon", "Hi Andromon"]],
+    ["Medieval Dukemon", ["Megalo Growmon", "Megalo Growmon (Orange)"]],
+    ["Belphemon: Rage Mode", ["Astamon"]],
+    ["Jesmon", ["Savior Hackmon"]]
   ];
   for (const [target, sources] of routes) {
     const previous = evolutionGraph(config.forms, target, config.jogressEvolutions).find(column => column.level === -1);
@@ -647,6 +757,86 @@ test("帝皇龙甲兽龙形态、瓦尔基里兽和维京兽只保留指定进�
   }
 });
 
+test("新增普通分支在对应前置形态可用", () => {
+  const { config } = make();
+  const routes = [
+    ["Vamdemon", "Belial Vamdemon"],
+    ["Aero V-dramon", "Dynasmon"],
+    ["Wingdramon", "Dynasmon"],
+    ["Holy Angemon", "Lord Knightmon"],
+    ["Crescemon", "Lord Knightmon"],
+    ["Metal Greymon (Virus)", "Gaioumon"],
+    ["Grappu Leomon", "Marsmon"],
+    ["Were Garurumon", "Mercurymon"],
+    ["Whamon", "Neptunemon"],
+    ["Dagomon", "Neptunemon"],
+    ["Mega Seadramon", "Giga Seadramon"],
+    ["Metal Greymon: Alterous Mode", "War Greymon"],
+    ["Missimon", "Commandramon"],
+    ["V-mon", "Magnamon"],
+    ["Impmon", "Beelzebumon"],
+    ["Shoutmon", "Omega Shoutmon"]
+  ];
+  for (const [source, target] of routes) {
+    const options = evolutionOptions(config, config.forms.get(source));
+    assert.ok(options.some(option => option.target.id === target), source + " → " + target);
+  }
+});
+
+test("巨针兽可直接进化为螺旋兽的两种形态，二者不能互相进化", () => {
+  const { config } = make();
+  const forms = ["Rasenmon", "Rasenmon: Fury Mode"];
+  const options = evolutionOptions(config, config.forms.get("Stiffilmon"));
+  assert.deepEqual(options.map(option => option.target.id), forms);
+  for (const id of forms) {
+    const branches = evolutionBranches(config, config.forms.get(id));
+    assert.ok(!branches.some(branch => forms.includes(branch.target.id)));
+  }
+});
+
+test("旧进化来源不能是自身、无反向路线的更高阶段或仍有效的来源", () => {
+  const edited = structuredClone(catalog);
+  const target = edited.species.find(form => form.id === "Jesmon");
+  for (const source of ["Jesmon", "Omegamon", "Savior Hackmon"]) {
+    target.removedEvolutionSources = [source];
+    assert.throws(() => createConfig(settings, edited), /Jesmon\.removedEvolutionSources/);
+  }
+});
+
+test("读档后高等机械人兽可继续进化为诸神黄昏兽，保留已扣资料", () => {
+  const world = make();
+  const body = add(world, "Hi Andromon", 50_000);
+  body.target = { id: "Ragnamon", completesAt: world.state.tick + 1 };
+  const restored = new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
+  assert.equal(restored.state.entities[0].data, body.data);
+  restored.step();
+  assert.equal(restored.state.entities[0].formId, "Ragnamon");
+});
+
+test("旧档中失效的单体进化只退回一次资料", () => {
+  const routes = [
+    ["Alphamon", "Alphamon: Ouryuken", 20_000],
+    ["Ouryumon", "Alphamon: Ouryuken", 20_000],
+    ["Zeke Greymon", "Shoutmon DX", 13_000],
+    ["Rasenmon", "Rasenmon: Fury Mode", 15_000],
+    ["Rasenmon: Fury Mode", "Rasenmon", 11_900],
+    ["Hexeblaumon", "Medieval Dukemon", 13_000],
+    ["Death-X-Doruguremon", "Death-X-Dorugoramon", 15_000],
+    ["Anubimon", "Plutomon", 15_000]
+  ];
+  for (const [source, target, cost] of routes) {
+    const world = make();
+    const body = add(world, source, 80_000 - cost);
+    body.target = { id: target, completesAt: world.state.tick + 10 };
+    const restored = decodeSave(JSON.stringify(world.state), world.config);
+    const [saved] = restored.entities;
+    assert.equal(saved.formId, source);
+    assert.equal(saved.target, null);
+    assert.equal(saved.data, 80_000, source);
+    assert.deepEqual(decodeSave(JSON.stringify(restored), world.config), restored);
+  }
+});
+
 test("旧存档取消已移除的普通进化，退回已消耗的资料", () => {
   const world = make();
   const previousCatalog = structuredClone(catalog);
@@ -654,6 +844,7 @@ test("旧存档取消已移除的普通进化，退回已消耗的资料", () =>
     ["Aero V-dramon", "Imperialdramon: Dragon Mode"],
     ["Angewomon", "Valkyrimon"],
     ["Holy Angemon", "Vikemon"],
+    ["Durandamon", "Jesmon"],
     ["Zudomon", "Vikemon"]
   ];
   for (const [source, target] of routes.slice(0, -1)) {
@@ -978,6 +1169,28 @@ test("展示栏拖回指定个体并恢复成长与联展历程，读档后再�
   invariant(reopened);
 });
 
+test("点击继续养成自动避开场中个体，只扣一次能量并恢复所选数码兽", () => {
+  const world = make();
+  const blocker = add(world, "Blitz Greymon", 9000, 480, 312);
+  const chosen = add(world, "Blitz Greymon", 5200);
+  chosen.dpBonus = 310;
+  assert.ok(world.retire(chosen.id));
+  const { energy, experience } = world.state;
+  assert.equal(world.returnFromShowcase(chosen.id), "returned");
+  assert.equal(world.returnFromShowcase(chosen.id), "cancelled");
+  const returned = world.state.entities.find(body => body.id === chosen.id);
+  assert.ok(world.insideField(returned));
+  assert.ok(Math.hypot(returned.x - blocker.x, returned.y - blocker.y) > world.bodyRadius(returned) + world.bodyRadius(blocker));
+  assert.equal(returned.dpBonus, chosen.dpBonus);
+  assert.equal(returned.data, chosen.data);
+  assert.equal(world.state.energy, energy - settings.energy.eggCost);
+  assert.equal(world.state.experience, experience);
+  assert.equal(world.state.showcase.length, 0);
+  invariant(world);
+  world.step();
+  assert.equal(world.state.stats.battles, 0);
+});
+
 test("拖回失败保留展示个体和能量，允许旧档未知形态继续展示", () => {
   const world = make();
   const body = add(world, "Blitz Greymon", 9000);
@@ -985,6 +1198,7 @@ test("拖回失败保留展示个体和能量，允许旧档未知形态继续�
   const reject = (status, point = { x: 480, y: 300 }) => {
     const before = structuredClone(world.state);
     assert.equal(world.returnFromShowcase(body.id, point), status);
+    if (status !== "cancelled") assert.equal(world.returnFromShowcase(body.id), status);
     assert.deepEqual(world.state, before);
   };
   reject("cancelled", { x: -1, y: 0 });
@@ -1124,7 +1338,7 @@ test("拖住数码兽时停止移动和碰撞，场内松手后恢复战斗", ()
 test("普通个体拖到场外会留在边缘，符合展示资格才会入栏", () => {
   const world = make();
   const ordinary = add(world, "Greymon", 5000);
-  const terminal = add(world, "Matadrmon", 4000);
+  const terminal = add(world, "Mihiramon", 4000);
   assert.equal(world.drop({ x: 550, y: 280 }), true);
   assert.equal(world.beginDrag(world.state.entities.at(-1).id), false);
   const energy = world.state.energy;

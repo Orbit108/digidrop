@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 import { bindAbout } from "./about.js";
 import { bindAnnouncements } from "./announcements.js";
 import { bindArena } from "./arena-ui.js";
@@ -85,7 +86,7 @@ async function start(platform: Platform) {
   const mainControls = fieldControls(document);
   const panels = [mainControls];
   const meatCooldownDuration = world.ticks(config.settings.food.cooldownSeconds);
-  get<HTMLImageElement>("meat-icon").src = config.settings.food.sprite;
+  get<HTMLImageElement>("meat-icon").src = assetPath(config.settings.food.sprite);
   mainControls.dropMeat.title = `每块肉提供 ${formatData(config.settings.food.data)} 数码资料`;
   const empty = get("empty");
   const layer = get("paused-layer");
@@ -114,6 +115,14 @@ async function start(platform: Platform) {
   const showcaseShare = get("showcase-share");
   const showcaseCode = get<HTMLInputElement>("showcase-code");
   const showcaseCopy = get<HTMLButtonElement>("showcase-copy");
+  const showcaseReturn = get<HTMLButtonElement>("showcase-return");
+  const returnStatus = get("showcase-return-status");
+  const returnMessages = {
+    full: "养成容量已满，请先腾出位置。",
+    energy: `能量不足，需要 ${energy.eggCost} 点能量。`,
+    unavailable: "当前版本没有这个形态，已保留在展示栏。"
+  };
+  let openEntry: { entry: ShowcaseEntry; card: HTMLElement } | undefined;
   showcaseCode.addEventListener("click", () => showcaseCode.select());
   showcaseCopy.addEventListener("click", async () => {
     const code = showcaseCode.value;
@@ -188,7 +197,7 @@ async function start(platform: Platform) {
       button.setAttribute("aria-label", `查看${entry.name}的个体资料`);
       button.setAttribute("aria-describedby", "showcase-hint");
       button.addEventListener("click", event => {
-        if (!suppressCardClick || event.detail === 0) openShowcaseDetails(entry);
+        if (!suppressCardClick || event.detail === 0) openShowcaseDetails(entry, card);
       });
       button.addEventListener("pointerdown", event => {
         if (pointer || event.button !== 0 || !event.isPrimary) return;
@@ -202,6 +211,8 @@ async function start(platform: Platform) {
       });
       const form = config.forms.get(entry.formId);
       const image = sprites.portrait(entry.frame, form);
+      // A native image drag cancels the card's pointer stream, even with pointer capture.
+      image.draggable = false;
       const stageName = form?.stageName ?? entry.stageName;
       const dp = entry.dp === null ? "—" : formatData(entry.dp);
       button.append(image, text("strong", entry.name), text("span", `${stageName} · 战斗 DP ${dp}`, "form-meta"),
@@ -216,8 +227,10 @@ async function start(platform: Platform) {
     shownEntries = entries.length;
   }
 
-  function openShowcaseDetails(entry: ShowcaseEntry) {
-    renderIndividual(config, sprites, showcaseDetails, entry);
+  function openShowcaseDetails(entry: ShowcaseEntry, card: HTMLElement) {
+    openEntry = { entry, card };
+    returnStatus.textContent = "";
+    renderIndividual(config, sprites, showcaseDetails, entry, showcaseReturn);
     showcaseCode.value = encodeArenaEntry(world, entry.id) ?? "";
     showcaseShare.hidden = !showcaseCode.value;
     showcaseCopy.textContent = "复制对战码";
@@ -512,7 +525,7 @@ async function start(platform: Platform) {
     if (drag && leaving) {
       if (dragLabel.textContent !== "可展示") dragLabel.textContent = "可展示";
       const form = world.form(drag.entity);
-      const frame = form.frames[0];
+      const frame = assetPath(form.frames[0]);
       if (dragImage.getAttribute("src") !== frame) dragImage.src = frame;
       dragImage.style.setProperty("--drag-sprite-scale", String(spriteScaleForData(form, drag.entity.data)));
     }
@@ -554,9 +567,12 @@ async function start(platform: Platform) {
   }
 
   function showToast(message: string) {
-    energyToast.textContent = message;
+    // A modal dialog covers the normal field toast, so use its own live region.
+    const toast = historyDialog.open ? returnStatus : energyToast;
+    if (toast !== energyToast) energyToast.textContent = "";
+    toast.textContent = message;
     window.clearTimeout(energyToastTimeout);
-    energyToastTimeout = window.setTimeout(() => { energyToast.textContent = ""; }, presentation.energyToastSeconds * 1000);
+    energyToastTimeout = window.setTimeout(() => { toast.textContent = ""; }, presentation.energyToastSeconds * 1000);
   }
 
   function place(item: Placement, point: Point) {
@@ -779,7 +795,7 @@ async function start(platform: Platform) {
       pointer.canceledTap = true;
       sound.play("grab");
       card.classList.add("returning");
-      dragImage.src = entry.frame;
+      dragImage.src = assetPath(entry.frame);
       dragImage.style.removeProperty("--drag-sprite-scale");
       dragPreview.hidden = false;
     }
@@ -793,18 +809,33 @@ async function start(platform: Platform) {
     if (!pointer?.source || pointer.id !== event.pointerId) return;
     const { source: { entry, card }, canceledTap } = pointer;
     cancelGesture();
-    if (!canceledTap || !active || fieldHost !== window || !arenaPanel.hidden) return;
-    const result = world.returnFromShowcase(entry.id, renderer.toWorld(event.clientX, event.clientY));
-    if (result === "full") return showToast("养成容量已满，请先腾出位置。");
-    if (result === "energy") return showToast(`继续养成需要 ${energy.eggCost} 点能量。`);
-    if (result === "unavailable") return showToast("当前版本没有这个形态，已保留在展示栏。");
-    if (result !== "returned") return;
+    if (canceledTap) returnToField(entry, card, renderer.toWorld(event.clientX, event.clientY));
+  });
+  function returnToField(entry: ShowcaseEntry, card: HTMLElement, point?: Point) {
+    if (otherTab) return showToast("请刷新页面后继续。");
+    if (!active) return showToast("请先解除暂停。");
+    if (fieldHost !== window) return showToast("请先收回牧场小窗。");
+    if (!arenaPanel.hidden) return showToast("请先切换到数码牧场。");
+    const result = world.returnFromShowcase(entry.id, point);
+    if (result === "cancelled") {
+      if (!point) showToast("暂时无法继续养成，请重新打开个体资料后重试。");
+      return;
+    }
+    if (result !== "returned") return showToast(returnMessages[result]);
+    if (historyDialog.open) historyDialog.close();
     card.remove();
     withdrawFromLobby(entry.id);
     sound.play("land");
     save("milestone");
     refresh();
     renderer.draw(selected);
+    if (!point) canvas.scrollIntoView({ block: "nearest" });
+  }
+  showcaseReturn.addEventListener("click", () => {
+    if (historyDialog.open && openEntry) returnToField(openEntry.entry, openEntry.card);
+  });
+  historyDialog.addEventListener("close", () => {
+    if (!historyDialog.open) openEntry = undefined;
   });
   showcaseList.addEventListener("pointercancel", cancelPointer);
   showcaseList.addEventListener("lostpointercapture", cancelPointer);

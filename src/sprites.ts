@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 import type { Form, Settings } from "./config.js";
 
 interface Bounds { x: number; y: number; width: number; height: number }
@@ -60,7 +61,7 @@ export class SpriteAssets {
     const existing = this.images.get(path);
     if (existing) return existing;
     const image = new Image();
-    image.src = new URL(path, document.baseURI).href;
+    image.src = new URL(assetPath(path), document.baseURI).href;
     this.images.set(path, image);
     return image;
   }
@@ -116,7 +117,7 @@ export class SpriteAssets {
     const index = form?.frames.indexOf(path) ?? -1;
     if (!form || index < 0 || this.presentation.spriteVisibleSizeByStage[form.stage] === undefined) {
       const image = document.createElement("img");
-      image.src = path;
+      image.src = assetPath(path);
       image.alt = alt;
       image.loading = "lazy";
       image.className = "sprite-portrait";

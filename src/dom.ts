@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 export const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export function text(tag: string, value: string, className?: string) {
@@ -24,7 +25,7 @@ export function bindJsonDialog(name: string, label: string, render: (data: unkno
   async function load() {
     status.textContent = `正在读取${label}…`;
     try {
-      const response = await fetch(`./data/${name}.json`, auto ? { cache: "no-cache" } : undefined);
+      const response = await fetch(assetPath(`data/${name}.json`), auto ? { cache: "no-cache" } : undefined);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       content.replaceChildren(...render(await response.json()));
       status.textContent = "";

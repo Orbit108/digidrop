@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 import { withArenaSkills, type SkillOverride, type SkillTypes, type SkillEffects } from "./arena-skills.js";
 
 export interface Attribute {
@@ -14,6 +15,7 @@ export interface TargetDpCost { dp: number; cost: number }
 interface JogressMaterial { formId: string }
 interface JogressRecipe {
   materials: [JogressMaterial, JogressMaterial];
+  allowSameStage?: boolean;
   firstData?: "greater" | "greaterOrEqual";
 }
 
@@ -309,7 +311,9 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     const removedSources = form.removedEvolutionSources;
     if (removedSources !== undefined && (baby || !Array.isArray(removedSources) || removedSources.some(id => {
       const source = forms.get(id);
-      return !source || source.dp === null || source.stage >= form.stage || source.evolutions.includes(form.id);
+      // A reversed route may have been retired in both directions in successive releases.
+      return !source || source === form || source.dp === null || source.evolutions.includes(form.id)
+        || (source.stage > form.stage && !form.evolutions.includes(id) && !source.removedEvolutionSources?.includes(form.id));
     }))) invalid(`${form.id}.removedEvolutionSources`);
   }
   const jogressEvolutions: JogressEvolution[] = [];
@@ -321,15 +325,18 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (!Array.isArray(recipes)) invalid(path);
     if (!recipes.length) continue;
     if (target.dp === null) return invalid(path);
-    const validateMaterial = (material: JogressMaterial): JogressMaterial => {
+    const validateMaterial = (material: JogressMaterial, allowSameStage = false): JogressMaterial => {
       const source = material && forms.get(material.formId);
-      if (!source || source.dp === null || source.stage >= target.stage || source.evolutions.includes(target.id)) return invalid(path);
+      if (!source || source.dp === null || source.id === target.id || source.stage > target.stage
+        || (source.stage === target.stage && !allowSameStage) || source.evolutions.includes(target.id)) return invalid(path);
       return { formId: source.id };
     };
     for (const recipe of recipes) {
       if (!recipe || !Array.isArray(recipe.materials) || recipe.materials.length !== 2) invalid(path);
-      const first = validateMaterial(recipe.materials[0]);
-      const second = validateMaterial(recipe.materials[1]);
+      const { allowSameStage } = recipe;
+      if (allowSameStage !== undefined && typeof allowSameStage !== "boolean") invalid(`${path}.allowSameStage`);
+      const first = validateMaterial(recipe.materials[0], allowSameStage);
+      const second = validateMaterial(recipe.materials[1], allowSameStage);
       const pair = JSON.stringify([first.formId, second.formId].sort());
       const { firstData } = recipe;
       if (firstData !== undefined && (first.formId === second.formId
@@ -340,7 +347,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
         || route.materials[0].formId === first.formId || route.firstData === firstData)) {
         invalid(`${path} 重复路线或资料条件冲突`);
       }
-      const route: JogressEvolution = { materials: [first, second], target: target.id, firstData };
+      const route: JogressEvolution = { materials: [first, second], target: target.id, firstData, allowSameStage };
       routesByPair.set(pair, [...previous, route]);
       jogressEvolutions.push(route);
     }
@@ -350,7 +357,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
 
 export async function loadConfig() {
   const json = async <T>(path: string): Promise<T> => {
-    const response = await fetch(path);
+    const response = await fetch(assetPath(path));
     if (!response.ok) throw new Error(`无法读取 ${path} (${response.status})`);
     return response.json() as Promise<T>;
   };

@@ -1,11 +1,7 @@
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { zipSync } from "fflate";
+import { readFile } from "node:fs/promises";
 
-export async function buildToy(output, publicDir, settings, about, frames) {
-  const files = Object.create(null);
-  const index = (await readFile(new URL("index.html", publicDir), "utf8"))
+export async function prepareToy(files, settings, about) {
+  const index = files["index.html"].toString()
     .replace("./js/platform/web.js", "./js/platform/toy/index.js")
     .replace("initial-scale=1", "initial-scale=1, viewport-fit=cover")
     .replace('href="./"', 'href="./index.html"')
@@ -29,27 +25,4 @@ export async function buildToy(output, publicDir, settings, about, frames) {
   files["data/about.json"] = Buffer.from(JSON.stringify(about));
   files["toy.css"] = await readFile(new URL("./toy.css", import.meta.url));
   files[settings.sound.evolution.clip] = await readFile(new URL("../docs/digirip-evolution.wav", import.meta.url));
-
-  // Package only current source files, never leftover files from previous builds.
-  for (const name of await readdir(publicDir, { recursive: true })) {
-    const path = name.replaceAll("\\", "/");
-    if (path in files || !/\.(css|png|svg|json|mp3|wav)$/.test(path)) continue;
-    files[path] = await readFile(new URL(path, publicDir));
-  }
-  for (const path of frames) if (!(path in files)) throw new Error("Toy 缺少资源 " + path);
-  await Promise.all(Object.entries(files).map(async ([path, data]) => {
-    const target = fileURLToPath(new URL(path, output));
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, data);
-  }));
-  const src = new URL("../src/", import.meta.url);
-  for (const name of await readdir(src, { recursive: true })) {
-    const path = name.replaceAll("\\", "/");
-    if (!path.endsWith(".ts") || ["platform/web.ts", "field-window.ts", "gm-console.ts"].includes(path)) continue;
-    const script = "js/" + path.replace(/\.ts$/, ".js");
-    files[script] = await readFile(new URL(script, output));
-  }
-  const zip = zipSync(files, { level: 6 });
-  await writeFile(new URL("../digidrop-toy.zip", import.meta.url), zip);
-  console.log(`digidrop-toy.zip · ${Object.keys(files).length} 个文件 · ${(zip.length / 1048576).toFixed(2)} MiB`);
 }

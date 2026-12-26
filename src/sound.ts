@@ -1,3 +1,4 @@
+import { assetPath } from "./assets.js";
 import type { SoundCue, SoundNote, SoundSettings } from "./config.js";
 import type { EventKind, GameEvent } from "./world.js";
 
@@ -75,7 +76,7 @@ export class SoundEffects {
   private async loadClip(context: AudioContext, track: Track) {
     this.loadingClips.add(track);
     try {
-      const response = await fetch(this.config[track].clip);
+      const response = await fetch(assetPath(this.config[track].clip));
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const clip = await context.decodeAudioData(await response.arrayBuffer());
       if (track === "music" && clip.duration < this.config.music.loopStart + this.config.music.loopSeconds) {

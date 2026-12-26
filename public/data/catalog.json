@@ -1320,7 +1320,8 @@
         "dmdd-assets/vital/e73ca1bb4ab0d544/01.png"
       ],
       "evolutions": [
-        "Hagurumon"
+        "Hagurumon",
+        "Commandramon"
       ],
       "skills": [
         {
@@ -1785,7 +1786,8 @@
         "Komondomon",
         "Fladramon",
         "Lighdramon",
-        "Sagittarimon"
+        "Sagittarimon",
+        "Magnamon"
       ],
       "skills": [
         {
@@ -2742,7 +2744,8 @@
       "evolutions": [
         "Shadramon",
         "Mad Leomon",
-        "Wizarmon"
+        "Wizarmon",
+        "Beelzebumon"
       ],
       "skills": [
         {
@@ -3479,7 +3482,8 @@
       ],
       "evolutions": [
         "Reppamon",
-        "Shoutmon X4"
+        "Shoutmon X4",
+        "Omega Shoutmon"
       ],
       "skills": [
         {
@@ -8359,7 +8363,8 @@
         "Blitz Greymon",
         "War Greymon",
         "Black War Greymon",
-        "Mugendramon"
+        "Mugendramon",
+        "Gaioumon"
       ],
       "skills": [
         {
@@ -8388,7 +8393,8 @@
         "Z'd Garurumon",
         "Anubimon",
         "Noble Pumpmon",
-        "Dominimon"
+        "Dominimon",
+        "Mercurymon"
       ],
       "skills": [
         {
@@ -8413,9 +8419,9 @@
         "Seraphimon",
         "War Greymon",
         "Metal Garurumon",
-        "Holydramon",
         "Black War Greymon",
-        "Dominimon"
+        "Dominimon",
+        "Lord Knightmon"
       ],
       "skills": [
         {
@@ -8464,7 +8470,10 @@
       ],
       "evolutions": [
         "Shine Greymon",
-        "Ancient Garurumon"
+        "Ancient Garurumon",
+        "Dukemon",
+        "Megidramon",
+        "Medieval Dukemon"
       ],
       "skills": [
         {
@@ -8492,7 +8501,8 @@
       ],
       "evolutions": [
         "Ulforce V-dramon",
-        "Hououmon"
+        "Hououmon",
+        "Dynasmon"
       ],
       "skills": [
         {
@@ -8744,7 +8754,8 @@
       "evolutions": [
         "Herakle Kabuterimon",
         "Metal Etemon",
-        "Dominimon"
+        "Dominimon",
+        "Holydramon"
       ],
       "skills": [
         {
@@ -8916,7 +8927,8 @@
       ],
       "evolutions": [
         "Olegmon",
-        "Heavy Leomon"
+        "Heavy Leomon",
+        "Belphemon: Rage Mode"
       ],
       "skills": [
         {
@@ -9109,8 +9121,7 @@
         "Metal Garurumon",
         "Cres Garurumon",
         "Nidhoggmon",
-        "Hi Andromon",
-        "Venom Vamdemon"
+        "Hi Andromon"
       ],
       "skills": [
         {
@@ -9473,7 +9484,8 @@
         "Anubimon",
         "Ancient Sphinxmon",
         "Metal Garurumon (Black)",
-        "Diarbbitmon"
+        "Diarbbitmon",
+        "Plutomon"
       ],
       "skills": [
         {
@@ -9560,7 +9572,9 @@
       "evolutions": [
         "Hexeblaumon",
         "Fros Velgrmon",
-        "Mirage Gaogamon"
+        "Mirage Gaogamon",
+        "Dianamon",
+        "Lord Knightmon"
       ],
       "skills": [
         {
@@ -9625,8 +9639,7 @@
         "Heavy Leomon",
         "Justimon: Accel Arm",
         "Justimon: Critical Arm",
-        "Hi Andromon",
-        "Venom Vamdemon"
+        "Hi Andromon"
       ],
       "skills": [
         {
@@ -9712,7 +9725,8 @@
         "Pukumon",
         "Metal Seadramon",
         "Plesiomon",
-        "Cthyllamon"
+        "Cthyllamon",
+        "Neptunemon"
       ],
       "skills": [
         {
@@ -9853,7 +9867,8 @@
         "dmdd-assets/vital/a2a37024efb23c73/01.png"
       ],
       "evolutions": [
-        "Hi Andromon"
+        "Hi Andromon",
+        "Ragnamon"
       ],
       "skills": [
         {
@@ -10125,7 +10140,8 @@
       "evolutions": [
         "Ancient Volcamon",
         "Mirage Gaogamon",
-        "Heavy Leomon"
+        "Heavy Leomon",
+        "Apollomon"
       ],
       "skills": [
         {
@@ -10464,7 +10480,8 @@
       "evolutions": [
         "Saber Leomon",
         "Griffomon",
-        "Heavy Leomon"
+        "Heavy Leomon",
+        "Marsmon"
       ],
       "skills": [
         {
@@ -11439,7 +11456,9 @@
         "dmdd-assets/vital/3bb2228b8b5808e6/00.png",
         "dmdd-assets/vital/3bb2228b8b5808e6/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "Grand Dracumon"
+      ],
       "skills": [
         {
           "name": "万千箭矢",
@@ -11473,7 +11492,8 @@
         "Marin Angemon",
         "Metal Seadramon",
         "Plesiomon",
-        "Pukumon"
+        "Pukumon",
+        "Giga Seadramon"
       ],
       "skills": [
         {
@@ -11528,7 +11548,10 @@
         "dmdd-assets/vital/4069f05b9ce51e22/00.png",
         "dmdd-assets/vital/4069f05b9ce51e22/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "Chaos Dukemon",
+        "Medieval Dukemon"
+      ],
       "skills": [
         {
           "name": "双斩",
@@ -11638,7 +11661,9 @@
         "dmdd-assets/vital/769fa3a5eaf44aac/00.png",
         "dmdd-assets/vital/769fa3a5eaf44aac/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "War Greymon"
+      ],
       "skills": [
         {
           "name": "正电子冲击波",
@@ -12722,7 +12747,8 @@
       ],
       "evolutions": [
         "Breakdramon",
-        "Magna Kidmon"
+        "Magna Kidmon",
+        "Jesmon"
       ],
       "skills": [
         {
@@ -13152,7 +13178,8 @@
         "dmdd-assets/vital/cf92145dcbec20bd/01.png"
       ],
       "evolutions": [
-        "Rasenmon"
+        "Rasenmon",
+        "Rasenmon: Fury Mode"
       ],
       "skills": [
         {
@@ -13383,7 +13410,9 @@
         "dmdd-assets/vital/4a6bfb40a61f177a/00.png",
         "dmdd-assets/vital/4a6bfb40a61f177a/01.png"
       ],
-      "evolutions": [],
+      "evolutions": [
+        "Mitamamon"
+      ],
       "skills": [
         {
           "name": "疾风天翔剑",
@@ -13465,7 +13494,9 @@
         "Piemon",
         "Neo Vamdemon",
         "Kuzuhamon",
-        "Arcturusmon"
+        "Arcturusmon",
+        "Venom Vamdemon",
+        "Belial Vamdemon"
       ],
       "skills": [
         {
@@ -13658,8 +13689,7 @@
         "Anubimon",
         "Saber Leomon",
         "Metal Garurumon",
-        "Zeke Greymon",
-        "Venom Vamdemon"
+        "Zeke Greymon"
       ],
       "skills": [
         {
@@ -13780,7 +13810,8 @@
       "evolutions": [
         "Plesiomon",
         "Marin Angemon",
-        "Pukumon"
+        "Pukumon",
+        "Neptunemon"
       ],
       "skills": [
         {
@@ -13803,7 +13834,8 @@
       ],
       "evolutions": [
         "Slayerdramon",
-        "Shine Greymon"
+        "Shine Greymon",
+        "Dynasmon"
       ],
       "skills": [
         {
@@ -14154,9 +14186,7 @@
         "dmdd-assets/vital/b954815277df3493/00.png",
         "dmdd-assets/vital/b954815277df3493/01.png"
       ],
-      "evolutions": [
-        "Holydramon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "七重天堂",
@@ -14182,6 +14212,7 @@
         "dmdd-assets/vital/ac259cf010196572/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Holy Angemon", "Seraphimon"],
       "skills": [
         {
           "name": "神圣烈焰",
@@ -14264,8 +14295,7 @@
         "dmdd-assets/vital/2ec91e2b958fa8c6/01.png"
       ],
       "evolutions": [
-        "Shine Greymon: Burst Mode",
-        "Apollomon"
+        "Shine Greymon: Burst Mode"
       ],
       "skills": [
         {
@@ -14696,9 +14726,7 @@
         "dmdd-assets/vital/9c5b5fd63ea43d2b/00.png",
         "dmdd-assets/vital/9c5b5fd63ea43d2b/01.png"
       ],
-      "evolutions": [
-        "Plutomon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "金字塔之力",
@@ -15155,10 +15183,7 @@
         "dmdd-assets/vital/bdc1bd376d0ca235/00.png",
         "dmdd-assets/vital/bdc1bd376d0ca235/01.png"
       ],
-      "evolutions": [
-        "Chaos Dukemon",
-        "Megidramon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "黑暗咆哮",
@@ -15284,8 +15309,7 @@
         "dmdd-assets/vital/a5a00433386e59de/01.png"
       ],
       "evolutions": [
-        "Rust Tyranomon",
-        "Dukemon"
+        "Rust Tyranomon"
       ],
       "skills": [
         {
@@ -15396,9 +15420,7 @@
         "dmdd-assets/vital/8d04998b85193228/00.png",
         "dmdd-assets/vital/8d04998b85193228/01.png"
       ],
-      "evolutions": [
-        "Jesmon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "双重境界",
@@ -15605,9 +15627,7 @@
         "dmdd-assets/vital/2503b33347c68325/00.png",
         "dmdd-assets/vital/2503b33347c68325/01.png"
       ],
-      "evolutions": [
-        "Medieval Dukemon"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "召唤冰霜",
@@ -16132,8 +16152,7 @@
         "dmdd-assets/vital/a6e936bd96cccada/01.png"
       ],
       "evolutions": [
-        "Mirage Gaogamon: Burst Mode",
-        "Dianamon"
+        "Mirage Gaogamon: Burst Mode"
       ],
       "skills": [
         {
@@ -16186,9 +16205,7 @@
         "dmdd-assets/vital/0545b44c0fcb04e0/00.png",
         "dmdd-assets/vital/0545b44c0fcb04e0/01.png"
       ],
-      "evolutions": [
-        "Belphemon: Rage Mode"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "冥狱业火",
@@ -16912,9 +16929,9 @@
         "dmdd-assets/vital/b822243ce13c5ce1/01.png"
       ],
       "evolutions": [
-        "Grand Dracumon",
         "Belial Vamdemon"
       ],
+      "removedEvolutionSources": ["Big Mamemon", "Cyberdramon", "Waru Monzaemon"],
       "skills": [
         {
           "name": "剧毒流注",
@@ -17042,9 +17059,7 @@
         "dmdd-assets/vital/23a6b5667bdb7bb8/00.png",
         "dmdd-assets/vital/23a6b5667bdb7bb8/01.png"
       ],
-      "evolutions": [
-        "Shoutmon DX"
-      ],
+      "evolutions": [],
       "skills": [
         {
           "name": "三叉獠牙",
@@ -17104,7 +17119,7 @@
         "dmdd-assets/vital/d50beb620e6b43e2/00.png",
         "dmdd-assets/vital/d50beb620e6b43e2/01.png"
       ],
-      "evolutions": ["Alphamon: Ouryuken"],
+      "evolutions": [],
       "skills": [
         {
           "name": "圣剑格雷达尔法",
@@ -17130,6 +17145,7 @@
         "dmdd-assets/vital/77b963eb035efa86/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Shine Greymon"],
       "skills": [
         {
           "name": "太阳神冲击波",
@@ -17233,6 +17249,7 @@
         "dmdd-assets/vital/08eece913910fcf4/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Murmukusmon"],
       "skills": [
         {
           "name": "日中花",
@@ -17258,6 +17275,7 @@
         "dmdd-assets/vital/964edec32eb49f07/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Darkdramon"],
       "skills": [
         {
           "name": "恶魔之灾祸",
@@ -17283,6 +17301,7 @@
         "dmdd-assets/vital/f43d28c4f1c8a527/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Death-X-Doruguremon"],
       "skills": [
         {
           "name": "金属冲动",
@@ -17303,6 +17322,7 @@
         "dmdd-assets/vital/124b0d7f71c03142/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Mirage Gaogamon"],
       "skills": [
         {
           "name": "新月吊钩",
@@ -17336,6 +17356,7 @@
         "Dukemon: Crimson Mode",
         "Dukemon X"
       ],
+      "removedEvolutionSources": ["Dinorexmon"],
       "skills": [
         {
           "name": "皇家枪击",
@@ -17441,6 +17462,7 @@
         "dmdd-assets/vital/031c1be675c78a85/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Venom Vamdemon"],
       "skills": [
         {
           "name": "水晶变革",
@@ -17491,6 +17513,7 @@
         "dmdd-assets/vital/5a5c92500b1b714b/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Durandamon"],
       "skills": [
         {
           "name": "辙剑审判",
@@ -17621,6 +17644,7 @@
         "dmdd-assets/vital/b5523d6f5809b486/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Hexeblaumon"],
       "skills": [
         {
           "name": "飞龙之怒",
@@ -17646,6 +17670,7 @@
         "dmdd-assets/vital/57a0c083005f321a/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Darkdramon"],
       "skills": [
         {
           "name": "地狱咆哮",
@@ -17750,7 +17775,7 @@
         "dmdd-assets/vital/ff5f0d797d41fdcc/00.png",
         "dmdd-assets/vital/ff5f0d797d41fdcc/01.png"
       ],
-      "evolutions": ["Alphamon: Ouryuken"],
+      "evolutions": [],
       "skills": [
         {
           "name": "永世龙王刃",
@@ -17776,6 +17801,7 @@
         "dmdd-assets/vital/697d30b46a5aef58/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Anubimon"],
       "skills": [
         {
           "name": "野性丛集",
@@ -17797,6 +17823,15 @@
     {
       "id": "Rafflesimon",
       "name": "大王花兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Rosemon" },
+            { "formId": "Lotusmon" }
+          ],
+          "allowSameStage": true
+        }
+      ],
       "stage": 6,
       "stageName": "究极体",
       "dp": 11000,
@@ -17911,6 +17946,7 @@
         "dmdd-assets/vital/d92e554729e96a25/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Rasenmon"],
       "skills": [
         {
           "name": "绝望漩涡",
@@ -18042,6 +18078,15 @@
     {
       "id": "Shoutmon DX",
       "name": "高吼兽DX",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Omega Shoutmon" },
+            { "formId": "Zeke Greymon" }
+          ],
+          "allowSameStage": true
+        }
+      ],
       "stage": 6,
       "stageName": "究极体（合体战争）",
       "dp": 12000,
@@ -18053,6 +18098,7 @@
       "evolutions": [
         "Shoutmon X7"
       ],
+      "removedEvolutionSources": ["Zeke Greymon"],
       "skills": [
         {
           "name": "三叉爵士牙",
@@ -18187,9 +18233,8 @@
         "dmdd-assets/vital/ea1cf9a007931576/00.png",
         "dmdd-assets/vital/ea1cf9a007931576/01.png"
       ],
-      "evolutions": [
-        "Rasenmon: Fury Mode"
-      ],
+      "evolutions": [],
+      "removedEvolutionSources": ["Rasenmon: Fury Mode"],
       "skills": [
         {
           "name": "陀螺碎击",
@@ -18427,6 +18472,14 @@
     {
       "id": "Omegamon Zwart",
       "name": "奥米加兽 兹瓦特",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Black War Greymon" },
+            { "formId": "Metal Garurumon (Black)" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18454,6 +18507,14 @@
     {
       "id": "Proximamon",
       "name": "比邻星兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Siriusmon" },
+            { "formId": "Arcturusmon" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18479,6 +18540,14 @@
     {
       "id": "Ragna Lordmon",
       "name": "诸神之主兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Durandamon" },
+            { "formId": "Bryweludramon" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18593,6 +18662,14 @@
     {
       "id": "Susanoomon",
       "name": "须佐之男兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Kaiser Greymon" },
+            { "formId": "Magna Garurumon" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 16000,
@@ -18643,6 +18720,14 @@
     {
       "id": "Alphamon: Ouryuken",
       "name": "阿尔法兽：王龙剑",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Alphamon" },
+            { "formId": "Ouryumon" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 16000,
@@ -18652,6 +18737,7 @@
         "dmdd-assets/vital/f2735ba530674c00/01.png"
       ],
       "evolutions": [],
+      "removedEvolutionSources": ["Alphamon", "Ouryumon"],
       "skills": [
         {
           "name": "究极战刃王龙剑",
@@ -18713,6 +18799,14 @@
     {
       "id": "Grace Novamon",
       "name": "优雅新星兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Apollomon" },
+            { "formId": "Dianamon" }
+          ]
+        }
+      ],
       "stage": 7,
       "stageName": "究极体",
       "dp": 15000,
@@ -18793,6 +18887,14 @@
     {
       "id": "Imperialdramon: Paladin Mode",
       "name": "帝皇龙甲兽：圣骑士形态",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Imperialdramon: Fighter Mode" },
+            { "formId": "Omegamon" }
+          ]
+        }
+      ],
       "stage": 8,
       "stageName": "究极体",
       "dp": 16000,
@@ -18866,6 +18968,44 @@
           "name": "合一裂斩",
           "fx": 69,
           "v": "lightning"
+        }
+      ]
+    },
+    {
+      "id": "Mastemon",
+      "name": "莫斯提兽",
+      "jogressEvolutions": [
+        {
+          "materials": [
+            { "formId": "Angewomon" },
+            { "formId": "Lady Devimon" }
+          ]
+        }
+      ],
+      "stage": 6,
+      "stageName": "究极体",
+      "dp": 12000,
+      "attribute": "vaccine",
+      "frames": [
+        "dmdd-assets/custom/mastemon/00.png",
+        "dmdd-assets/custom/mastemon/01.png"
+      ],
+      "evolutions": [],
+      "skills": [
+        {
+          "name": "神圣希望",
+          "fx": 51,
+          "v": "light"
+        },
+        {
+          "name": "黑暗绝望",
+          "fx": 74,
+          "v": "dark"
+        },
+        {
+          "name": "混沌降阶",
+          "fx": 86,
+          "v": "dark"
         }
       ]
     }
