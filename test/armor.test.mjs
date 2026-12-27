@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { World } from "../dist/js/world.js";
-import { decodeSave } from "../dist/js/save.js";
-import { createConfig } from "../dist/js/config.js";
-import { armors } from "../dist/js/armor.js";
-import { armorAt } from "../dist/js/armor-effects.js";
-import { evolutionOptions, evolutionBranches } from "../dist/js/evolution.js";
-import { evolutionGraph } from "../dist/js/evolution-graph.js";
-import { executeGmCommand, gmCompletions } from "../dist/js/gm-console.js";
+import { World } from "../.build/js/world.js";
+import { decodeSave } from "../.build/js/save.js";
+import { createConfig } from "../.build/js/config.js";
+import { armors } from "../.build/js/armor.js";
+import { armorAt } from "../.build/js/armor-effects.js";
+import { evolutionOptions, evolutionBranches } from "../.build/js/evolution.js";
+import { evolutionGraph } from "../.build/js/evolution-graph.js";
+import { executeGmCommand, gmCompletions } from "../.build/js/gm-console.js";
 
 const data = name => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
 const settings = data("game");

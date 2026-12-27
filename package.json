@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
-    "build:toy": "tsc --outDir dist-toy/js && node scripts/build.mjs --toy",
+    "build:toy": "tsc && node scripts/build.mjs --toy",
     "preview:toy": "node scripts/serve.mjs --toy",
     "stress:toy": "npm run build:toy && node scripts/stress-toy-save.mjs",
     "dev": "npm run build && node scripts/serve.mjs",

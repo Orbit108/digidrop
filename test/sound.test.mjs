@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { SoundEffects } from "../dist/js/sound.js";
+import { SoundEffects } from "../.build/js/sound.js";
 
 const { sound } = JSON.parse(await readFile(new URL("../public/data/game.json", import.meta.url), "utf8"));
 

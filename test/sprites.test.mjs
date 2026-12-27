@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { fitFrames, spriteMirror, visibleBounds } from "../dist/js/sprites.js";
+import { fitFrames, spriteMirror, visibleBounds } from "../.build/js/sprites.js";
 
 test("原图朝左时按水平移动方向决定是否镜像", () => {
   assert.equal(spriteMirror(-1, "left"), 1);

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { evolutionGraph } from "../dist/js/evolution-graph.js";
+import { evolutionGraph } from "../.build/js/evolution-graph.js";
 
 const forms = new Map(Object.entries({
   infant: ["parent"],

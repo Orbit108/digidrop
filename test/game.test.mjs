@@ -1,18 +1,18 @@
 import { readFile } from "node:fs/promises";
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { createConfig } from "../dist/js/config.js";
-import { spriteScaleForData } from "../dist/js/body-size.js";
-import { resolveCombat } from "../dist/js/combat.js";
-import { evolutionBranches, evolutionOptions } from "../dist/js/evolution.js";
-import { evolutionGraph } from "../dist/js/evolution-graph.js";
-import { jogressPhase, jogressPosition, jogressScale } from "../dist/js/field-effects.js";
-import { executeGmCommand, gmCompletions } from "../dist/js/gm-console.js";
-import { decodeSave } from "../dist/js/save.js";
-import { SimulationClock } from "../dist/js/simulation-clock.js";
-import { spriteGlowColor } from "../dist/js/sprites.js";
-import { World } from "../dist/js/world.js";
-import { Renderer } from "../dist/js/renderer.js";
+import { createConfig } from "../.build/js/config.js";
+import { spriteScaleForData } from "../.build/js/body-size.js";
+import { resolveCombat } from "../.build/js/combat.js";
+import { evolutionBranches, evolutionOptions } from "../.build/js/evolution.js";
+import { evolutionGraph } from "../.build/js/evolution-graph.js";
+import { jogressPhase, jogressPosition, jogressScale } from "../.build/js/field-effects.js";
+import { executeGmCommand, gmCompletions } from "../.build/js/gm-console.js";
+import { decodeSave } from "../.build/js/save.js";
+import { SimulationClock } from "../.build/js/simulation-clock.js";
+import { spriteGlowColor } from "../.build/js/sprites.js";
+import { World } from "../.build/js/world.js";
+import { Renderer } from "../.build/js/renderer.js";
 
 const [settings, catalog] = await Promise.all(["game", "catalog"].map(async name =>
   JSON.parse(await readFile(new URL(`../public/data/${name}.json`, import.meta.url), "utf8"))));

@@ -1,18 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { posix } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, posix, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { unzipSync } from "fflate";
 import { fingerprint } from "../scripts/fingerprint.mjs";
-import { armors } from "../dist/js/armor.js";
-import { armorAtlasPath, armorCellSize } from "../dist/js/armor-effects.js";
+import { armors } from "../.build/js/armor.js";
+import { armorAtlasPath, armorCellSize } from "../.build/js/armor-effects.js";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
 const zip = unzipSync(read("digidrop-toy.zip"));
 const content = key => new TextDecoder().decode(zip[key]);
 const hashName = (path, bytes) => path.replace(/(\.[^./]+)$/, "." + createHash("sha256").update(bytes).digest("hex").slice(0, 12) + "$1");
 const paths = new Map(Object.keys(zip).map(path => [path.replace(/\.[a-f0-9]{12}\./, "."), path]));
+
+test("两个发布目录只保留当前版本，Toy 预览与 ZIP 文件清单一致", () => {
+  for (const dir of ["dist", "dist-toy"]) {
+    const root = fileURLToPath(new URL("../" + dir + "/", import.meta.url));
+    const names = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile())
+      .map(entry => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"));
+    const logical = new Set();
+    for (const path of names) {
+      if (path !== "index.html") assert.match(path, /\.[a-f0-9]{12}\.\w+$/);
+      const original = path.replace(/\.[a-f0-9]{12}\./, ".");
+      assert.ok(!logical.has(original), "重复的资源 " + path);
+      logical.add(original);
+      if (dir === "dist-toy") assert.ok(zip[path], path);
+    }
+    if (dir === "dist-toy") assert.equal(names.length, Object.keys(zip).length);
+  }
+});
 
 test("网页和 Toy 使用相同的双行装甲与徽章像素图集", () => {
   const atlas = read("public/" + armorAtlasPath);

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
-import { createConfig } from "../dist-toy/js/config.js";
-import { World } from "../dist-toy/js/world.js";
-import { decodeSave } from "../dist-toy/js/save.js";
-import { CLOUD_BYTES, compressSave, ToyCloud } from "../dist-toy/js/platform/toy/cloud.js";
+import { createConfig } from "../.build/js/config.js";
+import { World } from "../.build/js/world.js";
+import { decodeSave } from "../.build/js/save.js";
+import { CLOUD_BYTES, compressSave, ToyCloud } from "../.build/js/platform/toy/cloud.js";
 
 const zip = unzipSync(readFileSync(new URL("../digidrop-toy.zip", import.meta.url)));
 const read = name => JSON.parse(new TextDecoder().decode(zip[Object.keys(zip).find(path =>

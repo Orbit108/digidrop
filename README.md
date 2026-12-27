@@ -22,6 +22,8 @@
 
 构建时会给脚本、样式、JSON、图片和音频文件名加上内容哈希，并更新依赖引用。源数据和存档继续使用原始资源路径。部署时应让 `index.html` 每次重新验证，带哈希的资源可以长期缓存。已经打开的游戏需要重新进入或刷新才能加载新版本。
 
+TypeScript 中间文件放在 `.build/js/`。每次构建先在临时目录生成完整版本，再替换对应的 `dist/` 或 `dist-toy/`，自动移除旧哈希文件。请勿在这两个发布目录中存放手工维护的文件。Toy 构建会同时更新根目录下的 `digidrop-toy.zip`，直接上传此包即可。
+
 构建和测试均不上传文件。Toy 包保留牧场、图鉴、展示栏及角斗场，使用项目中的 WAV 进化音效，关闭 GM 和小窗。新平台功能通过 [平台接口](src/platform/session.ts) 注入 `main.ts`。网页版入口在 [web.ts](src/platform/web.ts)，Toy 的 SDK 加载、界面和云存档在 [toy/](src/platform/toy/)，打包和样式在 [build-toy.mjs](scripts/build-toy.mjs) 与 [toy.css](scripts/toy.css)。修改共用的 HTML 结构时同步检查打包测试。
 
 ### Toy 存档

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { ARENA_SEATS, ArenaMatch, arenaEntry, arenaFloor, prepareArenaBattle } from "../dist/js/arena.js";
-import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry } from "../dist/js/arena-code.js";
-import { World } from "../dist/js/world.js";
-import { createConfig } from "../dist/js/config.js";
-import { arenaPosition, hazardPhase, pickArenaFighter } from "../dist/js/arena-view.js";
-import { dragonFlight } from "../dist/js/arena-effects.js";
-import { arenaShowcaseChoices } from "../dist/js/arena-ui.js";
-import { withArenaSkills } from "../dist/js/arena-skills.js";
-import { damageMultiplier, inArea, independentRemaining, shieldState, skillProgress } from "../dist/js/arena-combat.js";
-import { SimulationClock } from "../dist/js/simulation-clock.js";
+import { ARENA_SEATS, ArenaMatch, arenaEntry, arenaFloor, prepareArenaBattle } from "../.build/js/arena.js";
+import { encodeArenaBattle, encodeArenaEntry, readArenaCode, showcaseArenaEntry } from "../.build/js/arena-code.js";
+import { World } from "../.build/js/world.js";
+import { createConfig } from "../.build/js/config.js";
+import { arenaPosition, hazardPhase, pickArenaFighter } from "../.build/js/arena-view.js";
+import { dragonFlight } from "../.build/js/arena-effects.js";
+import { arenaShowcaseChoices } from "../.build/js/arena-ui.js";
+import { withArenaSkills } from "../.build/js/arena-skills.js";
+import { damageMultiplier, inArea, independentRemaining, shieldState, skillProgress } from "../.build/js/arena-combat.js";
+import { SimulationClock } from "../.build/js/simulation-clock.js";
 
 const [settings, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(async file =>
   JSON.parse(await readFile(new URL("../public/data/" + file + ".json", import.meta.url), "utf8"))));

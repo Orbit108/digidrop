@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { CLOUD_BYTES, compressSave, explainError, InvalidCloud, ToyCloud } from "../dist/js/platform/toy/cloud.js";
-import { isToyPreview } from "../dist/js/platform/toy/manager.js";
+import { CLOUD_BYTES, compressSave, explainError, InvalidCloud, ToyCloud } from "../.build/js/platform/toy/cloud.js";
+import { isToyPreview } from "../.build/js/platform/toy/manager.js";
 
 test("预览只匹配 SDK 规定的路径段", () => {
   for (const path of ["/toy/preview", "/toy/preview/", "/toy/preview/a/index.html"]) assert.ok(isToyPreview(path));

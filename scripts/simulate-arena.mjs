@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { createConfig } from "../dist/js/config.js";
-import { withArenaSkills } from "../dist/js/arena-skills.js";
-import { ArenaMatch, arenaEntry, prepareArenaBattle, arenaRandom } from "../dist/js/arena.js";
+import { createConfig } from "../.build/js/config.js";
+import { withArenaSkills } from "../.build/js/arena-skills.js";
+import { ArenaMatch, arenaEntry, prepareArenaBattle, arenaRandom } from "../.build/js/arena.js";
 
 const json = async key => JSON.parse(await readFile(new URL("../public/data/" + key + ".json", import.meta.url), "utf8"));
 const [game, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(json));
