@@ -1,4 +1,5 @@
 import { assetPath } from "./assets.js";
+import { isArmor, type Armor } from "./armor.js";
 import { withArenaSkills, type SkillOverride, type SkillTypes, type SkillEffects } from "./arena-skills.js";
 
 export interface Attribute {
@@ -54,6 +55,7 @@ export interface Settings {
     minimumEvolutionStage: number; discoveryXp: number; showcaseXp: number; evolutionXp: number;
   };
   showcase: { minimumStage: number };
+  relic: { intervalSeconds: [number, number]; digSeconds: number; reward: number; riseSeconds: number };
   arena: {
     startingDataMin: number; dataCap: number;
     orbitDistance: number; turnSeconds: number;
@@ -119,6 +121,8 @@ export interface Form {
   name: string;
   stage: number;
   stageName: string;
+  armor?: Armor;
+  legacyArmorTargets?: string[];
   dp: number | null;
   attribute: string | null;
   eggWeight?: number;
@@ -128,6 +132,7 @@ export interface Form {
   evolutions: string[];
   removedEvolutionSources?: string[];
   jogressEvolutions?: JogressRecipe[];
+  arenaPassive?: { name: string; threshold: number; damageReduction: number; chargeSpeed: number };
   skills: { name: string; fx: number; v: string; arena?: SkillOverride }[];
 }
 
@@ -177,6 +182,9 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   const arena = settings.arena;
   const spawnRange = (range: [number, number]) => Array.isArray(range) && range.length === 2
     && range.every(positive) && range[0] <= range[1];
+  const relic = settings.relic;
+  if (!relic || !spawnRange(relic.intervalSeconds) || !positive(relic.digSeconds) || !positive(relic.riseSeconds)
+    || !count(relic.reward) || !positive(relic.reward)) invalid("relic");
   if (!arena || ![arena.startingDataMin, arena.dataCap, arena.baseDpSwing, arena.growthDpCap, arena.growthDpScale,
     arena.heavyDamage, arena.dpScale, arena.proteinDp, arena.zoneDamagePerSecond].every(value => count(value) && positive(value))
     || arena.startingDataMin > arena.dataCap
@@ -294,11 +302,17 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
       if (!positive(form.eggWeight) || form.stage !== 1) invalid(`${form.id}.eggWeight 只用于幼年期 I`);
       eggs.push([form.id, form.eggWeight]);
     }
+    if (form.stageName === "装甲体" ? !isArmor(form.armor) : form.armor !== undefined) invalid(`${form.id}.armor`);
     forms.set(form.id, form);
   }
   if (!eggs.length) invalid("catalog.species 缺少孵化候选");
   for (const form of forms.values()) {
     if (form.evolutions.some(target => !forms.has(target)) || new Set(form.evolutions).size !== form.evolutions.length) invalid(`${form.id}.evolutions`);
+    if (form.armor && form.evolutions.length) invalid(`${form.id}.装甲体不能继续进化`);
+    if (form.legacyArmorTargets !== undefined && (!form.armor || !Array.isArray(form.legacyArmorTargets)
+      || form.legacyArmorTargets.some(id => id === form.id || !forms.has(id)))) invalid(`${form.id}.legacyArmorTargets`);
+    const armors = form.evolutions.flatMap(id => forms.get(id)!.armor ?? []);
+    if (new Set(armors).size !== armors.length) invalid(`${form.id}.装甲进化重复`);
     const baby = form.stage === 1 || form.stage === 2;
     if (baby !== (form.dp === null)) invalid(`${form.id}.dp`);
     if (form.dp === null ? form.attribute !== null : !count(form.dp) || !positive(form.dp)
@@ -327,7 +341,7 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
     if (target.dp === null) return invalid(path);
     const validateMaterial = (material: JogressMaterial, allowSameStage = false): JogressMaterial => {
       const source = material && forms.get(material.formId);
-      if (!source || source.dp === null || source.id === target.id || source.stage > target.stage
+      if (!source || source.armor || source.dp === null || source.id === target.id || source.stage > target.stage
         || (source.stage === target.stage && !allowSameStage) || source.evolutions.includes(target.id)) return invalid(path);
       return { formId: source.id };
     };

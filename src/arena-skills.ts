@@ -2,7 +2,7 @@ import type { Form, GameConfig, SoundCue } from "./config.js";
 
 const kinds = ["strike", "slash", "dash", "projectile", "chargedProjectile", "beam", "breath", "volley", "targetArea", "nova"] as const;
 const effects = ["gaia", "tornado", "starfall", "blizzard", "tyrant", "cannon", "claws", "quake",
-  "accelKick", "criticalKick", "blitzKick"] as const;
+  "accelKick", "criticalKick", "blitzKick", "spin"] as const;
 type Kind = typeof kinds[number];
 interface Template {
   label: string;
@@ -38,6 +38,9 @@ interface Special {
   pierceBodies?: number;
   refundOnHit?: number;
   delayedBlast?: { seconds: number; radius: number; damageRatio: number };
+  missiles?: { maxPerTarget: number; freeDistance: number };
+  variableCharge?: { maxSeconds: number; maxRadius: number; minOrb: number; maxOrb: number; maxDamageMultiplier: number };
+  dodgeBoost?: { seconds: number; cooldown: number; chance: number };
   dive?: { pulses: number; interval: number; damageRatio: number; stunSeconds: number };
   launch?: { distance: number; seconds: number; stunSeconds: number; impactRatio: number };
 }
@@ -49,6 +52,11 @@ export interface SkillEffects {
   elements: Record<string, Element>;
 }
 export type ArenaConfig = GameConfig & { arenaSkills: ReadonlyMap<string, readonly ArenaSkill[]> };
+
+export function passiveDescription(passive: NonNullable<Form["arenaPassive"]>) {
+  const threshold = Math.round(passive.threshold * 100) + "%";
+  return `以开局数码资料的 ${threshold} 为界，高于时减伤 ${Math.round(passive.damageReduction * 100)}%，低于时蓄力速度提升 ${Math.round((passive.chargeSpeed - 1) * 100)}%，等于时两项同时生效`;
+}
 
 export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTable: SkillEffects): ArenaConfig {
   const arenaSkills = new Map<string, ArenaSkill[]>();
@@ -73,18 +81,28 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
       || ![range, damage, windup, recovery, count].every(positive)
       || ![speed, radius, interval, angle, lunge, spread].every(n => Number.isFinite(n) && n >= 0)
       || !Number.isSafeInteger(damage) || !Number.isSafeInteger(count) || count > 16
-      || (count > 1 && (!interval || !["breath", "volley"].includes(type)))
+      || (count > 1 && !result.missiles && (!interval || !["breath", "volley"].includes(type)))
       || (["dash", "projectile", "chargedProjectile", "volley"].includes(type) && !speed)
       || (["slash", "breath"].includes(type) ? !angle || angle > 360 : !radius)
       || !validCooldown) return invalid(path);
-    const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch, delayedBlast, dive } = result;
+    const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch, delayedBlast, dive, missiles, variableCharge, dodgeBoost } = result;
     if ((interrupt !== undefined && typeof interrupt !== "boolean")
       || (result.independentCooldown !== undefined && !positive(result.independentCooldown))
       || (result.freezeSeconds !== undefined && !positive(result.freezeSeconds))
+      || (dodgeBoost !== undefined && (!dodgeBoost || !positive(dodgeBoost.seconds) || !positive(dodgeBoost.cooldown)
+        || !positive(dodgeBoost.chance) || dodgeBoost.chance > 1))
+      || (variableCharge !== undefined && (!variableCharge || type !== "chargedProjectile"
+        || !Number.isSafeInteger(windup) || !Number.isSafeInteger(variableCharge.maxSeconds) || variableCharge.maxSeconds <= windup
+        || ![variableCharge.maxRadius, variableCharge.minOrb, variableCharge.maxOrb, variableCharge.maxDamageMultiplier].every(positive)
+        || variableCharge.maxDamageMultiplier < 1
+        || variableCharge.maxRadius <= radius || variableCharge.maxOrb <= variableCharge.minOrb))
       || (result.forwardOnly !== undefined && (type !== "dash" || typeof result.forwardOnly !== "boolean"))
       || (result.frozenDamageMultiplier !== undefined && (!positive(result.frozenDamageMultiplier) || result.frozenDamageMultiplier <= 1))
       || (delayedBlast !== undefined && (type !== "strike" || !delayedBlast
         || ![delayedBlast.seconds, delayedBlast.radius, delayedBlast.damageRatio].every(positive)))
+      || (missiles !== undefined && (type !== "volley" || !missiles || interval !== 0
+        || !Number.isSafeInteger(missiles.maxPerTarget) || !positive(missiles.maxPerTarget)
+        || missiles.maxPerTarget > count || !positive(missiles.freeDistance)))
       || (dive !== undefined && (type !== "targetArea" || !dive || !Number.isSafeInteger(dive.pulses) || dive.pulses > 16
         || ![dive.pulses, dive.interval, dive.damageRatio, dive.stunSeconds].every(positive)))
       || (result.backstep !== undefined && (type !== "dash" || !positive(result.backstep)))
@@ -101,6 +119,11 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
   };
   for (const form of config.forms.values()) {
     if (form.dp === null) continue;
+    const p = form.arenaPassive;
+    if (p !== undefined && (!p?.name?.trim() || !positive(p.threshold) || p.threshold >= 1
+      || !positive(p.damageReduction) || p.damageReduction >= 1 || !positive(p.chargeSpeed) || p.chargeSpeed <= 1)) {
+      invalid(form.id + ".arenaPassive");
+    }
     if (!form.skills.length) invalid(form.id);
     arenaSkills.set(form.id, form.skills.map(skill => resolve(form, skill)));
   }

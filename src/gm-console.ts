@@ -1,8 +1,9 @@
+import { armors, isArmor } from "./armor.js";
 import type { GameConfig } from "./config.js";
 import { get } from "./dom.js";
 import { formatData, type World } from "./world.js";
 
-const addCommand = "addDigimon";
+const commands = ["addDigimon", "addRelic", "addArmor", "relicStatus"];
 const dataOption = "--data";
 const usage = "用法：addDigimon 形态 ID 或名称 [--data 初始资料]";
 const normalize = (name: string) => name.normalize("NFKC").toLowerCase();
@@ -19,9 +20,13 @@ export function gmCompletions(forms: Forms, input: string): string[] {
   const [, verb = "", args] = /^(\S+)(?:\s+(.*))?$/.exec(input.trimStart()) ?? [];
   const commandKey = verb.toLowerCase();
   if (args === undefined) {
-    return verb && addCommand.toLowerCase().startsWith(commandKey) ? [`${addCommand.slice(verb.length)} `] : [];
+    return verb ? commands.filter(command => command.toLowerCase().startsWith(commandKey))
+      .map(command => command.slice(verb.length) + (command === "relicStatus" ? "" : " ")).filter(Boolean) : [];
   }
-  if (commandKey !== addCommand.toLowerCase()) return [];
+  if (commandKey === "addrelic" || commandKey === "addarmor") {
+    return armors.filter(name => name.startsWith(args) && name !== args).map(name => name.slice(args.length));
+  }
+  if (commandKey !== "adddigimon") return [];
 
   const option = /\s+(-.*)$/.exec(args);
   const name = (option ? args.slice(0, option.index) : args).trimEnd();
@@ -46,12 +51,47 @@ export function gmCompletions(forms: Forms, input: string): string[] {
   return [...suffixes].slice(0, 6);
 }
 
-export function executeGmCommand(world: World, command: string): { ok: boolean; message: string } {
+function relicStatus(world: World) {
+  const { relic, nextRelicAt, tick, tickRate } = world.state;
+  if (relic) {
+    if (relic.droppedAt !== undefined) return `${relic.armor}装甲待拾取，拾取后开始下一轮计时。`;
+    const diggers = world.state.entities.filter(body => body.kind === "creature" && world.isDigging(body)).length;
+    const progress = Math.floor(relic.work * 100 / world.digTicks);
+    return `${relic.armor}遗迹 · 已挖掘 ${progress}% · ${diggers} 只正在挖掘`;
+  }
+  if (nextRelicAt === undefined) return "牧场开始运行后安排下一处遗迹。";
+  const seconds = Math.max(0, Math.ceil((nextRelicAt - tick) / tickRate));
+  return `下一处遗迹还需运行 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒。`;
+}
+
+export function executeGmCommand(world: World, command: string): { ok: boolean; message: string; readOnly?: boolean } {
   const { forms, settings: { gm } } = world.config;
   if (!gm.enabled) return { ok: false, message: "GM 命令已关闭。" };
-  const match = /^addDigimon\s+(.+)$/i.exec(command.trim());
-  if (!match) return { ok: false, message: usage };
-  const [, args] = match;
+  const [, verb, args = ""] = /^(\S+)(?:\s+(.+))?$/.exec(command.trim()) ?? [];
+  const key = verb?.toLowerCase();
+  if (key === "relicstatus") {
+    if (args) return { ok: false, message: "relicStatus 无需参数。" };
+    return { ok: true, readOnly: true, message: relicStatus(world) };
+  }
+  if (key === "addrelic" || key === "addarmor") {
+    const [name, option, extra] = args.split(/\s+/);
+    if (!isArmor(name)) return { ok: false, message: `请指定徽章名，可选${armors.join("、")}。` };
+    if (key === "addrelic") {
+      if (extra || (option && option.toLowerCase() !== "--replace")) {
+        return { ok: false, message: "用法：addRelic 徽章名 [--replace]" };
+      }
+      if (!world.addRelic(name, !!option)) {
+        return { ok: false, message: `已有遗迹或待拾取装甲。要替换它，请输入 addRelic ${name} --replace` };
+      }
+      return { ok: true, message: `已生成${name}徽章遗迹。` };
+    }
+    const amount = option === undefined ? 1 : Number(option);
+    if (extra || (option && !/^\d+$/.test(option)) || !world.addArmor(name, amount)) {
+      return { ok: false, message: "用法：addArmor 徽章名 [数量]，数量须为正整数且库存不能溢出。" };
+    }
+    return { ok: true, message: `已获得${name}装甲 ×${formatData(amount)}，现有 ${formatData(world.state.armorStock![name]!)} 枚。` };
+  }
+  if (key !== "adddigimon") return { ok: false, message: `可用命令：${commands.join("、")}` };
 
   const flag = /(?:^|\s)--data(?=\s|$)/i.exec(args);
   const name = (flag ? args.slice(0, flag.index) : args).trim();
@@ -121,8 +161,7 @@ export function bindGmConsole(forms: Forms, execute: (command: string) => Return
     if (event.key === "ArrowUp" && lastCommand) {
       event.preventDefault();
       input.value = lastCommand;
-      suggestions = [];
-      paintCompletion();
+      updateSuggestions();
     } else if (event.key === "ArrowDown" && suggestions.length > 1 && currentSuffix()) {
       event.preventDefault();
       suggestionIndex = (suggestionIndex + 1) % suggestions.length;
@@ -132,8 +171,7 @@ export function bindGmConsole(forms: Forms, execute: (command: string) => Return
       if (!suffix) return;
       event.preventDefault();
       input.value += suffix;
-      suggestions = [];
-      paintCompletion();
+      updateSuggestions();
     }
   });
   panel.addEventListener("submit", event => {

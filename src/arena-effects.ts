@@ -48,7 +48,8 @@ function label(ctx: Context, text: string, x: number, y: number, color: string) 
 }
 
 function warning(ctx: Context, c: Cast, time: number) {
-  const s = c.skill, progress = (time - c.start) / (c.release - c.start);
+  const s = c.skill, progress = c.charge && time < c.release ? c.charge.filled / c.charge.maximum
+    : (time - c.start) / (c.release - c.start);
   ctx.save();
   ctx.translate(c.x, c.y);
   ctx.rotate(c.angle);
@@ -58,14 +59,24 @@ function warning(ctx: Context, c: Cast, time: number) {
   ctx.setLineDash([7, 5]);
   ctx.lineDashOffset = -progress * 18;
   ctx.beginPath();
-  if (s.type === "targetArea" || s.type === "chargedProjectile" || s.type === "nova") {
+  if (s.missiles) {
+    circle(ctx, 0, 0, s.range);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = s.color;
+    for (let i = 0; i < s.count; i++) {
+      ctx.rotate(tau / s.count);
+      ctx.fillRect(42 + (1 - progress) * 26, -2, 11, 4);
+    }
+  } else if (s.type === "targetArea" || s.type === "chargedProjectile" || s.type === "nova") {
     const x = s.type === "nova" ? 0 : c.distance;
-    circle(ctx, x, 0, s.radius);
+    const radius = c.charge?.radius ?? s.radius;
+    circle(ctx, x, 0, radius);
     ctx.fill(); ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(x, 0, Math.max(0, s.radius - 4), -Math.PI / 2, tau * progress - Math.PI / 2);
+    ctx.arc(x, 0, Math.max(0, radius - 4), -Math.PI / 2, tau * progress - Math.PI / 2);
     ctx.stroke();
     ctx.fillRect(x - 10, -2, 20, 4);
     ctx.fillRect(x - 2, -10, 4, 20);
@@ -259,8 +270,33 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
   ctx.globalAlpha = Math.min(1, (1 - p) * 2);
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
+  if (s.effect === "spin") {
+    ctx.rotate(tau * p);
+    for (const radius of [s.radius, s.radius * .73]) {
+      for (let i = 0; i < 2; i++) {
+        ctx.rotate(Math.PI);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, -2.45, 0);
+        ctx.quadraticCurveTo(radius * .32, -radius * .97, radius * Math.cos(-2.45), radius * Math.sin(-2.45));
+        ctx.fillStyle = color + "ac"; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, radius, -2, 0);
+        ctx.strokeStyle = "#f5ffff"; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.rotate(1.1);
+    }
+    sparks(ctx, p, s.radius, color);
+    return;
+  }
+  if (impact && s.missiles) {
+    circle(ctx, 0, 0, s.radius * Math.sqrt(p));
+    ctx.fillStyle = color + "44"; ctx.fill();
+    ctx.lineWidth = 4 * (1 - p); ctx.stroke();
+    sparks(ctx, p, s.radius * 1.2, color, 9);
+    orb(ctx, 13 * (1 - p), color);
+    return;
+  }
   if (impact || s.type === "nova") {
-    const reach = s.delayedBlast?.radius ?? s.radius;
+    const reach = c.charge?.radius ?? s.delayedBlast?.radius ?? s.radius;
     const radius = reach * Math.sqrt(p);
     circle(ctx, 0, 0, radius);
     ctx.fillStyle = color + "42";
@@ -278,7 +314,7 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
       }
     }
     sparks(ctx, p, reach * 1.35, color, 30);
-    orb(ctx, Math.max(2, 32 * (1 - p)), color);
+    orb(ctx, Math.max(2, (c.charge?.orb ?? 32) * (1 - p)), color);
     return;
   }
   ctx.rotate(c.angle);
@@ -296,16 +332,22 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
     sparks(ctx, p, 38, color);
   } else if (s.type === "beam") {
     const half = s.radius * (1 - p * .8);
+    const offset = s.effect === "blizzard" ? 28 : 0;
+    ctx.translate(offset, 0);
+    const length = s.range - offset;
+    if (offset) orb(ctx, half, color);
     ctx.fillStyle = color + "55";
-    ctx.fillRect(0, -half * 1.55, s.range, 3.1 * half);
+    ctx.fillRect(0, -half * 1.55, length, 3.1 * half);
     ctx.fillStyle = color;
-    ctx.fillRect(0, -half, s.range, half * 2);
+    ctx.fillRect(0, -half, length, half * 2);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, -half * .45, s.range, half * .9);
+    ctx.fillRect(0, -half * .45, length, half * .9);
     for (let i = 0; i < 14; i++) {
-      const x = (i / 14 + p * .8) % 1 * s.range;
+      const x = (i / 14 + p * .8) % 1 * length;
       const side = i % 2 ? 1 : -1;
-      ctx.fillRect(pixel(x), side * (half + i % 4 * 4), 12, 3);
+      const y = side * (half + i % 4 * 4);
+      ctx.fillRect(pixel(x), y, 12, 3);
+      if (s.effect === "blizzard") ctx.fillRect(pixel(x) + 4, y - 4, 3, 11);
       if (s.effect === "cannon" && i % 3 === 0) {
         ctx.beginPath(); ctx.ellipse(x, 0, 9, half * 1.8, 0, 0, tau); ctx.lineWidth = 3; ctx.stroke();
       }
@@ -414,6 +456,23 @@ export function drawKickTrail(ctx: Context, c: Cast, time: number, x: number, y:
   ctx.restore();
 }
 
+// Keep the orb clear of the caster near the top wall and launch it from the same point.
+function gaiaOffset(c: Cast, size: number) {
+  const lift = 52 + size * .95;
+  const missing = Math.max(0, lift + size + 32 - c.y);
+  return { x: (c.x < ARENA_WIDTH / 2 ? 1 : -1) * missing, y: missing - lift };
+}
+
+function gaiaOrb(ctx: Context, size: number, color: string, time: number) {
+  orb(ctx, size, color);
+  ctx.strokeStyle = "#ffe077";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const a = time * .085 + i * tau / 3;
+    ctx.beginPath(); ctx.arc(0, 0, size * 1.16, a, a + 1.4); ctx.stroke();
+  }
+}
+
 export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: number, y: number) {
   ctx.save();
   ctx.translate(x, y - 28);
@@ -470,6 +529,17 @@ export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: 
       ctx.translate(0, 28 - height / 2);
       sparks(ctx, 1 - p * .8, height * .85, c.skill.color, 22);
       orb(ctx, 5 + 15 * (time - c.start) / (c.diveStart - c.start), c.skill.color);
+    } else if (c.charge) {
+      const size = c.charge.orb, offset = gaiaOffset(c, size);
+      ctx.translate(offset.x, offset.y);
+      for (let i = 0; i < 22; i++) {
+        const t = (time / 24 + i * .618) % 1;
+        const a = i * 2.4 + t * .48;
+        const d = size + 58 * (1 - t);
+        ctx.fillStyle = i % 3 ? "#ffb644" : "#fff6cd";
+        ctx.fillRect(pixel(Math.cos(a) * d), pixel(Math.sin(a) * d), 2 + t * 4, 2 + t * 4);
+      }
+      gaiaOrb(ctx, size, c.skill.color, time);
     } else if (c.skill.type === "chargedProjectile") {
       if (c.skill.effect === "gaia") ctx.translate(0, -45 - 9 * p);
       else ctx.translate(Math.cos(c.angle) * 35, Math.sin(c.angle) * 35);
@@ -493,8 +563,52 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
   for (const shot of m.winner ? [] : m.combat.shots) {
     const c = shot.cast, s = c.skill;
     const travel = Math.max(0, shot.travel - s.speed * (m.tick - time) / m.tickRate);
+    if (shot.missile) {
+      ctx.save();
+      const curve = shot.missile.curve;
+      if (curve) {
+        const { trail, previousAngle } = curve, prev = trail[trail.length - 1];
+        const back = m.tick - time;
+        const x = shot.x + (prev.x - shot.x) * back, y = shot.y + (prev.y - shot.y) * back;
+        ctx.translate(0, -24);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = s.color;
+        for (let i = 0; i < trail.length; i++) {
+          const next = trail[i + 1] ?? { x, y };
+          const strength = (i + 1) / trail.length;
+          ctx.globalAlpha = strength * .68;
+          ctx.lineWidth = strength * 5;
+          ctx.beginPath(); ctx.moveTo(trail[i].x, trail[i].y); ctx.lineTo(next.x, next.y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.translate(x, y);
+        const turn = shot.angle - previousAngle;
+        ctx.rotate(shot.angle - back * Math.atan2(Math.sin(turn), Math.cos(turn)));
+      } else {
+        const pos = along(shot, shot.angle, travel - shot.travel);
+        ctx.translate(pos.x, pos.y - 24);
+        ctx.rotate(shot.angle);
+        ctx.fillStyle = s.color + "7f"; ctx.fillRect(-29, -3, 21, 6);
+      }
+      ctx.fillStyle = "#fffadb"; ctx.fillRect(-20, -1, 12, 2);
+      ctx.fillStyle = "#102945"; ctx.fillRect(-9, -5, 16, 10);
+      ctx.fillStyle = "#c6ebff"; ctx.fillRect(-7, -3, 13, 6);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(-6, -3, 9, 2);
+      ctx.fillStyle = s.color; ctx.fillRect(-9, -6, 4, 12);
+      ctx.fillStyle = "#ff693e"; ctx.fillRect(4, -3, 4, 6); ctx.fillRect(8, -2, 3, 4);
+      ctx.restore();
+      continue;
+    }
     const pos = along(c, shot.angle, travel);
     const p = travel / (shot.length || 1);
+    if (c.charge) {
+      const offset = gaiaOffset(c, c.charge.orb);
+      ctx.save();
+      ctx.translate(pos.x + offset.x * (1 - p), pos.y - 28 + offset.y * (1 - p));
+      gaiaOrb(ctx, c.charge.orb, s.color, time);
+      ctx.restore();
+      continue;
+    }
     const height = s.type !== "chargedProjectile" ? 0 :
       (s.effect === "gaia" ? 54 * (1 - p) : 0) + Math.sin(Math.PI * p) * 44;
     ctx.save();
@@ -582,7 +696,8 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
       for (let i = -1; i <= 1; i++) ctx.fillRect(-15, i * 9, 38, 2);
     } else if (e.cast && (e.kind === "release" || e.kind === "impact")) {
       const s = e.cast.skill;
-      const duration = s.type === "breath" ? s.count * s.interval : s.type === "dash" ? s.range / s.speed : .34;
+      const duration = s.effect === "spin" ? s.recovery : s.type === "breath" ? s.count * s.interval
+        : s.type === "dash" ? s.range / s.speed : .34;
       if (age < duration && !s.effect?.endsWith("Kick") && !e.cast.cancelled && !(s.dive && e.kind === "release")) {
         burst(ctx, e.cast, age / duration, e.kind === "impact");
       }

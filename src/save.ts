@@ -1,4 +1,5 @@
 import { isLocalSpritePath, movementTactics, type GameConfig } from "./config.js";
+import { isArmor } from "./armor.js";
 import { evolutionRequirement, matchesJogress, thresholdForTargetDp } from "./evolution.js";
 import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, Snapshot } from "./world.js";
 
@@ -75,6 +76,22 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     throw new Error("无法识别存档");
   }
   const ids = new Set<number>();
+  const site = state.relic;
+  const { field } = config.settings;
+  if (state.nextRelicAt !== undefined && (!isCount(state.nextRelicAt) || site !== undefined)
+    || site !== undefined && (!site || !isArmor(site.armor) || ![site.x, site.y].every(Number.isFinite)
+      || site.x < field.left || site.x > field.right || site.y < field.top || site.y > field.bottom
+      || !isCount(site.work) || !Array.isArray(site.participants) || site.participants.length > site.work
+      || site.participants.some(id => !isCount(id) || id >= state.nextId)
+      || new Set(site.participants).size !== site.participants.length
+      || site.droppedAt !== undefined && (!isCount(site.droppedAt) || site.droppedAt > state.tick))) {
+    throw new Error("存档内的遗迹无效");
+  }
+  const stock = state.armorStock;
+  if (stock !== undefined && (!stock || typeof stock !== "object" || Array.isArray(stock)
+    || Object.entries(stock).some(([name, amount]) => !isArmor(name) || !isCount(amount)))) {
+    throw new Error("存档内的装甲收藏无效");
+  }
   const jogressParticipants = new Map<number, Creature>();
   for (const body of state.entities) {
     const form = config.forms.get(body.formId);
@@ -98,12 +115,21 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
       if (body.target !== null) {
         const target = config.forms.get(body.target.id);
         const jogress = body.target.jogress;
+        const armor = body.target.armor;
+        // Only already locked targets in an old save may leave an armor form.
+        const soloRoute = form.evolutions.includes(body.target.id) || form.legacyArmorTargets?.includes(body.target.id);
+        // A paid solo evolution in an older save has no armor prelude.
+        if (armor !== undefined && (!armor || jogress !== undefined || !isArmor(armor.name)
+          || target?.armor !== armor.name || !soloRoute
+          || !isCount(armor.startsAt) || !isCount(armor.wrapsAt) || armor.startsAt > state.tick
+          || armor.startsAt >= armor.wrapsAt || armor.wrapsAt >= body.target.completesAt
+          || body.target.completesAt <= state.tick)) throw new Error("存档内的装甲进化无效");
         const removedRoute = target?.removedEvolutionSources?.includes(form.id);
         // Older saves may already have paid for a direct route converted to a joint evolution.
-        const convertedRoute = form.dp !== null && target && target.stage > form.stage && legacyJointTargets.has(target.id)
-          && config.jogressEvolutions.some(recipe => recipe.target === target.id && !recipe.firstData);
+        const convertedRoute = !form.armor && form.dp !== null && target && target.stage > form.stage && legacyJointTargets.has(target.id)
+          && config.jogressEvolutions.some(recipe => recipe.target === target.id);
         if (!target || !isCount(body.target.completesAt) || (jogress === undefined
-          ? !form.evolutions.includes(target.id) && !convertedRoute && !removedRoute
+          ? !soloRoute && !convertedRoute && !removedRoute
           : !jogress || form.dp === null || !isCount(jogress.partnerId) || jogress.partnerId === body.id
             || !isCount(jogress.startsAt) || jogress.startsAt >= body.target.completesAt
             || (jogress.startsAt > state.tick && jogress.startsAt !== body.nextTurn)
@@ -138,9 +164,13 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     const { id, completesAt, jogress } = body.target!;
     const partner = jogressParticipants.get(jogress!.partnerId);
     const other = partner?.target;
+    // Before armor became terminal these pairs had no data condition.
+    const oldPartner = id === "Dinobeemon" ? "Shadramon" : id === "Paildramon" ? "Stingmon" : undefined;
+    const legacyPair = oldPartner && ((body.formId === oldPartner && partner?.formId === "XV-mon")
+      || (body.formId === "XV-mon" && partner?.formId === oldPartner));
     if (other?.jogress?.partnerId !== body.id || other.id !== id || other.completesAt !== completesAt
-      || other.jogress.startsAt !== jogress!.startsAt || !config.jogressEvolutions.some(recipe =>
-        recipe.target === id && matchesJogress(recipe, body, partner!))) {
+      || other.jogress.startsAt !== jogress!.startsAt || (!legacyPair && !config.jogressEvolutions.some(recipe =>
+        recipe.target === id && matchesJogress(recipe, body, partner!)))) {
       throw new Error("存档内的联展搭档无效");
     }
   }

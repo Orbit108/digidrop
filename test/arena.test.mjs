@@ -9,7 +9,7 @@ import { arenaPosition, hazardPhase, pickArenaFighter } from "../dist/js/arena-v
 import { dragonFlight } from "../dist/js/arena-effects.js";
 import { arenaShowcaseChoices } from "../dist/js/arena-ui.js";
 import { withArenaSkills } from "../dist/js/arena-skills.js";
-import { damageMultiplier, inArea, skillProgress } from "../dist/js/arena-combat.js";
+import { damageMultiplier, inArea, independentRemaining, shieldState, skillProgress } from "../dist/js/arena-combat.js";
 import { SimulationClock } from "../dist/js/simulation-clock.js";
 
 const [settings, catalog, types, effects] = await Promise.all(["game", "catalog", "arenaSkillTypes", "arenaSkillEffects"].map(async file =>
@@ -53,8 +53,8 @@ test("数码危机跟随对局缩圈时机，按配置依次点亮三角，重�
   assert.throws(() => configure(game), /presentation/);
 });
 
-function duel(n = 2) {
-  const match = new ArenaMatch(config, prepareArenaBattle(config, [first, second], 0));
+function duel(n = 2, firstSeat = first) {
+  const match = new ArenaMatch(config, prepareArenaBattle(config, [firstSeat, second], 0));
   match.fighters.forEach((f, i) => {
     f.x = 300 + i * 60; f.y = 273; f.data = i < n ? 4000 : 0;
     f.cooldownUntil = f.dodgeReady = 999;
@@ -299,7 +299,10 @@ test("龙激冲腾空 1.5 秒，圈内受四段伤害，落地才灼烧、打断
     assert.equal(f.stunUntil, cast.release + m.tickRate);
     f.recoverUntil = 0;
   }
-  while (m.tick < b.stunUntil - 1) m.step();
+  while (m.tick < b.stunUntil - 1) {
+    m.step();
+    assert.equal(skillProgress(b, m.tick, m.tickRate), .5);
+  }
   assert.deepEqual([b.x, c.x], [640, 550]);
   m.step();
   assert.ok(b.x !== 640 || b.y !== 273);
@@ -515,6 +518,309 @@ test("龙激冲按每只选手入场时的体型扩大预警和实际伤害范�
   assert.equal(dragonRush.radius, 60);
 });
 
+const [gaia, tornado] = config.arenaSkills.get("War Greymon");
+
+function chargingGaia(gap = 250, data = 4000) {
+  const m = duel(2, { ...first, data: 4000 }), [a, b] = m.fighters;
+  a.data = data;
+  b.x = a.x + gap;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  m.combat.start(a, b, gaia);
+  return { m, a, b, cast: a.cast };
+}
+
+test("普通战斗暴龙兽的勇气之盾不占主动技能，黑暗盖亚之力仍为固定蓄力", () => {
+  assert.equal(tornado.name, "战斗龙卷风");
+  assert.equal(tornado.effect, "tornado");
+  assert.equal(config.forms.get("War Greymon").arenaPassive.name, "勇气之盾");
+  assert.deepEqual(config.arenaSkills.get("War Greymon"), [gaia, tornado]);
+  const [dark] = config.arenaSkills.get("Black War Greymon");
+  assert.equal(config.forms.get("Black War Greymon").arenaPassive, undefined);
+  assert.equal(dark.variableCharge, undefined);
+  assert.equal(dark.windup, 1.2);
+  assert.equal(dark.radius, 105);
+});
+
+test("盖亚之力安全时蓄满 5 秒，敌人中途靠近时提前释放，最少蓄力 1 秒", () => {
+  for (const seconds of [1, 3, 5]) {
+    const { m, a, b, cast } = chargingGaia(seconds === 1 ? 60 : 250);
+    const release = m.ticks(seconds);
+    while (m.tick < release - 1) m.step();
+    assert.equal(a.cast, cast);
+    if (seconds === 3) b.x = a.x + 60;
+    m.step();
+    assert.equal(a.cast, undefined);
+    assert.equal(cast.release, release);
+    assert.equal(cast.end, release);
+    assert.equal(a.cooldownUntil, release + m.ticks(gaia.cooldown));
+    assert.equal(a.recoverUntil, release + m.ticks(gaia.recovery));
+    assert.equal(cast.charge.radius, 105 + 30 * (seconds - 1));
+    assert.equal(cast.charge.orb, 26 + 9 * (seconds - 1));
+    assert.equal(m.combat.shots[0].cast, cast);
+    assert.equal(gaia.radius, 105);
+  }
+});
+
+test("盖亚之力按实际蓄力进度线性增伤，勇气之盾加速后也能打出满蓄力伤害", () => {
+  for (const [ticks, data, base] of [[30, 4000, 1250], [90, 4000, 1875], [150, 4000, 2500], [100, 2000, 2500]]) {
+    const { m, a, b, cast } = chargingGaia(250, data);
+    while (m.tick < ticks - 1) m.step();
+    a.hitTick = m.tick;
+    m.step();
+    assert.equal(cast.release, ticks);
+    assert.equal(cast.charge.damage, base);
+    assert.equal(gaia.damage, 1250);
+    m.random = () => .5;
+    const expected = Math.round(base * gaia.power * damageMultiplier(m, a, b, .5));
+    while (m.combat.shots.length) m.step();
+    assert.equal(4000 - b.data, expected);
+  }
+});
+
+test("盖亚之力在扩大的范围覆盖第二个敌人时出手，爆炸保留发射时的半径", () => {
+  const { m, b, cast } = chargingGaia();
+  const [, , edge, outside] = m.fighters;
+  edge.data = outside.data = 4000;
+  edge.x = b.x + 165 + settings.movement.bodyRadius;
+  outside.x = b.x + 255;
+  while (m.tick < m.ticks(3) - 1) m.step();
+  assert.ok(!inArea(cast, edge, settings.movement.bodyRadius));
+  m.step();
+  assert.equal(cast.release, m.ticks(3));
+  assert.ok(inArea(cast, edge, settings.movement.bodyRadius));
+  while (m.combat.shots.length) m.step();
+  assert.equal(cast.charge.radius, 165);
+  assert.ok(b.data < 4000 && edge.data < 4000);
+  assert.equal(outside.data, 4000);
+});
+
+test("盖亚之力判断正在接近的飞行弹，提前出手时尚未受伤，背向飞弹不触发", () => {
+  for (const approaching of [true, false]) {
+    const { m, a, b, cast } = chargingGaia(280);
+    while (m.tick < 20) m.step();
+    m.combat.start(b, a, { ...sample("projectile"), windup: .1, speed: 180, range: 320 });
+    if (!approaching) b.cast.angle = 0;
+    while (m.tick < m.ticks(2)) m.step();
+    assert.equal(a.data, 4000);
+    assert.equal(!a.cast, approaching);
+    if (approaching) assert.ok(cast.release > m.tickRate && cast.release < m.tick);
+  }
+});
+
+test("盖亚之力察觉敌方前摇后提前出手，未满足最低蓄力就被打断则不发射", () => {
+  const { m, a, b, cast } = chargingGaia();
+  while (m.tick < m.ticks(2)) m.step();
+  m.combat.start(b, a, { ...sample("beam"), windup: 1 });
+  while (a.cast) m.step();
+  assert.equal(b.cast.release - cast.release, m.ticks(.5));
+  assert.equal(a.data, 4000);
+
+  const early = chargingGaia();
+  early.m.combat.start(early.b, early.a, { ...sample("beam"), windup: .3, interrupt: true });
+  while (early.m.tick < early.m.tickRate) early.m.step();
+  assert.ok(early.cast.cancelled);
+  assert.equal(early.m.combat.shots.length, 0);
+  assert.ok(!early.m.combat.events.some(e => e.kind === "release" && e.cast === early.cast));
+});
+
+test("勇气之盾按自身开局资料判断，恰好一半时减伤和加速同时生效，灼烧逐跳判断", () => {
+  const half = 2000;
+  const loss = (hp, initialData = 4000) => {
+    const m = duel(2, { ...first, data: initialData }), [a, b] = m.fighters;
+    a.data = hp; a.recoverUntil = 999;
+    m.combat.start(b, a, { ...sample("strike"), damage: 500 });
+    while (b.cast) m.step();
+    return hp - a.data;
+  };
+  const base = loss(half - 1);
+  assert.equal(loss(half + 1), Math.round(base * .8));
+  assert.equal(loss(half), Math.round(base * .8));
+  assert.equal(loss(half, 5000), base);
+  const m = duel(2, { ...first, data: 4000 }), [a, b] = m.fighters;
+  a.data = half;
+  assert.deepEqual(shieldState(a), { guard: true, haste: true });
+  a.burn = { next: 1, end: 1 + m.tickRate, source: b.slot, damage: 100 };
+  m.step();
+  assert.equal(a.data, half - 80);
+  while (a.burn) m.step();
+  assert.equal(a.data, half - 180);
+  const [odd] = duel().fighters;
+  assert.equal(odd.initialData, 4001);
+  odd.data = 2000;
+  assert.deepEqual(shieldState(odd), { guard: false, haste: true });
+  odd.data = 2001;
+  assert.deepEqual(shieldState(odd), { guard: true, haste: false });
+});
+
+test("勇气之盾低血量时以 1.5 倍速度汇聚，蓄力中失血或回血只影响后续进度", () => {
+  const half = 2000;
+  const { m, a, cast } = chargingGaia(250, half + 1);
+  while (m.tick < 30) m.step();
+  assert.equal(cast.charge.filled, 30);
+  a.data = half;
+  while (m.tick < 50) m.step();
+  assert.equal(cast.charge.filled, 60);
+  a.data = half + 1;
+  while (a.cast) m.step();
+  assert.equal(cast.release, 140);
+  assert.equal(cast.charge.radius, 225);
+  assert.equal(a.cooldownUntil, 140 + m.ticks(gaia.cooldown));
+  const low = chargingGaia(250, half - 1);
+  while (low.a.cast) low.m.step();
+  assert.equal(low.cast.release, 100);
+  assert.equal(low.cast.charge.orb, 62);
+});
+
+const [iceBeam, tomahawk, barrage] = config.arenaSkills.get("Metal Garurumon");
+
+test("钢铁加鲁鲁兽的冰束只冰冻前方直线上的敌人 1 秒，黑色形态沿用原招式", () => {
+  const black = config.arenaSkills.get("Metal Garurumon (Black)");
+  assert.deepEqual(black.map(s => s.type), ["breath", "chargedProjectile", "volley"]);
+  assert.ok(black.every(s => !s.freezeSeconds && !s.missiles && s.element === "ice"));
+  const m = duel(5), [behind, wolf, near, far, side] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  side.y += 80;
+  m.combat.start(wolf, near, iceBeam);
+  while (wolf.cast) m.step();
+  for (const v of [near, far]) {
+    assert.ok(v.data < 4000);
+    assert.equal(v.frozenUntil, m.tick + m.tickRate);
+    assert.equal(v.slowUntil, 0);
+  }
+  for (const v of [behind, side]) assert.equal(v.data, 4000);
+});
+
+test("加鲁鲁战斧原地旋转，前后及侧面的敌人各受一次通常伤害", () => {
+  const m = duel(5), [behind, wolf, front, side, outside] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  side.x = wolf.x; side.y += 90;
+  assert.equal(tomahawk.element, "neutral");
+  assert.equal(tomahawk.status, undefined);
+  m.combat.start(wolf, front, tomahawk);
+  while (m.tick < wolf.recoverUntil - 1) m.step();
+  assert.deepEqual([wolf.x, wolf.y], [360, 273]);
+  assert.deepEqual(m.combat.events.filter(e => e.kind === "damage").map(e => e.slot).sort(),
+    [behind.slot, front.slot, side.slot]);
+  assert.equal(outside.data, 4000);
+});
+
+test("慈悲交错冷库从身体上下各发射五枚，按距离轮流锁定，每人最多三枚", () => {
+  for (const [count, expected] of [[1, [3]], [2, [3, 3]], [3, [3, 3, 3]], [4, [3, 3, 2, 2]]]) {
+    const m = duel(count + 1), [a, wolf, ...others] = m.fighters;
+    for (const f of m.fighters) f.recoverUntil = 999;
+    m.combat.start(wolf, a, barrage);
+    while (wolf.cast) m.step();
+    const shots = m.combat.shots;
+    assert.equal(shots.length, 10);
+    for (const side of [-1, 1]) {
+      const row = shots.filter(s => (s.y - wolf.y) * side > 0);
+      assert.equal(row.length, 5);
+      assert.equal(new Set(row.map(s => s.x)).size, 5);
+      assert.ok(row.every(s => Math.sin(s.angle) * side > 0));
+    }
+    assert.deepEqual([a, ...others].slice(0, count).map(v =>
+      shots.filter(({ missile }) => missile.curve && missile.aim.x === v.x && missile.aim.y === v.y).length), expected);
+    assert.equal(shots.filter(s => !s.missile.curve).length, Math.max(0, 10 - 3 * count));
+  }
+});
+
+test("定点飞弹沿上下两侧的弧线逐渐转向，贴身和远距离都不会突然折返", () => {
+  for (const range of [60, 240]) {
+    const m = duel(), [target, wolf] = m.fighters;
+    target.recoverUntil = 999;
+    target.x = wolf.x + range;
+    m.combat.start(wolf, target, barrage);
+    while (wolf.cast) m.step();
+    const tracks = m.combat.shots.filter(s => s.missile.curve)
+      .map(s => ({ s, side: Math.sign(s.y - wolf.y), heading: s.angle, turns: 0 }));
+    assert.deepEqual(new Set(tracks.map(t => t.side)), new Set([-1, 1]));
+    for (let tick = 1; tick <= m.tickRate * 2 && m.combat.shots.length; tick++) {
+      if (tick > 4) target.y += 1;
+      m.step();
+      for (const track of tracks) {
+        const { s, side, heading } = track;
+        if (!m.combat.shots.includes(s)) continue;
+        if (tick <= 2) assert.ok(side * (s.y - wolf.y) > 19);
+        const turn = Math.acos(Math.cos(s.angle - heading));
+        assert.ok(turn < Math.PI / 5);
+        if (turn > .02) track.turns++;
+        track.heading = s.angle;
+      }
+    }
+    assert.ok(tracks.every(t => t.turns >= 4));
+    assert.equal(m.combat.shots.length, 0);
+    assert.equal(m.combat.events.filter(e => e.kind === "impact" && e.x === target.x).length, 3);
+  }
+});
+
+test("飞弹在前摇结束发射时锁定坐标，敌人移开可躲避，后来进入爆炸范围的敌人承受溅射", () => {
+  const m = duel(4), [a, wolf, b, bystander] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  a.x = 490; b.x = 540; bystander.x = 740;
+  m.combat.start(wolf, a, barrage);
+  while (m.tick < wolf.cast.release - 1) m.step();
+  a.x = 590; b.x = 640;
+  m.step();
+  for (let i = 0; i < 6; i++) m.step();
+  a.y = b.y = 365;
+  bystander.x = 615;
+  for (let i = 0; i < m.tickRate && m.combat.shots.length; i++) m.step();
+  const impacts = m.combat.events.filter(e => e.kind === "impact");
+  assert.equal(impacts.length, 10);
+  for (const v of [a, b]) {
+    assert.equal(impacts.filter(e => e.x === v.x && e.y === 273).length, 3);
+    assert.equal(v.data, 4000);
+  }
+  assert.equal(m.combat.events.filter(e => e.kind === "damage" && e.slot === bystander.slot).length, 6);
+  assert.ok(!m.combat.events.some(e => e.kind === "damage" && e.slot === wolf.slot));
+});
+
+test("敌人升空后，飞弹仍在发射时的落点爆炸，不重新分配", () => {
+  const m = duel(3), [a, wolf, b] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  a.x = 610; b.x = 160;
+  m.combat.start(a, b, dragonRush);
+  m.combat.start(wolf, a, barrage);
+  while (wolf.cast) m.step();
+  assert.equal(m.combat.shots.filter(s => s.missile.aim.x === a.x).length, 3);
+  while (m.tick < a.cast.diveStart) m.step();
+  for (let i = 0; i < m.tickRate && m.combat.shots.length; i++) m.step();
+  const impacts = m.combat.events.filter(e => e.kind === "impact" && e.cast === wolf.lastCast);
+  assert.equal(impacts.filter(e => e.x === 610 && e.y === 273).length, 3);
+  assert.equal(impacts.filter(e => e.x === b.x && e.y === b.y).length, 3);
+  assert.equal(a.data, 4000);
+});
+
+test("前摇结束时无目标，十枚飞弹沿直线向四周散射，穿过敌人后只在终点爆炸", () => {
+  const m = duel(3), [a, wolf, b] = m.fighters;
+  for (const f of m.fighters) f.recoverUntil = 999;
+  m.combat.start(wolf, a, barrage);
+  a.x = 720; b.x = 780;
+  while (wolf.cast) m.step();
+  const shots = m.combat.shots;
+  assert.equal(shots.length, 10);
+  const step = barrage.speed / m.tickRate, length = barrage.missiles.freeDistance;
+  const endpoints = shots.map(({ x, y, angle, missile }, i) => {
+    assert.equal(missile.curve, undefined);
+    if (i) assert.ok(Math.abs(angle - shots[i - 1].angle - Math.PI * 2 / 10) < 1e-8);
+    return [x + (length - step) * Math.cos(angle), y + (length - step) * Math.sin(angle)];
+  });
+  const right = shots.findIndex(s => Math.cos(s.angle) > .9);
+  [b.x, b.y] = endpoints[right];
+  a.x = b.x - 100 * Math.cos(shots[right].angle);
+  a.y = b.y - 100 * Math.sin(shots[right].angle);
+  while (m.tick < wolf.lastCast.release + Math.ceil(length / step) - 2) m.step();
+  assert.equal(a.data, 4000);
+  assert.equal(b.data, 4000);
+  m.step();
+  assert.equal(shots.length, 0);
+  const impacts = m.combat.events.filter(e => e.kind === "impact");
+  assert.equal(impacts.length, 10);
+  for (const [x, y] of endpoints) assert.ok(impacts.some(e => Math.hypot(e.x - x, e.y - y) < .001));
+  assert.equal(a.data, 4000);
+  assert.ok(b.data < 4000);
+});
+
 const [cannon, sword] = config.arenaSkills.get("Omegamon");
 
 test("普通奥米加兽两招共享冷却为零，各自独立冷却 5 秒，兹瓦特的同名技能保持原样", () => {
@@ -622,6 +928,38 @@ test("暴龙剑只命中前方突进路径每人一次，逐人按命中瞬间�
 });
 
 const justiceKick = arm => config.arenaSkills.get("Justimon: " + arm + " Arm").find(s => s.name === "正义飞踢");
+
+test("眩晕暂停共享和独立冷却，连续眩晕只延长重叠以外的时间，已就绪技能不受影响", () => {
+  const m = duel(), [a, b] = m.fighters;
+  a.recoverUntil = b.recoverUntil = 999;
+  const skill = { ...sample("strike"), cooldown: 5, independentCooldown: 2 };
+  m.combat.start(b, a, skill);
+  while (b.cast) m.step();
+  m.step();
+  const shared = b.cooldownUntil, independent = b.skillCooldowns.get(skill);
+  const progress = skillProgress(b, m.tick, m.tickRate), remaining = independent - m.tick;
+  b.skillCooldowns.set(sword, m.tick - 1);
+  const impact = { slot: a.slot, skill: justiceKick("Accel") };
+  const start = m.tick;
+  m.combat.collide(impact, b);
+  while (m.tick < b.stunUntil) {
+    m.step();
+    if (m.tick === start + m.ticks(.5)) m.combat.collide(impact, b);
+    assert.equal(skillProgress(b, m.tick, m.tickRate), progress);
+    assert.equal(independentRemaining(b, skill, m.tick), remaining);
+    assert.ok(!m.combat.onIndependentCooldown(b, sword));
+  }
+  assert.equal(m.tick, start + m.ticks(1.5));
+  assert.equal(b.cooldownUntil, shared + m.ticks(1.5));
+  assert.equal(b.skillCooldowns.get(skill), independent + m.ticks(1.5));
+  m.step();
+  assert.ok(skillProgress(b, m.tick, m.tickRate) > progress);
+  assert.equal(independentRemaining(b, skill, m.tick), remaining - 1);
+  while (m.tick < independent + m.ticks(1.5) - 1) m.step();
+  assert.ok(m.combat.onIndependentCooldown(b, skill));
+  m.step();
+  assert.ok(!m.combat.onIndependentCooldown(b, skill));
+});
 
 test("加速武装使用青色箭头并击退，电击武装使用黄色电弧并穿透打断", () => {
   const accel = justiceKick("Accel"), blitz = justiceKick("Blitz");
@@ -831,7 +1169,7 @@ test("加速武装飞踢伤害与撞击分开结算，撞墙只伤自己，撞�
     assert.deepEqual(damage().map(e => e.slot), [b.slot]);
     const afterKick = b.data;
     while (b.push) m.step();
-    assert.equal(b.cooldownUntil, 999);
+    assert.equal(b.cooldownUntil, 999 + (obstacle === "none" ? 0 : m.tickRate));
     const impacts = damage().filter(e => e.collision);
     assert.deepEqual(impacts.map(e => e.slot), obstacle === "none" ? [] : obstacle === "wall" ? [b.slot] : [b.slot, c.slot]);
     assert.ok(impacts.every(e => e.source === a.slot && e.amount > 0 && e.tick === m.tick));
@@ -956,6 +1294,59 @@ function dodgeDuel() {
   m.fighters[1].vx = 3;
   return m;
 }
+
+test("战斗龙卷风从释放起 5 秒内将自身闪避冷却缩短至 0.5 秒，以闪避开始时刻为准", () => {
+  for (const offset of [-1, 0]) {
+    const m = dodgeDuel(), [a, b] = m.fighters;
+    a.dodgeReady = m.ticks(3);
+    b.dodgeReady = b.recoverUntil = 999;
+    m.combat.start(a, b, tornado);
+    const { release } = a.cast;
+    while (m.tick < release - 1) m.step();
+    assert.equal(a.dodgeBoost, undefined);
+    assert.equal(a.dodgeReady, m.ticks(3));
+    m.step();
+    const until = release + m.ticks(5);
+    assert.equal(a.dodgeBoost.until, until);
+    assert.equal(a.dodgeReady, release + m.ticks(.5));
+    assert.equal(b.dodgeBoost, undefined);
+    const attackTick = until + offset - m.ticks(.2);
+    a.cooldownUntil = 999;
+    while (m.tick < attackTick) m.step();
+    b.x = a.x + 60; b.y = a.y;
+    m.combat.start(b, a, sample("beam"));
+    assert.equal(a.dodge.start, until + offset);
+    assert.equal(a.dodgeReady, a.dodge.start + m.ticks(offset < 0 ? .5 : settings.arena.dodgeCooldown));
+  }
+});
+
+test("战斗龙卷风释放后 5 秒内仅自身必定响应可闪避的攻击，期满恢复默认概率", () => {
+  for (const [offset, roll, expected] of [[-1, .999999, true], [0, .35, false], [0, .349, true]]) {
+    const m = duel(3), [a, b, c] = m.fighters;
+    b.recoverUntil = c.recoverUntil = 999;
+    m.combat.start(a, b, tornado);
+    const attackTick = a.cast.release + m.ticks(5) + offset;
+    a.cooldownUntil = 999;
+    while (m.tick < attackTick) m.step();
+    a.x = 360; b.x = 300; c.x = 420;
+    a.y = b.y = c.y = 270;
+    c.recoverUntil = c.dodgeReady = 0;
+    m.random = () => roll;
+    m.combat.start(b, a, sample("beam"));
+    assert.equal(Boolean(a.dodge), expected);
+    assert.equal(Boolean(c.dodge), roll < settings.arena.dodgeChance);
+  }
+});
+
+test("战斗龙卷风前摇被打断不缩短闪避冷却", () => {
+  const m = duel(), [a, b] = m.fighters;
+  m.combat.start(a, b, tornado);
+  m.combat.start(b, a, { ...sample("beam"), windup: .1, interrupt: true });
+  while (a.cast) m.step();
+  assert.ok(a.lastCast.cancelled);
+  assert.equal(a.dodgeBoost, undefined);
+  assert.equal(a.dodgeReady, 999);
+});
 
 test("闪避后不会在落点攻击或蓄力弹爆炸前折返危险区", () => {
   for (const type of ["targetArea", "chargedProjectile"]) {
@@ -1115,7 +1506,7 @@ test("艾可萨兽按展示栏资料固定体型，对战码、比赛码和场�
 
 test("展示栏可连续报名同阶个体，移除后可重选，满员后停止报名", () => {
   const world = new World(config, 13);
-  const ids = ["Magnamon", "Nidhoggmon", "Magnamon", ...Array(6).fill(first.formId), "Examon"].map(formId => {
+  const ids = ["Magnamon", "Fladramon", "Magnamon", ...Array(6).fill("Rapidmon (Armor)"), "Examon"].map(formId => {
     const fighter = world.addDigimon(formId, 5000);
     assert.ok(world.retire(fighter.id));
     return fighter.id;
@@ -1132,7 +1523,7 @@ test("展示栏可连续报名同阶个体，移除后可重选，满员后停�
   assert.deepEqual(choices(), []);
   players.splice(1, 1);
   assert.deepEqual(choices(), [ids[1], ids[8]]);
-  players.splice(0, players.length, { entry: first });
+  players.splice(0, players.length, { entry: arenaEntry(config, "Metal Greymon", 0, 5000) });
   assert.deepEqual(choices(), ids.slice(0, -1));
   players.pop();
   assert.deepEqual(choices(), ids);

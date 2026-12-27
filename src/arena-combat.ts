@@ -11,9 +11,15 @@ export interface Cast extends Position {
   dashReach?: number;
   diveStart?: number;
   backstep?: number;
+  charge?: { minimum: number; maximum: number; filled: number; radius: number; orb: number; damage: number };
 }
 export interface Projectile extends Position {
   cast: Cast; angle: number; travel: number; length: number;
+  missile?: { readonly aim: Readonly<Position>; curve?: MissileCurve };
+}
+interface MissileCurve {
+  first: Position; second: Position;
+  trail: Position[]; previousAngle: number;
 }
 export interface CombatEvent extends Position {
   tick: number; kind: "damage" | "gain" | "out" | "impact" | "release" | "evade" | "interrupt" | "stun" | "refund" | "chargeLoss" | "pulse";
@@ -28,11 +34,66 @@ export function along(origin: Position, angle: number, length: number): Position
   return { x: coordinate(origin.x + Math.cos(angle) * length), y: coordinate(origin.y + Math.sin(angle) * length) };
 }
 export const destination = (c: Cast) => along(c, c.angle, c.distance);
+export function shieldState(f: ArenaFighter) {
+  const passive = f.form.arenaPassive;
+  if (!passive) return;
+  const threshold = f.initialData * passive.threshold;
+  return { guard: f.data >= threshold, haste: f.data <= threshold };
+}
+
+export function incomingDamageScale(f: ArenaFighter) {
+  return shieldState(f)?.guard ? 1 - f.form.arenaPassive!.damageReduction : 1;
+}
+
+function chargeSpeed(f: ArenaFighter) {
+  return shieldState(f)?.haste ? f.form.arenaPassive!.chargeSpeed : 1;
+}
+
 export function airborne(f: ArenaFighter, tick: number) {
   const c = f.cast;
   return c?.diveStart !== undefined && tick >= c.diveStart && tick < c.release;
 }
 const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
+
+function lerpPoint(a: Position, b: Position, t: number): Position {
+  return { x: coordinate(a.x + (b.x - a.x) * t), y: coordinate(a.y + (b.y - a.y) * t) };
+}
+
+function missileCurve(port: Position, angle: number, aim: Position): MissileCurve {
+  const d = distance(port, aim), delta = direction(port, aim) - angle;
+  const reverse = Math.max(0, -Math.cos(delta)), side = Math.sin(delta);
+  const reach = Math.min(clamp(44 + d * .32, 64, 88), d * (.42 + .45 * Math.abs(side)) + 56 * reverse);
+  const first = along(port, angle, reach);
+  const arch = along(lerpPoint(port, aim, .48), angle, reach * .82);
+  // Leave room for a U-turn even when the target is directly behind the launch port.
+  const bend = Math.sqrt(reverse) * reach * 1.35;
+  const second = along(arch, angle + (side < 0 ? -1 : 1) * Math.PI / 2, bend);
+  return { first, second, trail: [], previousAngle: angle };
+}
+
+function advanceCurve(shot: Projectile, curve: MissileCurve, aim: Position, step: number) {
+  const { first, second, trail } = curve;
+  // Estimate arc length once from the chord and control polygon. Give close turns at least 0.4 s.
+  if (!shot.travel) {
+    const polygon = distance(shot, first) + distance(first, second) + distance(second, aim);
+    shot.length = Math.max(shot.cast.skill.speed * .4, (distance(shot, aim) + polygon) / 2);
+  }
+  const remaining = shot.length - shot.travel;
+  if (remaining <= step) return true;
+  // Split the cubic at this tick and keep the remaining segment.
+  const t = step / remaining;
+  const a = lerpPoint(shot, first, t), b = lerpPoint(first, second, t);
+  curve.second = lerpPoint(second, aim, t);
+  curve.first = lerpPoint(b, curve.second, t);
+  const next = lerpPoint(lerpPoint(a, b, t), curve.first, t);
+  trail.push({ x: shot.x, y: shot.y });
+  if (trail.length > 6) trail.shift();
+  curve.previousAngle = shot.angle;
+  shot.angle = direction(next, curve.first);
+  shot.travel += step;
+  Object.assign(shot, next);
+  return false;
+}
 
 // Entry point of the first body touched by a moving circle, even between ticks.
 export function firstContact(from: Position, angle: number, length: number, radius: number,
@@ -55,6 +116,10 @@ function sharedTicks(skill: ArenaSkill, tickRate: number) {
   return skill.cooldown === 0 ? 0 : Math.max(1, Math.round(skill.cooldown * tickRate));
 }
 
+export function independentRemaining(f: ArenaFighter, skill: ArenaSkill, time: number) {
+  return Math.max(0, (f.skillCooldowns?.get(skill) ?? 0) - Math.max(time, f.stunUntil));
+}
+
 export function skillProgress(f: ArenaFighter, time: number, tickRate: number) {
   const c = f.lastCast;
   if (time >= f.cooldownUntil) return 1;
@@ -68,11 +133,12 @@ export function skillProgress(f: ArenaFighter, time: number, tickRate: number) {
   return Math.max(0, (time - c.start) / (c.release + duration - c.start));
 }
 
-// Both the warning and the released attack refer to a locked point/direction.
+// For missiles this is the acquisition area. Each explosion has its own center.
 export function inArea(c: Cast, p: Position, body: number) {
   const { skill: s, angle } = c;
-  if (s.type === "targetArea" || s.type === "chargedProjectile") return distance(destination(c), p) <= s.radius + body;
+  if (s.type === "targetArea" || s.type === "chargedProjectile") return distance(destination(c), p) <= (c.charge?.radius ?? s.radius) + body;
   const d = distance(c, p);
+  if (s.missiles) return d <= s.range;
   if (s.type === "nova") return d <= s.radius + body;
   if (s.delayedBlast) {
     // Check the end corners of the forward rectangle against the target's body.
@@ -120,20 +186,27 @@ export class ArenaCombat {
   }
 
   onIndependentCooldown(f: ArenaFighter, skill: ArenaSkill) {
-    return (f.skillCooldowns?.get(skill) ?? 0) > this.match.tick;
+    return independentRemaining(f, skill, this.match.tick) > 0;
   }
 
   start(f: ArenaFighter, target: ArenaFighter, skill: ArenaSkill) {
     if (this.onIndependentCooldown(f, skill)) return;
     const m = this.match;
     const angle = direction(f, target);
-    const charged = m.tick + m.ticks(skill.windup);
+    const { arena, movement } = m.config.settings;
+    const variable = skill.variableCharge;
+    // Release is an upper bound until the fighter commits to firing.
+    const maximum = m.ticks(variable?.maxSeconds ?? skill.windup);
+    const charged = m.tick + (variable ? Math.ceil(maximum / chargeSpeed(f)) : maximum);
     const release = charged + (skill.dive ? (skill.dive.pulses + 1) * m.ticks(skill.dive.interval) : 0);
     const backstep = skill.backstep ? Math.min(skill.backstep, m.distanceToWall(f, angle + Math.PI)) : 0;
     const end = release + (skill.type === "dash" ? m.ticks((skill.range + backstep) / skill.speed)
-      : (skill.count - 1) * m.ticks(skill.interval));
+      : skill.interval ? (skill.count - 1) * m.ticks(skill.interval) : 0);
     const c: Cast = { x: f.x, y: f.y, angle, slot: f.slot, skill, start: m.tick, release, end, struck: [],
       distance: Math.min(distance(f, target), skill.range) };
+    if (variable) {
+      c.charge = { minimum: m.ticks(skill.windup), maximum, filled: 0, radius: skill.radius, orb: 6, damage: skill.damage };
+    }
     if (skill.dive) c.diveStart = charged;
     if (skill.pierceBodies) c.dashReach = c.distance + skill.pierceBodies * 2 * m.config.settings.movement.bodyRadius;
     if (backstep) c.backstep = backstep;
@@ -145,20 +218,23 @@ export class ArenaCombat {
     f.facing = Math.cos(angle) < 0 ? -1 : 1;
     f.vx = f.vy = 0;
     if (skill.cue === "charge") this.sounds.add(skill.cue);
-    const { arena, movement } = m.config.settings;
     for (const victim of m.fighters) {
       if (!victim.data || victim === f || victim.cast || victim.dodge || victim.dodgeReady > m.tick || victim.recoverUntil > m.tick
         || victim.stunUntil > m.tick || victim.frozenUntil > m.tick || victim.push?.collision
-        || !inArea(c, victim, movement.bodyRadius) || m.random() >= arena.dodgeChance) continue;
+        || !inArea(c, victim, movement.bodyRadius)) continue;
+      const boost = victim.dodgeBoost;
+      const chance = boost && m.tick < boost.until ? boost.chance : arena.dodgeChance;
+      if (m.random() >= chance) continue;
       const delay = m.spawnDelay(arena.reactionSeconds);
-      const arrival = release + (skill.speed ? m.ticks((c.distance + backstep) / skill.speed) : 0);
+      const arrival = release + (skill.speed && !skill.missiles ? m.ticks((c.distance + backstep) / skill.speed) : 0);
       if (m.tick + delay >= arrival) continue;
-      const radial = skill.type === "nova" || skill.type === "targetArea" || skill.type === "chargedProjectile";
-      const origin = skill.type === "nova" ? c : destination(c);
+      const origin = skill.type === "nova" || skill.missiles ? c
+        : skill.type === "targetArea" || skill.type === "chargedProjectile" ? destination(c) : undefined;
       const side = Math.sin(direction(c, victim) - angle);
-      const escape = radial ? direction(origin, victim) : angle + (side > 0 ? 1 : -1) * Math.PI / 2;
+      const escape = origin ? direction(origin, victim) : angle + (side > 0 ? 1 : -1) * Math.PI / 2;
       victim.dodge = { start: m.tick + delay, end: m.tick + delay + m.ticks(arena.dodgeSeconds), angle: escape, threat: c };
-      victim.dodgeReady = victim.dodge.start + m.ticks(arena.dodgeCooldown);
+      const cooldown = boost && victim.dodge.start < boost.until ? boost.cooldownTicks : m.ticks(arena.dodgeCooldown);
+      victim.dodgeReady = victim.dodge.start + cooldown;
     }
   }
 
@@ -169,7 +245,8 @@ export class ArenaCombat {
     const scale = kind === "collision" ? s.launch!.impactRatio : kind === "blast" ? s.delayedBlast!.damageRatio
       : kind === "secondary" ? m.config.settings.arena.secondaryDamage : 1;
     const pulseRatio = s.dive && m.tick < c.release ? s.dive.damageRatio : 1;
-    const base = Math.round(s.damage * s.power * multiplier * scale * pulseRatio / (s.type === "breath" ? s.count : 1));
+    const damage = c.charge?.damage ?? s.damage;
+    const base = Math.round(damage * s.power * multiplier * scale * pulseRatio / (s.type === "breath" ? s.count : 1));
     const frozenBonus = victim.frozenUntil > m.tick ? s.frozenDamageMultiplier : undefined;
     const amount = frozenBonus ? Math.round(base * frozenBonus) : base;
     if (amount <= 0) return;
@@ -195,10 +272,12 @@ export class ArenaCombat {
     }
   }
 
-  private area(c: Cast, alive: ArenaFighter[]) {
+  private area(c: Cast, alive: ArenaFighter[], explosion?: Position) {
     const { type } = c.skill;
-    const origin = type === "targetArea" || type === "chargedProjectile" ? destination(c) : c;
-    const targets = alive.filter(v => v.slot !== c.slot && inArea(c, v, this.match.config.settings.movement.bodyRadius))
+    const body = this.match.config.settings.movement.bodyRadius;
+    const origin = explosion ?? (type === "targetArea" || type === "chargedProjectile" ? destination(c) : c);
+    const targets = alive.filter(v => v.slot !== c.slot && (explosion
+      ? distance(explosion, v) <= c.skill.radius + body : inArea(c, v, body)))
       .sort((a, b) => distance(origin, a) - distance(origin, b));
     targets.forEach((v, i) => {
       if (!i || c.skill.delayedBlast) this.hit(c, v);
@@ -254,8 +333,62 @@ export class ArenaCombat {
     if (!s.launch) this.sweep(c, from, heading, length, alive, true);
   }
 
+  private shouldFire(f: ArenaFighter, c: Cast, grounded: ArenaFighter[]) {
+    const m = this.match, body = m.config.settings.movement.bodyRadius;
+    const imminent = m.ticks(.5);
+    if (m.tick - f.hitTick <= m.tickRate) return true;
+    // Reassess danger at the caster separately from coverage at the locked impact point.
+    const center = destination(c);
+    let nearby = 0, covered = 0, expandable = false;
+    const maxRadius = c.skill.variableCharge!.maxRadius;
+    for (const enemy of grounded) {
+      if (enemy === f) continue;
+      const gap = distance(f, enemy);
+      if (gap <= 150) nearby++;
+      if (gap <= m.config.settings.arena.orbitDistance || nearby >= 2) return true;
+      const attack = enemy.cast;
+      if (attack && attack.release <= m.tick + imminent && inArea(attack, f, body)) return true;
+      const d = distance(center, enemy);
+      if (d <= c.charge!.radius + body) covered++;
+      else if (d <= maxRadius + body) expandable = true;
+    }
+    // Take a multi-hit now unless waiting can bring another enemy into the blast.
+    if (covered >= 2 && !expandable) return true;
+    for (const shot of this.shots) {
+      if (shot.cast.slot === f.slot) continue;
+      const s = shot.cast.skill, reach = s.radius + body;
+      const travel = Math.min(shot.length - shot.travel, s.speed * imminent / m.tickRate);
+      if (shot.missile) {
+        if (shot.length - shot.travel <= travel && distance(shot.missile.aim, f) <= reach) return true;
+      } else if (s.type === "chargedProjectile") {
+        if (shot.length - shot.travel <= travel && inArea(shot.cast, f, body)) return true;
+      } else if (firstContact(shot, shot.angle, travel, reach, grounded, shot.cast.slot)?.victim === f) return true;
+    }
+    return this.blasts.some(b => b.cast.slot !== f.slot && b.tick <= m.tick + imminent
+      && distance(b.target, f) <= b.cast.skill.delayedBlast!.radius + body);
+  }
+
+  private advanceCharge(f: ArenaFighter, c: Cast, grounded: ArenaFighter[]) {
+    const m = this.match, charge = c.charge!, spec = c.skill.variableCharge!;
+    const speed = chargeSpeed(f);
+    charge.filled = Math.min(charge.maximum, charge.filled + speed);
+    const level = Math.max(0, (charge.filled - charge.minimum) / (charge.maximum - charge.minimum));
+    charge.radius = c.skill.radius + (spec.maxRadius - c.skill.radius) * level;
+    charge.damage = c.skill.damage * (1 + (spec.maxDamageMultiplier - 1) * level);
+    charge.orb = charge.filled < charge.minimum ? 6 + (spec.minOrb - 6) * charge.filled / charge.minimum
+      : spec.minOrb + (spec.maxOrb - spec.minOrb) * level;
+    const fire = charge.filled === charge.maximum || (charge.filled >= charge.minimum && this.shouldFire(f, c, grounded));
+    // Only move the release time. The shared cooldown and recovery still start on release.
+    const release = fire ? m.tick : m.tick + Math.ceil((charge.maximum - charge.filled) / speed);
+    const delta = release - c.release;
+    c.release = c.end = release;
+    f.cooldownUntil += delta;
+    f.recoverUntil += delta;
+  }
+
   private release(f: ArenaFighter, c: Cast, alive: ArenaFighter[]) {
     const m = this.match, s = c.skill;
+    if (c.charge && m.tick > c.start) this.advanceCharge(f, c, alive);
     const age = m.tick - c.release;
     if (age < 0) {
       if (s.dive && c.diveStart !== undefined && m.tick >= c.diveStart) {
@@ -282,11 +415,18 @@ export class ArenaCombat {
       if (s.independentCooldown) {
         (f.skillCooldowns ??= new Map()).set(s, m.tick + m.ticks(s.independentCooldown));
       }
+      if (s.dodgeBoost) {
+        const cooldownTicks = m.ticks(s.dodgeBoost.cooldown);
+        f.dodgeBoost = { until: m.tick + m.ticks(s.dodgeBoost.seconds), cooldownTicks, chance: s.dodgeBoost.chance };
+        f.dodgeReady = Math.min(f.dodgeReady, m.tick + cooldownTicks);
+      }
       this.event("release", f.slot, c, { cast: c });
       if (s.cue !== "charge") this.sounds.add(s.cue);
       if (s.lunge) m.position(f, along(c, c.angle, Math.min(s.lunge, Math.max(0, c.distance - m.config.settings.movement.bodyRadius))));
     }
-    if (s.type === "dash") {
+    if (s.missiles) {
+      this.launchMissiles(c, alive);
+    } else if (s.type === "dash") {
       this.dash(f, c, alive, age);
     } else if (age % m.ticks(s.interval) === 0) {
       if (s.type === "projectile" || s.type === "chargedProjectile" || s.type === "volley") {
@@ -304,9 +444,60 @@ export class ArenaCombat {
     if (m.tick >= c.end) f.cast = undefined;
   }
 
+  private launchMissiles(c: Cast, grounded: ArenaFighter[]) {
+    const { maxPerTarget, freeDistance } = c.skill.missiles!;
+    const enemies = grounded.filter(v => v.slot !== c.slot && inArea(c, v, 0))
+      .sort((a, b) => distance(c, a) - distance(c, b));
+    const locked = Math.min(c.skill.count, enemies.length * maxPerTarget);
+    const free = c.skill.count - locked;
+    // Reserve the nearest launch ports for straight shots so the two fans never overlap at launch.
+    const scatter = new Map<number, number>();
+    for (let i = 0; i < free; i++) {
+      const turn = (i + (free % 2 ? .25 : .5)) / free;
+      scatter.set(Math.floor(turn * c.skill.count), turn * 2 * Math.PI);
+    }
+    // Widen the fan when straight shots share the same row with curved shots.
+    const spread = .7 + .3 * free / c.skill.count;
+    let nextLock = 0;
+    for (let i = 0; i < c.skill.count; i++) {
+      const straight = scatter.get(i);
+      const target = straight === undefined ? enemies[nextLock++ % enemies.length] : undefined;
+      const bearing = (i + .5) * 2 * Math.PI / c.skill.count;
+      const side = bearing < Math.PI ? 1 : -1;
+      const vertical = side === 1 ? Math.PI / 2 : Math.PI * 1.5;
+      const angle = straight ?? vertical + (bearing - vertical) * spread;
+      const port = { x: coordinate(c.x + Math.cos(bearing) * 25), y: c.y + side * 19 };
+      // Snapshot the impact point at launch, after windup. No fighter reference travels with the missile.
+      const aim = target ? { x: target.x, y: target.y } : along(port, angle, freeDistance);
+      const curve = target ? missileCurve(port, angle, aim) : undefined;
+      this.shots.push({ ...port, cast: c, angle, travel: 0, length: target ? distance(port, aim) : freeDistance,
+        missile: { aim, curve } });
+    }
+  }
+
+  private flyMissile(shot: Projectile, grounded: ArenaFighter[]) {
+    const missile = shot.missile!, c = shot.cast;
+    const step = c.skill.speed / this.match.tickRate;
+    if (missile.curve) {
+      if (!advanceCurve(shot, missile.curve, missile.aim, step)) return false;
+    } else if (shot.travel + step < shot.length) {
+      shot.travel += step;
+      Object.assign(shot, along(shot, shot.angle, step));
+      return false;
+    }
+    this.area(c, grounded, missile.aim);
+    this.event("impact", c.slot, missile.aim, { cast: c });
+    this.sounds.add("pulse");
+    return true;
+  }
+
   private fly(alive: ArenaFighter[]) {
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const shot = this.shots[i], c = shot.cast, s = c.skill;
+      if (shot.missile) {
+        if (this.flyMissile(shot, alive)) this.shots.splice(i, 1);
+        continue;
+      }
       const length = Math.min(shot.length - shot.travel, s.speed / this.match.tickRate);
       const charged = s.type === "chargedProjectile";
       const hit = !charged && this.sweep(c, shot, shot.angle, length, alive, false);
@@ -323,9 +514,9 @@ export class ArenaCombat {
   }
 
   private setCharge(f: ArenaFighter, fraction: number, fullTicks: number) {
-    const m = this.match;
-    f.chargeReset = { tick: m.tick, fraction, fullTicks };
-    f.cooldownUntil = m.tick + Math.round(fullTicks * (1 - fraction));
+    const tick = Math.max(this.match.tick, f.stunUntil);
+    f.chargeReset = { tick, fraction, fullTicks };
+    f.cooldownUntil = tick + Math.round(fullTicks * (1 - fraction));
   }
 
   private drainCharge(f: ArenaFighter, ratio: number) {
@@ -357,7 +548,22 @@ export class ArenaCombat {
 
   private stun(f: ArenaFighter, seconds: number) {
     this.immobilize(f);
-    f.stunUntil = Math.max(f.stunUntil, this.match.tick + this.match.ticks(seconds));
+    const m = this.match;
+    const until = Math.max(f.stunUntil, m.tick + m.ticks(seconds));
+    // Overlapping stuns postpone recovery only for the newly covered ticks.
+    const extra = until - Math.max(m.tick, f.stunUntil);
+    if (extra > 0 && f.cooldownUntil > m.tick) {
+      const fraction = skillProgress(f, m.tick, m.tickRate);
+      const fullTicks = f.chargeReset?.fullTicks ?? (f.cooldownUntil - (f.lastCast?.start ?? 0));
+      f.chargeReset = { tick: until, fraction, fullTicks };
+      f.cooldownUntil += extra;
+    }
+    if (extra > 0 && f.skillCooldowns) {
+      for (const [skill, ready] of f.skillCooldowns) {
+        if (ready > m.tick) f.skillCooldowns.set(skill, ready + extra);
+      }
+    }
+    f.stunUntil = until;
     this.event("stun", f.slot, f);
   }
 
@@ -372,7 +578,7 @@ export class ArenaCombat {
     const gains = m.fighters.map(() => 0);
     // Gather every attack before applying damage. Simultaneous strikes can trade.
     for (const { victim: v, amount, source, cast, collision, frozenBonus } of this.hits) {
-      const loss = Math.min(v.data, amount);
+      const loss = Math.min(v.data, Math.round(amount * incomingDamageScale(v)));
       if (!loss) continue;
       v.data -= loss;
       const status = cast?.skill.status;
@@ -400,7 +606,8 @@ export class ArenaCombat {
       if (status === "slow") v.slowUntil = m.tick + m.ticks(r.slowSeconds);
       if (status === "burn") {
         const burn = v.burn;
-        const damage = Math.ceil(loss * r.burnRatio / r.burnSeconds);
+        // Each burn tick checks the shield again, so base it on the unmitigated hit.
+        const damage = Math.ceil(amount * r.burnRatio / r.burnSeconds);
         v.burn = { source, end: m.tick + m.ticks(r.burnSeconds), next: burn?.next ?? m.tick + m.tickRate,
           damage: Math.max(burn?.damage ?? 0, damage) };
       }

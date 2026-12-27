@@ -70,7 +70,7 @@ test("GM 命令按名称或形态 ID 添加个体，保留容量和存档规则"
 
 test("GM 行内补全只提供命令、名称、形态 ID 或参数的剩余文字", () => {
   const { forms } = make().config;
-  assert.deepEqual(gmCompletions(forms, " AD"), ["dDigimon "]);
+  assert.deepEqual(gmCompletions(forms, " AD"), ["dDigimon ", "dRelic ", "dArmor "]);
   assert.equal(gmCompletions(forms, "addDigimon  飞虫")[0], "兽 ");
   assert.equal(gmCompletions(forms, "addDigimon metal grey")[0], "mon ");
   assert.deepEqual(gmCompletions(forms, "addDigimon 拉比兽"), []);
@@ -517,8 +517,8 @@ test("联展先在地面推开双方，再从击退终点旋升，期间读档�
 
 test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并只返还一个蛋的能量", () => {
   const world = make(game => { game.energy.initial = game.field.capacity; });
-  const sting = add(world, "Stingmon", 1, 480);
-  const xv = add(world, "XV-mon", 0, 500);
+  const sting = add(world, "Stingmon", 0, 480);
+  const xv = add(world, "XV-mon", 1, 500);
   const energy = world.state.energy;
   const xp = world.state.experience;
   const restore = world => new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
@@ -528,8 +528,8 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
   assert.equal(sting.target.jogress.partnerId, xv.id);
   assert.equal(xv.target.jogress.partnerId, sting.id);
   assert.ok(sting.x < 480 && xv.x > 500);
-  assert.equal(sting.data, 1);
-  assert.equal(xv.data, 0);
+  assert.equal(sting.data, 0);
+  assert.equal(xv.data, 1);
   assert.ok(!world.state.events.some(event => ["fight", "death", "draw"].includes(event.kind)));
   assert.equal(world.beginDrag(xv.id), false);
   assert.equal(world.recycle(sting.id), false);
@@ -583,7 +583,8 @@ test("个体资料列出普通分支的资料门槛和联展分支的搭档", ()
   const branches = evolutionBranches(config, xv);
   assert.ok(normal.length);
   assert.deepEqual(branches.slice(0, normal.length), normal);
-  assert.deepEqual(branches.slice(normal.length).map(({ target }) => target.id).sort(), ["Dinobeemon", "Paildramon"]);
+  assert.deepEqual(branches.filter(branch => branch.partner).map(({ target }) => target.id).sort(), ["Dinobeemon", "Paildramon"]);
+  assert.equal(branches.find(branch => branch.target.id === "Gold V-dramon").armor, "命运");
   const joint = branches.find(branch => branch.target.id === "Paildramon");
   assert.equal(joint.partner.id, "Stingmon");
   assert.equal(joint.threshold, undefined);
@@ -607,7 +608,6 @@ const additionalJogressRoutes = [
 
 test("联展形态只能由指定搭档合体，图谱没有普通进化入口", () => {
   const routes = [
-    ["Dinobeemon", "Shadramon", "XV-mon"],
     ["Shakkoumon", "Angemon", "Ankylomon"],
     ["Silphymon", "Tailmon", "Aquilamon"],
     ["Omegamon", "War Greymon", "Metal Garurumon"],
@@ -773,7 +773,6 @@ test("新增普通分支在对应前置形态可用", () => {
     ["Mega Seadramon", "Giga Seadramon"],
     ["Metal Greymon: Alterous Mode", "War Greymon"],
     ["Missimon", "Commandramon"],
-    ["V-mon", "Magnamon"],
     ["Impmon", "Beelzebumon"],
     ["Shoutmon", "Omega Shoutmon"]
   ];
@@ -1274,9 +1273,7 @@ test("旧档超出容量时回收超出的能量并保留场上已有个体", ()
 });
 
 test("达到展示阶段或没有后续进化分支的个体可以入栏", () => {
-  const edited = structuredClone(catalog);
-  edited.species.find(form => form.id === "Gold V-dramon").evolutions = [];
-  const world = new World(createConfig(settings, edited), 475849);
+  const world = make();
   const terminal = add(world, "Gold V-dramon", 5000);
   const lower = add(world, "Greymon", 5000);
   const mega = add(world, "Shine Greymon", 10000);
@@ -1603,9 +1600,10 @@ test("项目数码兽配置统一维护孵化权重、属性、DP 和进化路�
 
 test("同一养成阶段保留各形态的图鉴等级", () => {
   const world = make();
-  for (const [id, stageName] of [["Greymon", "成熟期"], ["Agnimon", "混合体"], ["Fladramon", "装甲体"]]) {
+  for (const [id, stage, stageName] of [["Greymon", 4, "成熟期"], ["Agnimon", 4, "混合体"],
+    ["Metal Greymon", 5, "完全体"], ["Fladramon", 5, "装甲体"]]) {
     const form = world.config.forms.get(id);
-    assert.equal(form.stage, 4);
+    assert.equal(form.stage, stage);
     assert.equal(form.stageName, stageName);
   }
   const rapidmon = add(world, "Rapidmon (Armor)", 2000);

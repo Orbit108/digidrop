@@ -9,8 +9,9 @@ interface EvolutionOption extends EvolutionRequirement {
   target: Form;
 }
 
-type EvolutionBranch = (EvolutionOption & { partner?: undefined })
-  | { target: Form; partner: Form; threshold?: undefined; recipe: JogressEvolution };
+type EvolutionBranch = (EvolutionOption & { partner?: undefined; armor?: undefined })
+  | { target: Form; armor: NonNullable<Form["armor"]>; partner?: undefined; threshold?: undefined }
+  | { target: Form; partner: Form; threshold?: undefined; recipe: JogressEvolution; armor?: undefined };
 
 interface JogressParticipant { formId: string; data: number }
 
@@ -40,7 +41,7 @@ export function thresholdForTargetDp(dp: number, curve: readonly TargetDpCost[])
 
 export function evolutionOptions(config: GameConfig, form: Form): EvolutionOption[] {
   const rule = config.settings.evolution.stages[form.stage];
-  return form.evolutions.map(id => {
+  return form.evolutions.filter(id => !config.forms.get(id)!.armor).map(id => {
     const target = config.forms.get(id)!;
     if (rule.trigger === "growth") return { target, threshold: rule.threshold, cost: rule.cost };
     const threshold = thresholdForTargetDp(target.dp!, config.settings.evolution.targetDpCosts);
@@ -50,6 +51,10 @@ export function evolutionOptions(config: GameConfig, form: Form): EvolutionOptio
 
 export function evolutionBranches(config: GameConfig, form: Form): EvolutionBranch[] {
   const branches: EvolutionBranch[] = evolutionOptions(config, form);
+  for (const id of form.evolutions) {
+    const target = config.forms.get(id)!;
+    if (target.armor) branches.push({ target, armor: target.armor });
+  }
   for (const recipe of config.jogressEvolutions) {
     const index = recipe.materials.findIndex(material => material.formId === form.id);
     if (index === -1) continue;

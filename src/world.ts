@@ -4,6 +4,7 @@ import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
 import { resolveCombat } from "./combat.js";
 import { evolutionOptions, matchesJogress } from "./evolution.js";
 import { levelProgress } from "./progression.js";
+import { armors, armorTarget, isArmor, type Armor, type Relic } from "./armor.js";
 
 export interface Point { x: number; y: number }
 export interface Meat extends Point {
@@ -26,13 +27,14 @@ export interface Creature extends Body {
   nextTurn: number;
   coolUntil: number;
   tactic?: { kind: Tactic; until: number };
-  target: { id: string; completesAt: number; jogress?: { partnerId: number; startsAt: number } } | null;
+  target: { id: string; completesAt: number; jogress?: { partnerId: number; startsAt: number };
+    armor?: { name: Armor; startsAt: number; wrapsAt: number } } | null;
   landing?: { startsAt: number; landsAt: number; height: number };
   history: EvolutionHistory;
 }
 export type Entity = Egg | Creature;
 interface CreatureDrag { entity: Creature; position: Point; outside: boolean }
-export type EventKind = "egg" | "hatch" | "fight" | "draw" | "evolving" | "evolved" | "death" | "retire" | "return" | "recycle";
+export type EventKind = "egg" | "hatch" | "fight" | "draw" | "evolving" | "evolved" | "death" | "retire" | "return" | "recycle" | "relic";
 export interface GameEvent {
   id: number;
   kind: EventKind;
@@ -43,7 +45,8 @@ export interface GameEvent {
 }
 type Effect = { kind: "loot"; from: Point; winnerId: number; to: Point }
   | { kind: "death"; position: Point; formId: string; entityId: number; facing: number; egg?: Pick<Egg, "id" | "color"> };
-export type TimedEffect = Effect & { id: number; tick: number };
+export type TimedEffect = (Effect & { id: number; tick: number })
+  | { kind: "armor"; name: Armor; from: Point; tick: number };
 export interface FormPortrait {
   formId: string;
   name: string;
@@ -73,6 +76,9 @@ export interface Snapshot {
   rebirthOnDefeat?: boolean;
   meat?: Meat[];
   nextMeatDropAt?: number;
+  nextRelicAt?: number;
+  relic?: Relic;
+  armorStock?: Partial<Record<Armor, number>>;
   entities: Entity[];
   showcase: ShowcaseEntry[];
   discovered: string[];
@@ -86,6 +92,8 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 export const formatData = (amount: number) => amount.toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+const digReach = 56;
+const relicArmors = armors.filter(name => name !== "奇迹" && name !== "命运");
 
 function portrait(form: Form): FormPortrait {
   return { formId: form.id, name: form.name, frame: form.frames[0] };
@@ -107,6 +115,11 @@ export class World {
     };
     this.levelState = levelProgress(this.state.experience, config.settings.progression);
     this.state.energy = Math.min(this.state.energy, this.energyCapacity);
+    // Preserve elapsed time when loading a countdown from a longer spawn interval.
+    if (this.state.nextRelicAt !== undefined) {
+      const latest = this.state.tick + this.ticks(config.settings.relic.intervalSeconds[1]);
+      this.state.nextRelicAt = Math.min(this.state.nextRelicAt, latest);
+    }
     this.recentContacts = new Set(this.state.contacts);
   }
 
@@ -181,7 +194,7 @@ export class World {
   beginDrag(id: number) {
     if (this.dragState) return false;
     const entity = this.state.entities.find(item => item.id === id);
-    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return false;
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.target?.armor || entity.landing) return false;
     this.dragState = { entity, position: { x: entity.x, y: entity.y }, outside: false };
     return true;
   }
@@ -223,10 +236,12 @@ export class World {
     this.state.events.push(event);
     const max = this.config.settings.presentation.recentEvents;
     if (this.state.events.length > max) this.state.events.shift();
-    if (effect) {
-      this.recentEffects.push({ ...effect, id: event.id, tick: event.tick });
-      if (this.recentEffects.length > this.config.settings.field.capacity * 2) this.recentEffects.shift();
-    }
+    if (effect) this.recordEffect({ ...effect, id: event.id, tick: event.tick });
+  }
+
+  private recordEffect(effect: TimedEffect) {
+    this.recentEffects.push(effect);
+    if (this.recentEffects.length > this.config.settings.field.capacity * 2) this.recentEffects.shift();
   }
 
   private constrain(point: Point, entity?: Creature): Point {
@@ -398,7 +413,7 @@ export class World {
 
   recycle(id: number) {
     const entity = this.state.entities.find(item => item.id === id);
-    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return false;
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.target?.armor || entity.landing) return false;
     const { name } = this.form(entity);
     this.remove(entity);
     this.scatterRecycledMeat(entity);
@@ -407,7 +422,144 @@ export class World {
     return true;
   }
 
+  armorRoute(entity: Entity, name: Armor) {
+    if (entity.kind !== "creature" || entity.target || entity.landing || entity === this.dragState?.entity) return;
+    return armorTarget(this.config, this.form(entity), name);
+  }
+
+  canDragArmor(name: Armor) {
+    return !!this.state.armorStock?.[name] && this.state.entities.some(entity => this.armorRoute(entity, name));
+  }
+
+  useArmor(name: Armor, id: number) {
+    const stock = this.state.armorStock;
+    const entity = this.state.entities.find(item => item.id === id);
+    if (!stock?.[name] || entity?.kind !== "creature" || !this.startArmor(entity, name)) return false;
+    stock[name] -= 1;
+    return true;
+  }
+
+  private startArmor(entity: Creature, name: Armor) {
+    const id = this.armorRoute(entity, name);
+    if (!id) return false;
+    const startsAt = this.state.tick;
+    const wrapsAt = startsAt + this.ticks(this.config.settings.relic.riseSeconds);
+    const completesAt = wrapsAt + this.ticks(this.config.settings.evolution.durationSeconds);
+    entity.target = { id, completesAt, armor: { name, startsAt, wrapsAt } };
+    entity.vx = entity.vy = 0;
+    entity.nextTurn = completesAt;
+    this.emit("evolving", `${this.form(entity).name} 使用${name}装甲，开始装甲进化`);
+    return true;
+  }
+
+  get digTicks() { return this.ticks(this.config.settings.relic.digSeconds); }
+  get dropTicks() { return this.ticks(.8); }
+
+  private scheduleRelic() {
+    const [min, max] = this.config.settings.relic.intervalSeconds;
+    // Scheduling alone must not advance the sequence used by combat and movement.
+    const roll = (Math.imul(this.state.seed ^ this.state.tick, 2654435761) >>> 0) / 4294967296;
+    this.state.nextRelicAt = this.state.tick + this.ticks(min + (max - min) * roll);
+  }
+
+  addRelic(armor: Armor, replace = false) {
+    if (!this.config.settings.gm.enabled || !isArmor(armor) || (this.state.relic && !replace)) return false;
+    this.spawnRelic(armor);
+    return true;
+  }
+
+  addArmor(armor: Armor, amount = 1) {
+    if (!this.config.settings.gm.enabled || !isArmor(armor) || !Number.isSafeInteger(amount) || amount < 1
+      || !Number.isSafeInteger((this.state.armorStock?.[armor] ?? 0) + amount)) return false;
+    const { width, height } = this.config.settings.field;
+    this.storeArmor(armor, amount, { x: width / 2, y: height / 2 });
+    return true;
+  }
+
+  private storeArmor(armor: Armor, amount: number, from: Point) {
+    const stock = this.state.armorStock ??= {};
+    stock[armor] = Math.min(Number.MAX_SAFE_INTEGER, (stock[armor] ?? 0) + amount);
+    this.recordEffect({ kind: "armor", name: armor, from, tick: this.state.tick });
+  }
+
+  private spawnRelic(armor: Armor) {
+    const { field } = this.config.settings;
+    const x = this.range(field.left + 100, field.right - 100);
+    const y = this.range(field.top + 65, field.bottom - 65);
+    this.state.relic = { armor, x, y, work: 0, participants: [] };
+    delete this.state.nextRelicAt;
+    this.emit("relic", `发现刻有${armor}徽章的遗迹`, { x, y }, "发现遗迹");
+  }
+
+  isDigging(entity: Creature) {
+    const site = this.state.relic;
+    return !!site && site.droppedAt === undefined && !entity.target && !entity.landing
+      && entity !== this.dragState?.entity && this.form(entity).stageName.startsWith("成长期")
+      && Math.hypot(entity.x - site.x, entity.y - site.y) <= digReach;
+  }
+
+  private approachRelic(body: Creature, site: Relic) {
+    const digging = site.droppedAt === undefined;
+    if (digging && !this.form(body).stageName.startsWith("成长期")) return false;
+    if (body.coolUntil > this.state.tick && body.nextTurn > this.state.tick) return false;
+    const dx = site.x - body.x, dy = site.y - body.y;
+    const distance = Math.hypot(dx, dy);
+    if (!digging && distance > this.config.settings.behavior.perceptionRadius) return false;
+    const speed = distance <= (digging ? digReach : this.bodyRadius(body)) ? 0 : this.config.settings.movement.speedMax;
+    body.vx = speed * dx / (distance || 1);
+    body.vy = speed * dy / (distance || 1);
+    body.nextTurn = this.state.tick + 1;
+    if (dx) body.facing = Math.sign(dx);
+    return true;
+  }
+
+  private rewardRelic(body: Creature, action: string) {
+    const { reward } = this.config.settings.relic;
+    body.data = Math.min(Number.MAX_SAFE_INTEGER, body.data + reward);
+    this.emit("relic", `${this.form(body).name} ${action} · 资料 +${formatData(reward)}`, body, `+${formatData(reward)}`);
+  }
+
+  private updateRelic() {
+    const { relic: site, tick, entities } = this.state;
+    if (!site) {
+      if (this.state.nextRelicAt !== undefined && tick >= this.state.nextRelicAt) this.spawnRelic(this.pick(relicArmors));
+      return;
+    }
+    if (site.droppedAt === undefined) {
+      for (const body of entities) {
+        if (body.kind !== "creature" || !this.isDigging(body)) continue;
+        if (!site.participants.includes(body.id)) {
+          site.participants.push(body.id);
+          this.rewardRelic(body, "参与挖掘");
+        }
+        site.work++;
+      }
+      if (site.work >= this.digTicks) {
+        site.droppedAt = tick;
+        this.emit("relic", `挖出${site.armor}装甲`, site, `${site.armor}装甲`);
+      }
+      return;
+    }
+    if (tick < site.droppedAt + this.dropTicks) return;
+    let closest: Creature | undefined;
+    let nearest = Infinity;
+    for (const body of entities) {
+      if (body.kind !== "creature" || body.target || body.landing || body === this.dragState?.entity) continue;
+      const gap = Math.hypot(body.x - site.x, body.y - site.y);
+      if (gap <= this.bodyRadius(body) + 6 && gap < nearest) {
+        closest = body;
+        nearest = gap;
+      }
+    }
+    if (!closest) return;
+    delete this.state.relic;
+    this.scheduleRelic();
+    this.rewardRelic(closest, `拾取${site.armor}装甲`);
+    if (!this.startArmor(closest, site.armor)) this.storeArmor(site.armor, 1, { x: site.x, y: site.y - 25 });
+  }
+
   step() {
+    if (!this.state.relic && this.state.nextRelicAt === undefined) this.scheduleRelic();
     this.state.tick++;
     const tick = this.state.tick;
     let completedJogress: Creature[] | undefined;
@@ -439,6 +591,7 @@ export class World {
       if (!entity.target && entity !== this.dragState?.entity) this.move(entity);
     }
     if (completedJogress) for (const entity of completedJogress) this.finishJogress(entity);
+    this.updateRelic();
     this.checkContacts();
     this.feedCreatures();
   }
@@ -512,7 +665,8 @@ export class World {
 
   private move(entity: Creature) {
     const { movement, behavior } = this.config.settings;
-    if (this.state.tick >= entity.nextTurn) {
+    const approaching = this.state.relic && this.approachRelic(entity, this.state.relic);
+    if (!approaching && this.state.tick >= entity.nextTurn) {
       const attribute = this.form(entity).attribute;
       if (attribute && behavior.profiles[attribute] === "random" && (!entity.tactic || entity.tactic.until <= this.state.tick)) {
         entity.tactic = { kind: this.pick(movementTactics), until: this.state.tick + this.ticks(behavior.randomTacticSeconds) };
@@ -549,9 +703,10 @@ export class World {
 
   private finishEvolution(entity: Creature) {
     const from = this.form(entity);
+    const action = entity.target!.armor ? "装甲进化" : "进化";
     entity.history.ancestors.push(portrait(from));
     const form = this.applyEvolution(entity, entity.target!.id);
-    this.emit("evolved", `${from.name} 进化为 ${form.name}`, entity, "进化完成");
+    this.emit("evolved", `${from.name} ${action}为 ${form.name}`, entity, `${action}完成`);
   }
 
   private applyEvolution(entity: Creature, target: string, inheritedDpBonus = entity.dpBonus) {
@@ -609,8 +764,10 @@ export class World {
   }
 
   private checkContacts() {
+    const site = this.state.relic;
     const eligible = this.state.entities.filter((entity): entity is Creature =>
-      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && !entity.landing);
+      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && !entity.landing && !this.isDigging(entity)
+      && !(site?.droppedAt !== undefined && this.state.tick < site.droppedAt + this.dropTicks && site.participants.includes(entity.id)));
     const defaultContactRadius = this.config.settings.movement.bodyRadius * 2;
     const current = new Set<string>();
     const defeated = new Set<number>();

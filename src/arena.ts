@@ -1,6 +1,6 @@
 import { act } from "./arena-ai.js";
 import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
-import { ArenaCombat, airborne, along, coordinate, distance as gapBetween, firstContact, type Cast, type Position } from "./arena-combat.js";
+import { ArenaCombat, airborne, along, coordinate, distance as gapBetween, firstContact, incomingDamageScale, type Cast, type Position } from "./arena-combat.js";
 import type { ArenaConfig, ArenaSkill } from "./arena-skills.js";
 import type { Form, GameConfig } from "./config.js";
 
@@ -13,6 +13,7 @@ export interface ArenaEntry { formId: string; growthDp: number; data: number; re
 export interface ArenaSeat extends ArenaEntry { bot: boolean }
 export interface ArenaBattle { seed: number; seats: ArenaSeat[] }
 export interface ArenaFighter extends ArenaSeat {
+  readonly initialData: number;
   readonly grownSprite?: { width: number; height: number; shadowScale: number };
   slot: number; form: Form; dp: number; x: number; y: number;
   previousX: number; previousY: number;
@@ -26,6 +27,7 @@ export interface ArenaFighter extends ArenaSeat {
   cast?: Cast; lastCast?: Cast;
   recoverUntil: number; hitTick: number; dodgeReady: number; slowUntil: number;
   dodge?: { start: number; end: number; angle: number; threat: Cast };
+  dodgeBoost?: { until: number; cooldownTicks: number; chance: number };
   stunUntil: number; frozenUntil: number;
   push?: { angle: number; speed: number; until: number; collision?: Cast };
   burn?: { source: number; damage: number; next: number; end: number };
@@ -140,7 +142,7 @@ export class ArenaMatch {
       const angle = startAngle + positions[slot] * (2 * Math.PI / ARENA_SEATS);
       const x = coordinate(480 + Math.cos(angle) * 155), y = coordinate(273 + Math.sin(angle) * 155);
       return {
-        ...seat, form, slot, grownSprite, dp: Math.round(baseline + base + growth),
+        ...seat, initialData: seat.data, form, slot, grownSprite, dp: Math.round(baseline + base + growth),
         x, y, previousX: x, previousY: y,
         facing: Math.cos(angle) > 0 ? -1 : 1, cooldownUntil: this.spawnDelay(config.settings.arena.openingSeconds), proteinUntil: 0,
         vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0, stunUntil: 0, frozenUntil: 0,
@@ -290,10 +292,12 @@ export class ArenaMatch {
     this.combat.step(alive, grounded);
     const remaining = alive.filter(fighter => fighter.data > 0);
     if (remaining.length === 1) { this.winner = remaining[0]; return; }
-    const zoneDamage = Math.floor(this.tick * arena.zoneDamagePerSecond / this.tickRate)
-      - Math.floor((this.tick - 1) * arena.zoneDamagePerSecond / this.tickRate);
+    const zoneDamage = (fighter: ArenaFighter) => {
+      const rate = arena.zoneDamagePerSecond * incomingDamageScale(fighter);
+      return Math.floor(this.tick * rate / this.tickRate) - Math.floor((this.tick - 1) * rate / this.tickRate);
+    };
     const exposed = (f: ArenaFighter) => !airborne(f, this.tick) && (suddenDeath || !this.inside(f, ring));
-    const contenders = remaining.filter(fighter => fighter.data > zoneDamage || !exposed(fighter));
+    const contenders = remaining.filter(fighter => !exposed(fighter) || fighter.data > zoneDamage(fighter));
     if (!contenders.length) {
       const strongest = remaining.sort((a, b) => b.data - a.data || this.combatDp(b) - this.combatDp(a));
       const best = strongest[0];
@@ -301,7 +305,7 @@ export class ArenaMatch {
       this.winner = tied[Math.floor(this.random() * tied.length)];
     }
     for (const fighter of remaining) {
-      if (fighter !== this.winner && exposed(fighter)) fighter.data = Math.max(0, fighter.data - zoneDamage);
+      if (fighter !== this.winner && exposed(fighter)) fighter.data = Math.max(0, fighter.data - zoneDamage(fighter));
     }
     if (contenders.length === 1) this.winner = contenders[0];
   }

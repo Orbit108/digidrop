@@ -3651,6 +3651,7 @@
         "Galgomon",
         "Turuiemon",
         "Harpymon",
+        "Rapidmon (Armor)",
         "Wendimon"
       ],
       "skills": [
@@ -4898,15 +4899,17 @@
     {
       "id": "Digmon",
       "name": "挖掘兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "知识",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/6639c9d94e5e6fb5/00.png",
         "dmdd-assets/vital/6639c9d94e5e6fb5/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Jyagamon",
         "Scorpiomon",
         "Mummymon",
@@ -5265,15 +5268,17 @@
     {
       "id": "Fladramon",
       "name": "烈焰龙兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "勇气",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/9f13b532d69becbd/00.png",
         "dmdd-assets/vital/9f13b532d69becbd/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Aero V-dramon",
         "Digitamamon",
         "Death Meramon",
@@ -5711,15 +5716,17 @@
     {
       "id": "Harpymon",
       "name": "哈比兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "光明",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/82949b221353c23b/00.png",
         "dmdd-assets/vital/82949b221353c23b/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Sinduramon",
         "Makuramon",
         "Pajiramon"
@@ -5767,15 +5774,17 @@
     {
       "id": "Holsmon",
       "name": "荷鲁斯兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "爱心",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/f149aa6ae13e57dc/00.png",
         "dmdd-assets/vital/f149aa6ae13e57dc/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Angewomon"
       ],
       "skills": [
@@ -6288,15 +6297,17 @@
     {
       "id": "Lighdramon",
       "name": "闪电龙兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "友情",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/b7ddaeb03b11cac3/00.png",
         "dmdd-assets/vital/b7ddaeb03b11cac3/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Digitamamon",
         "Aero V-dramon",
         "Holy Angemon",
@@ -6377,15 +6388,17 @@
     {
       "id": "Lynxmon",
       "name": "猞猁兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "勇气",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/d272b40b35a39b80/00.png",
         "dmdd-assets/vital/d272b40b35a39b80/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Kumbhiramon",
         "Taomon",
         "Caturamon"
@@ -6496,15 +6509,17 @@
     {
       "id": "Manbomon",
       "name": "翻车鱼兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "光明",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/7afbeb03b46bb1ae/00.png",
         "dmdd-assets/vital/7afbeb03b46bb1ae/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Rize Greymon",
         "Thetismon",
         "Hangyomon"
@@ -6650,15 +6665,17 @@
     {
       "id": "Moosemon",
       "name": "驼鹿兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "希望",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/f8af3b3ddc9af838/00.png",
         "dmdd-assets/vital/f8af3b3ddc9af838/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Mammon",
         "Crescemon",
         "Daipenmon"
@@ -6727,15 +6744,17 @@
     {
       "id": "Nefertimon",
       "name": "纳芙蒂兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "光明",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/6b50c9a46ed4734d/00.png",
         "dmdd-assets/vital/6b50c9a46ed4734d/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Angewomon",
         "Chimairamon"
       ],
@@ -6928,15 +6947,17 @@
     {
       "id": "Pegasmon",
       "name": "天马兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "希望",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/daa5c475f5ca12f6/00.png",
         "dmdd-assets/vital/daa5c475f5ca12f6/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Holy Angemon",
         "Archnemon"
       ],
@@ -7338,17 +7359,20 @@
     {
       "id": "Shadramon",
       "name": "阴影龙兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "勇气",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/b571f5f75dab4293/00.png",
         "dmdd-assets/vital/b571f5f75dab4293/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Kongoumon",
-        "Pucchiemon"
+        "Pucchiemon",
+        "Dinobeemon"
       ],
       "skills": [
         {
@@ -7426,15 +7450,17 @@
     {
       "id": "Shurimon",
       "name": "手里剑兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 4000,
+      "armor": "纯真",
+      "dp": 9000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/b2b8dba074080b4b/00.png",
         "dmdd-assets/vital/b2b8dba074080b4b/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Mummymon"
       ],
       "skills": [
@@ -7593,15 +7619,17 @@
     {
       "id": "Submarimon",
       "name": "潜艇兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 5000,
+      "armor": "诚实",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/8779dec6e26478dd/00.png",
         "dmdd-assets/vital/8779dec6e26478dd/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Gusokumon",
         "Mermaimon",
         "Waru Seadramon",
@@ -7800,15 +7828,17 @@
     {
       "id": "Thunderbirmon",
       "name": "雷鸟兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "友情",
+      "dp": 9000,
       "attribute": "data",
       "frames": [
         "dmdd-assets/vital/7802ce4ae17d757a/00.png",
         "dmdd-assets/vital/7802ce4ae17d757a/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Garudamon",
         "Jazarichmon"
       ],
@@ -8529,7 +8559,8 @@
           "materials": [
             { "formId": "XV-mon" },
             { "formId": "Stingmon" }
-          ]
+            ],
+            "firstData": "greaterOrEqual"
         }
       ],
       "frames": [
@@ -8565,9 +8596,10 @@
       "jogressEvolutions": [
         {
           "materials": [
-            { "formId": "Shadramon" },
+              { "formId": "Stingmon" },
             { "formId": "XV-mon" }
-          ]
+            ],
+            "firstData": "greater"
         }
       ],
       "stage": 5,
@@ -10422,13 +10454,15 @@
       "name": "黄金V龙兽",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "命运",
+      "dp": 11000,
       "attribute": "vaccine",
       "frames": [
         "dmdd-assets/vital/c248881be99c45de/00.png",
         "dmdd-assets/vital/c248881be99c45de/01.png"
       ],
-      "evolutions": ["Ulforce V-dramon"],
+      "evolutions": [],
+      "legacyArmorTargets": ["Ulforce V-dramon"],
       "skills": [
         {
           "name": "V箭吐息",
@@ -10949,13 +10983,15 @@
       "name": "金刚杵兽",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 8000,
+      "armor": "奇迹",
+      "dp": 11000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/f10cc6ca7d9456ad/00.png",
         "dmdd-assets/vital/f10cc6ca7d9456ad/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Bancho Stingmon",
         "Gran Kuwagamon"
       ],
@@ -12168,13 +12204,15 @@
       "name": "孔雀兽",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 8000,
+      "armor": "奇迹",
+      "dp": 11000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/84467557af19812f/00.png",
         "dmdd-assets/vital/84467557af19812f/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Ancient Irismon",
         "Lotusmon"
       ],
@@ -12332,7 +12370,8 @@
       "name": "爱精灵兽",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 8000,
+      "armor": "温柔",
+      "dp": 9000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/e9b0ab1889fffbe6/00.png",
@@ -12357,13 +12396,15 @@
       "name": "爱精灵兽 (绿)",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 8000,
+      "armor": "温柔",
+      "dp": 9000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/890ad57e8443e7cf/00.png",
         "dmdd-assets/vital/890ad57e8443e7cf/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Bancho Stingmon",
         "Gran Kuwagamon"
       ],
@@ -12614,13 +12655,15 @@
       "name": "犀牛兽",
       "stage": 5,
       "stageName": "装甲体",
-      "dp": 8000,
+      "armor": "奇迹",
+      "dp": 11000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/b51dd3772c5b19aa/00.png",
         "dmdd-assets/vital/b51dd3772c5b19aa/01.png"
       ],
-      "evolutions": [
+      "evolutions": [],
+      "legacyArmorTargets": [
         "Metal Garurumon (Black)"
       ],
       "skills": [
@@ -12674,15 +12717,17 @@
     {
       "id": "Sagittarimon",
       "name": "射手兽",
-      "stage": 4,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 6000,
+      "armor": "希望",
+      "dp": 10000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/bcc2e092f51d3a9e/00.png",
         "dmdd-assets/vital/bcc2e092f51d3a9e/01.png"
       ],
-      "evolutions": ["Magnamon"],
+      "evolutions": [],
+      "legacyArmorTargets": ["Magnamon"],
       "skills": [
         {
           "name": "裁决之箭",
@@ -14068,18 +14113,25 @@
       ],
       "evolutions": [
       ],
+      "arenaPassive": {
+        "name": "勇气之盾", "threshold": 0.5, "damageReduction": 0.2, "chargeSpeed": 1.5
+      },
       "skills": [
         {
           "name": "盖亚之力",
           "fx": 2,
           "v": "default",
-          "arena": {"effect":"gaia","radius":105}
+          "arena": {
+            "effect": "gaia", "windup": 1, "radius": 105,
+            "variableCharge": { "maxSeconds": 5, "maxRadius": 225, "minOrb": 26, "maxOrb": 62, "maxDamageMultiplier": 2 },
+            "label": "依战况蓄力 1 至 5 秒，蓄力越多，能量球和爆炸范围越大，伤害越高"
+          }
         },
         {
-          "name": "勇气龙卷风",
+          "name": "战斗龙卷风",
           "fx": 84,
           "v": "fire",
-          "arena": {"effect":"tornado","radius":30}
+          "arena": { "effect": "tornado", "radius": 30, "dodgeBoost": { "seconds": 5, "cooldown": 0.5, "chance": 1 } }
         }
       ]
     },
@@ -14161,17 +14213,29 @@
           "name": "冰狱冷冻气",
           "fx": 9,
           "v": "default",
-          "arena": {"effect":"blizzard"}
+          "arena": {
+            "type": "beam", "effect": "blizzard", "freezeSeconds": 1,
+            "label": "向前吐出冷冻光束，冰冻命中的敌人 1 秒"
+          }
         },
         {
           "name": "加鲁鲁战斧",
           "fx": 46,
-          "v": "ice"
+          "v": "default",
+          "arena": {
+            "type": "nova", "effect": "spin", "cue": "blade", "recovery": 0.4,
+            "label": "旋转身体，对周围敌人造成一次通常伤害"
+          }
         },
         {
           "name": "慈悲交错冷库",
           "fx": 47,
-          "v": "ice"
+          "v": "ice",
+          "arena": {
+            "damage": 250, "count": 10, "interval": 0, "spread": 0, "speed": 360, "radius": 36,
+            "missiles": { "maxPerTarget": 3, "freeDistance": 180 },
+            "label": "两侧齐射 10 枚飞弹，每名敌人最多有 3 枚飞弹瞄准其发射时的位置，其余向四周直飞后爆炸"
+          }
         }
       ]
     },
@@ -17585,9 +17649,10 @@
     {
       "id": "Magnamon",
       "name": "金甲龙兽",
-      "stage": 6,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 7000,
+      "armor": "奇迹",
+      "dp": 11000,
       "attribute": "unclassified",
       "frames": [
         "dmdd-assets/vital/9c199dd646e8706e/00.png",
@@ -17912,9 +17977,10 @@
     {
       "id": "Rapidmon (Armor)",
       "name": "拉比兽",
-      "stage": 6,
+      "stage": 5,
       "stageName": "装甲体",
-      "dp": 7000,
+      "armor": "命运",
+      "dp": 11000,
       "attribute": "vaccine",
       "frames": [
         "dmdd-assets/vital/bcd38630b0176094/00.png",
@@ -18889,13 +18955,14 @@
       "name": "帝皇龙甲兽：圣骑士形态",
       "jogressEvolutions": [
         {
+          "allowSameStage": true,
           "materials": [
             { "formId": "Imperialdramon: Fighter Mode" },
             { "formId": "Omegamon" }
           ]
         }
       ],
-      "stage": 8,
+      "stage": 7,
       "stageName": "究极体",
       "dp": 16000,
       "attribute": "unclassified",
@@ -18915,7 +18982,7 @@
     {
       "id": "Omegamon: Merciful Mode",
       "name": "奥米加兽：慈悲形态",
-      "stage": 8,
+      "stage": 7,
       "stageName": "究极体",
       "dp": 16000,
       "attribute": "vaccine",

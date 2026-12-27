@@ -125,12 +125,12 @@ export class Bestiary {
       const partner = option.partner;
       const encounter = !partner ? "" : option.recipe.firstData ? this.jogressHint(option.recipe)
         : `与${this.isUnlocked(partner.id) ? partner.name : "未激活搭档"}交战`;
-      const condition = partner ? encounter
+      const condition = option.armor ? `使用${option.armor}装甲` : partner ? encounter
         : `数码资料 > ${formatData(option.threshold)}`;
       content.append(this.portrait(option.target, unlocked));
-      if (unlocked || partner) {
+      if (unlocked || partner || option.armor) {
         const info = document.createElement("span");
-        info.append(text("strong", unlocked ? option.target.name : "联展进化"));
+        info.append(text("strong", unlocked ? option.target.name : option.armor ? "装甲进化" : "联展进化"));
         if (unlocked && option.target.dp !== null) info.append(text("small", `基础 DP ${formatData(option.target.dp)}`));
         if (partner) {
           item.classList.add("dex-branch-jogress");
@@ -264,6 +264,8 @@ export class Bestiary {
           const option = level > 0 ? outgoing.get(node.id) :
             evolutionOptions(config, node).find(candidate => candidate.target.id === form.id);
           if (option) tile.append(text("small", `需要 ${formatData(option.threshold)} 资料`));
+          const armor = level > 0 ? node.armor : form.armor;
+          if (armor) tile.append(text("small", `使用${armor}装甲`));
           const sourceId = level > 0 ? form.id : node.id;
           const targetId = level > 0 ? node.id : form.id;
           const recipe = jointRoutes.find(route => route.target === targetId && route.materials.some(material => material.formId === sourceId));

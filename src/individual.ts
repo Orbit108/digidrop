@@ -33,6 +33,8 @@ export function renderIndividual(config: GameConfig, sprites: SpriteAssets, cont
   if (form?.skills.length) {
     const list = document.createElement("ul");
     list.append(...form.skills.map(skill => text("li", skill.name)));
+    const passive = form.arenaPassive;
+    if (passive) list.append(text("li", passive.name + "（被动）"));
     skills.append(list);
   } else {
     skills.append(text("p", "暂无技能记录。", "muted"));

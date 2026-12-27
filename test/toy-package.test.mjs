@@ -5,12 +5,23 @@ import { posix } from "node:path";
 import { createHash } from "node:crypto";
 import { unzipSync } from "fflate";
 import { fingerprint } from "../scripts/fingerprint.mjs";
+import { armors } from "../dist/js/armor.js";
+import { armorAtlasPath, armorCellSize } from "../dist/js/armor-effects.js";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
 const zip = unzipSync(read("digidrop-toy.zip"));
 const content = key => new TextDecoder().decode(zip[key]);
 const hashName = (path, bytes) => path.replace(/(\.[^./]+)$/, "." + createHash("sha256").update(bytes).digest("hex").slice(0, 12) + "$1");
 const paths = new Map(Object.keys(zip).map(path => [path.replace(/\.[a-f0-9]{12}\./, "."), path]));
+
+test("网页和 Toy 使用相同的双行装甲与徽章像素图集", () => {
+  const atlas = read("public/" + armorAtlasPath);
+  assert.equal(atlas.readUInt32BE(16), armorCellSize * armors.length);
+  assert.equal(atlas.readUInt32BE(20), armorCellSize * 2);
+  const name = hashName(armorAtlasPath, atlas);
+  assert.deepEqual(read("dist/" + name), atlas);
+  assert.deepEqual(Buffer.from(zip[name]), atlas);
+});
 const version = /id="build-version"[^>]*>v\d+\.\d+\.\d+\+[0-9a-f]{8}</;
 
 test("Toy 发行包使用独立入口，关闭小窗和 GM，保留全部形态与音效", () => {

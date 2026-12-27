@@ -1,4 +1,6 @@
 import { assetPath } from "./assets.js";
+import { armorAt } from "./armor-effects.js";
+import { armorTarget, type Armor } from "./armor.js";
 import { bindAbout } from "./about.js";
 import { bindAnnouncements } from "./announcements.js";
 import { bindArena } from "./arena-ui.js";
@@ -107,7 +109,7 @@ async function start(platform: Platform) {
   const showcaseCount = get("showcase-count");
   const showcaseEmpty = get("showcase-empty");
   const showcaseHint = get("showcase-hint");
-  showcaseHint.textContent = `拖回养成区 · 消耗 ${energy.eggCost} 点能量`;
+  const pastureHint = `拖回养成区 · 消耗 ${energy.eggCost} 点能量`;
   const historyDialog = get<HTMLDialogElement>("history-dialog");
   const showcaseDetails = get("showcase-details");
   const historyList = get("history-list");
@@ -167,6 +169,7 @@ async function start(platform: Platform) {
   let suppressCardClick = false;
   let pointer: {
     id: number; entity?: Entity; x: number; y: number; canceledTap: boolean;
+    armor?: Armor;
     source?: { entry: ShowcaseEntry; button: HTMLButtonElement; card: HTMLElement };
   } | undefined;
 
@@ -183,9 +186,42 @@ async function start(platform: Platform) {
     else if (world.state.tick - lastSave >= world.ticks(simulation.autosaveSeconds)) save();
   }
 
+  function canDragShowcase() {
+    return arena.lobbyOpen || (arenaPanel.hidden && active && fieldHost === window);
+  }
+
+  function updateRegistrations() {
+    const stage = arenaPanel.hidden ? undefined : arena.stage;
+    for (const button of showcaseList.querySelectorAll<HTMLButtonElement>("[data-showcase-id]")) {
+      const id = Number(button.dataset.showcaseId);
+      const registered = arena.isRegistered(id);
+      if (button.classList.contains("registered") !== registered) {
+        button.classList.toggle("registered", registered);
+        if (registered) {
+          const badge = text("span", "已报名", "registration-badge");
+          badge.id = "registered-" + id;
+          button.append(badge);
+        } else {
+          button.querySelector(".registration-badge")?.remove();
+        }
+      }
+      const mismatch = stage !== undefined && button.dataset.stage !== String(stage);
+      button.classList.toggle("stage-mismatch", mismatch);
+      if (mismatch) {
+        button.title = "养成阶段不同，无法报名";
+        button.removeAttribute("aria-describedby");
+      } else {
+        button.removeAttribute("title");
+        button.setAttribute("aria-describedby", registered ? "registered-" + id : "showcase-hint");
+      }
+    }
+  }
+
   function updateShowcase() {
     const entries = world.state.showcase;
-    const hideHint = !entries.length || !active || fieldHost !== window || !arenaPanel.hidden;
+    const hideHint = !entries.length || !canDragShowcase();
+    const hint = arena.lobbyOpen ? "拖到角斗场报名" : pastureHint;
+    if (showcaseHint.textContent !== hint) showcaseHint.textContent = hint;
     if (showcaseHint.hidden !== hideHint) showcaseHint.hidden = hideHint;
     if (entries.length === shownEntries) return;
     // A successful return already removed its own card. Keep the rest and their scroll position.
@@ -193,6 +229,7 @@ async function start(platform: Platform) {
       const card = text("li", "", "showcase-card");
       const button = document.createElement("button");
       button.type = "button";
+      button.dataset.showcaseId = String(entry.id);
       button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-label", `查看${entry.name}的个体资料`);
       button.setAttribute("aria-describedby", "showcase-hint");
@@ -202,7 +239,7 @@ async function start(platform: Platform) {
       button.addEventListener("pointerdown", event => {
         if (pointer || event.button !== 0 || !event.isPrimary) return;
         suppressCardClick = false;
-        if (!active || fieldHost !== window || !arenaPanel.hidden) return;
+        if (!canDragShowcase() || (arena.lobbyOpen && button.matches(".registered, .stage-mismatch"))) return;
         pointer = {
           id: event.pointerId, x: event.clientX, y: event.clientY, canceledTap: false,
           source: { entry, button, card }
@@ -210,6 +247,7 @@ async function start(platform: Platform) {
         button.setPointerCapture(event.pointerId);
       });
       const form = config.forms.get(entry.formId);
+      if (form) button.dataset.stage = String(form.stage);
       const image = sprites.portrait(entry.frame, form);
       // A native image drag cancels the card's pointer stream, even with pointer capture.
       image.draggable = false;
@@ -225,6 +263,7 @@ async function start(platform: Platform) {
     showcaseEmpty.hidden = entries.length > 0;
     showcaseCount.textContent = `${entries.length} 只`;
     shownEntries = entries.length;
+    updateRegistrations();
   }
 
   function openShowcaseDetails(entry: ShowcaseEntry, card: HTMLElement) {
@@ -311,7 +350,7 @@ async function start(platform: Platform) {
       inspectionView = { formId: form.id, evolution, updateStats };
       inspectedId = entity.id;
     }
-    const canRecycle = !entity.target?.jogress && !entity.landing;
+    const canRecycle = !entity.target?.jogress && !entity.target?.armor && !entity.landing;
     if (recycleButton.hidden === canRecycle) recycleButton.hidden = !canRecycle;
     const hasPopup = canRecycle && world.showcaseStatus(entity) === "first" ? "dialog" : "false";
     if (recycleButton.getAttribute("aria-haspopup") !== hasPopup) recycleButton.setAttribute("aria-haspopup", hasPopup);
@@ -334,7 +373,7 @@ async function start(platform: Platform) {
     container.replaceChildren();
     if (entity.target) {
       const targetName = bestiary.isUnlocked(entity.target.id) ? ` · ${config.forms.get(entity.target.id)!.name}` : "";
-      const progressLabel = entity.target.jogress ? "联展进化中" : "进化中";
+      const progressLabel = entity.target.armor ? `${entity.target.armor}装甲进化中` : entity.target.jogress ? "联展进化中" : "进化中";
       container.append(text("p", `${progressLabel}${targetName}`, "muted"));
       return;
     }
@@ -344,8 +383,8 @@ async function start(platform: Platform) {
     }
     const options = evolutionBranches(config, form);
     if (!options.length) return;
-    const thresholds = options.flatMap(option => option.partner ? [] : [option.threshold]).sort((a, b) => a - b);
-    const progressLabel = options.some(option => option.partner) ? "普通分支达标" : "分支达标";
+    const thresholds = options.flatMap(option => option.threshold ?? []).sort((a, b) => a - b);
+    const progressLabel = thresholds.length < options.length ? "普通分支达标" : "分支达标";
     const row = text("div", "", "progress");
     const caption = text("p", "", "muted");
     const progress = document.createElement("progress");
@@ -419,7 +458,8 @@ async function start(platform: Platform) {
       }
     }
     recycleButton.disabled = !active;
-    empty.hidden = world.state.entities.length > 0 || world.meat.length > 0 || !active;
+    if (renderer.armorDrag && !world.canDragArmor(renderer.armorDrag.name)) cancelGesture();
+    empty.hidden = world.state.entities.length > 0 || world.meat.length > 0 || !!world.state.relic || !active;
     updateInspection();
     updateShowcase();
     bestiary.update();
@@ -466,6 +506,7 @@ async function start(platform: Platform) {
     let target: Creature["target"] = null;
     for (const entity of world.state.entities) {
       if (entity.kind !== "creature" || !entity.target) continue;
+      if (entity.target.armor && world.state.tick < entity.target.armor.wrapsAt) continue;
       if (entity.target.jogress) {
         const { startsAt } = entity.target.jogress;
         if (world.state.tick < startsAt) continue;
@@ -501,13 +542,26 @@ async function start(platform: Platform) {
     sound.updateEvolution(elapsed / evolutionDuration);
   }
 
+  function overArena(x: number, y: number) {
+    return arena.lobbyOpen && arenaPanel.contains(document.elementFromPoint(x, y));
+  }
+
   function updateDragPreview() {
     if (pointer?.source && pointer.canceledTap) {
-      // A short Toy viewport can put the entire pasture above the visible cards.
+      // On short screens the drop target can be above the visible cards.
       const { x, y } = pointer;
       if (y < 64) {
-        const top = canvas.getBoundingClientRect().top;
+        const top = (arena.lobbyOpen ? arenaPanel : canvas).getBoundingClientRect().top;
         if (top < 0) window.scrollBy(0, Math.max(top, -24));
+      }
+      if (arena.lobbyOpen) {
+        const inside = overArena(x, y);
+        const allowed = arena.canJoin(pointer.source.entry);
+        arenaPanel.classList.toggle("join-target", inside && allowed);
+        dragPreview.classList.toggle("blocked", inside && !allowed);
+        const label = !inside ? "拖到角斗场" : allowed ? "松手报名" : "无法报名";
+        if (dragLabel.textContent !== label) dragLabel.textContent = label;
+        return;
       }
       const inside = world.insideField(renderer.toWorld(x, y));
       canvas.classList.toggle("return-target", inside);
@@ -534,12 +588,16 @@ async function start(platform: Platform) {
   function cancelGesture() {
     const gesture = pointer;
     pointer = undefined;
+    renderer.armorDrag = undefined;
     world.cancelDrag();
     if (gesture) {
       const target = gesture.source?.button ?? canvas;
       if (target.hasPointerCapture(gesture.id)) target.releasePointerCapture(gesture.id);
       gesture.source?.card.classList.remove("returning");
       canvas.classList.remove("return-target");
+      arenaPanel.classList.remove("join-target");
+      dragPreview.classList.remove("blocked");
+      if (dragPreview.ownerDocument !== fieldHost.document) fieldHost.document.body.append(dragPreview);
     }
     updateDragPreview();
   }
@@ -694,7 +752,7 @@ async function start(platform: Platform) {
   recycleButton.addEventListener("click", () => {
     if (!active || recycleDialog.open) return;
     const entity = world.state.entities.find(body => body.id === selected);
-    if (entity?.kind !== "creature" || entity.target?.jogress || entity.landing) return;
+    if (entity?.kind !== "creature" || entity.target?.jogress || entity.target?.armor || entity.landing) return;
     if (world.showcaseStatus(entity) !== "first") {
       recycleCreature(entity.id);
       return;
@@ -728,6 +786,9 @@ async function start(platform: Platform) {
     renderer.draw(selected);
   }) : undefined;
   function bindInput(doc: Document) {
+    doc.addEventListener("keydown", event => {
+      if (event.key === "Escape" && (pointer?.source || pointer?.armor)) cancelGesture();
+    });
     if (gmConsole) doc.addEventListener("keydown", gmConsole.handleKey);
     doc.addEventListener("pointerdown", event => {
       if (event.isTrusted && event.pointerType === "mouse") sound.unlock();
@@ -795,6 +856,8 @@ async function start(platform: Platform) {
       pointer.canceledTap = true;
       sound.play("grab");
       card.classList.add("returning");
+      // The pasture preview normally follows its detached window, but registration stays here.
+      if (dragPreview.ownerDocument !== document) document.body.append(dragPreview);
       dragImage.src = assetPath(entry.frame);
       dragImage.style.removeProperty("--drag-sprite-scale");
       dragPreview.hidden = false;
@@ -809,7 +872,12 @@ async function start(platform: Platform) {
     if (!pointer?.source || pointer.id !== event.pointerId) return;
     const { source: { entry, card }, canceledTap } = pointer;
     cancelGesture();
-    if (canceledTap) returnToField(entry, card, renderer.toWorld(event.clientX, event.clientY));
+    if (!canceledTap) return;
+    if (arena.lobbyOpen) {
+      if (overArena(event.clientX, event.clientY) && arena.joinShowcase(entry.id)) sound.play("land");
+    } else {
+      returnToField(entry, card, renderer.toWorld(event.clientX, event.clientY));
+    }
   });
   function returnToField(entry: ShowcaseEntry, card: HTMLElement, point?: Point) {
     if (otherTab) return showToast("请刷新页面后继续。");
@@ -824,7 +892,7 @@ async function start(platform: Platform) {
     if (result !== "returned") return showToast(returnMessages[result]);
     if (historyDialog.open) historyDialog.close();
     card.remove();
-    withdrawFromLobby(entry.id);
+    arena.withdraw(entry.id);
     sound.play("land");
     save("milestone");
     refresh();
@@ -840,23 +908,31 @@ async function start(platform: Platform) {
   showcaseList.addEventListener("pointercancel", cancelPointer);
   showcaseList.addEventListener("lostpointercapture", cancelPointer);
   window.addEventListener("blur", () => {
-    if (pointer?.source) cancelGesture();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && pointer?.source) cancelGesture();
+    if (pointer?.source || pointer?.armor) cancelGesture();
   });
   canvas.addEventListener("pointerdown", event => {
     if (!active || pointer || event.button !== 0) return;
-    const entity = renderer.hit(renderer.toWorld(event.clientX, event.clientY));
+    const point = renderer.toWorld(event.clientX, event.clientY);
+    const name = armorAt(world, point);
+    if (name) closeInspection();
+    const entity = name ? undefined : renderer.hit(point);
     pointer = {
-      id: event.pointerId, entity, x: event.clientX, y: event.clientY, canceledTap: false
+      id: event.pointerId, entity, armor: name, x: event.clientX, y: event.clientY, canceledTap: false
     };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", event => {
     if (!pointer || pointer.id !== event.pointerId) return;
     if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 7) pointer.canceledTap = true;
-    if (!pointer.canceledTap || pointer.entity?.kind !== "creature") return;
+    if (!pointer.canceledTap) return;
+    if (pointer.armor) {
+      const name = pointer.armor;
+      if (!world.canDragArmor(name)) return cancelGesture();
+      if (!renderer.armorDrag) sound.play("grab");
+      renderer.armorDrag = { name, point: renderer.toWorld(event.clientX, event.clientY) };
+      return;
+    }
+    if (pointer.entity?.kind !== "creature") return;
     if (!world.dragged) {
       if (!world.beginDrag(pointer.entity.id)) return cancelGesture();
       sound.play("grab");
@@ -871,6 +947,26 @@ async function start(platform: Platform) {
     if (!pointer || pointer.id !== event.pointerId) return;
     const gesture = pointer;
     const point = renderer.toWorld(event.clientX, event.clientY);
+    if (gesture.armor) {
+      const name = gesture.armor;
+      const dragging = !!renderer.armorDrag;
+      cancelGesture();
+      if (!gesture.canceledTap && armorAt(world, point) === name) {
+        const sources = [...config.forms.values()].filter(form => armorTarget(config, form, name));
+        showToast(`${name}装甲 · 适配${sources.map(form => form.name).join("、")}`);
+      } else if (dragging) {
+        const recipient = world.state.entities.filter(entity => world.armorRoute(entity, name))
+          .map(entity => ({ entity, gap: Math.hypot(entity.x - point.x, entity.y - 31 - point.y) }))
+          .sort((a, b) => a.gap - b.gap)[0];
+        if (recipient && recipient.gap <= 44 && world.useArmor(name, recipient.entity.id)) {
+          sound.play("land");
+          save("milestone");
+        }
+      }
+      refresh();
+      renderer.draw(selected);
+      return;
+    }
     const result = world.releaseDrag(point);
     cancelGesture();
     if (!result && !gesture.canceledTap && world.insideField(point)) {
@@ -897,11 +993,12 @@ async function start(platform: Platform) {
   historyDialog.addEventListener("click", event => {
     if (event.target === historyDialog) historyDialog.close();
   });
-  const withdrawFromLobby = bindArena(world, config, sprites, sound, () => {
+  const arena = bindArena(world, config, sprites, sound, () => {
     cancelGesture();
     closeInspection();
-    sound.play("toggle");
-  });
+    updateShowcase();
+    updateRegistrations();
+  }, updateRegistrations);
   syncRunState();
 }
 

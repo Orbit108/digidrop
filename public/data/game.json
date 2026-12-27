@@ -7,6 +7,7 @@
     "minimumEvolutionStage": 5, "discoveryXp": 100, "showcaseXp": 70, "evolutionXp": 40
   },
   "showcase": { "minimumStage": 6 },
+  "relic": { "intervalSeconds": [180, 420], "digSeconds": 24, "reward": 1000, "riseSeconds": 2.4 },
   "arena": {
     "startingDataMin": 3000, "dataCap": 6500,
     "orbitDistance": 86, "turnSeconds": 0.24,

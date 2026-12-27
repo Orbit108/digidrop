@@ -1,5 +1,7 @@
 import { drawDisintegration, drawEvolutionEgg, drawJogressBurst, drawJogressTrail, drawLoot, jogressPhase, jogressPosition, jogressScale } from "./field-effects.js";
 import type { Form } from "./config.js";
+import type { Armor } from "./armor.js";
+import { armorAtlasPath, drawArmorBar, drawArmorRise, drawArmorWrap, drawRelic } from "./armor-effects.js";
 import { spriteScaleForData } from "./body-size.js";
 import { drawFittedFrame, spriteMirror, type SpriteAssets } from "./sprites.js";
 import { clamp, type Creature, type Entity, type Meat, type Point, type World } from "./world.js";
@@ -7,8 +9,11 @@ import { clamp, type Creature, type Entity, type Meat, type Point, type World } 
 const compareDrawingDepth = (a: Entity | Meat, b: Entity | Meat) => a.y - b.y || a.id - b.id;
 
 export class Renderer {
+  armorDrag?: { name: Armor; point: Point };
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly armorAtlas: HTMLImageElement;
   private readonly background = document.createElement("canvas");
+  private readonly dimLayer = document.createElement("canvas").getContext("2d")!;
   private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   constructor(readonly canvas: HTMLCanvasElement, readonly world: World, private readonly sprites: SpriteAssets) {
@@ -19,6 +24,7 @@ export class Renderer {
     this.background.height = height;
     this.paintLandscape(this.background.getContext("2d")!);
     sprites.image(world.config.settings.food.sprite);
+    this.armorAtlas = sprites.image(armorAtlasPath);
     for (const [id] of world.config.eggs) sprites.preload(world.config.forms.get(id)!);
   }
 
@@ -221,18 +227,46 @@ export class Renderer {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.background, 0, 0);
     const drag = this.world.dragged;
+    const site = this.world.state.relic;
+    if (site && site.droppedAt === undefined) drawRelic(ctx, this.armorAtlas, this.world, this.reducedMotion.matches);
     const floor = [...this.world.state.entities, ...this.world.meat].sort(compareDrawingDepth);
+    // Composite effects together before dimming, including additive flashes and particle trails.
+    const actors = this.armorDrag ? this.dimLayer : ctx;
+    if (actors !== ctx) {
+      if (actors.canvas.width !== pixelsWide || actors.canvas.height !== pixelsHigh) {
+        actors.canvas.width = pixelsWide;
+        actors.canvas.height = pixelsHigh;
+      }
+      actors.setTransform(ctx.getTransform());
+      actors.imageSmoothingEnabled = false;
+      actors.clearRect(0, 0, width, height);
+    }
+    // Draw recipients last so a nearby, ineligible creature cannot obscure them.
+    const recipients: Entity[] = [];
     for (const item of floor) {
       if (!("kind" in item)) this.drawMeat(item);
-      else if (item !== drag?.entity && !(item.kind === "creature" && item.target?.jogress)) this.drawEntity(item, selected === item.id);
+      else if (item !== drag?.entity && !(item.kind === "creature" && item.target?.jogress)) {
+        if (this.armorDrag && this.world.armorRoute(item, this.armorDrag.name)) recipients.push(item);
+        else this.drawEntity(actors, item, !this.armorDrag && selected === item.id);
+      }
     }
-    this.drawJogress();
-    this.drawEffects();
-    if (drag && !this.world.draggingOut) this.drawEntity(drag.entity, false, drag.position);
+    if (site?.droppedAt !== undefined) drawRelic(ctx, this.armorAtlas, this.world, this.reducedMotion.matches);
+    this.drawJogress(actors);
+    this.drawEffects(actors);
+    if (actors !== ctx) {
+      actors.save();
+      actors.globalCompositeOperation = "source-atop";
+      actors.fillStyle = "rgba(0,0,0,.67)";
+      actors.fillRect(0, 0, width, height);
+      actors.restore();
+      ctx.drawImage(actors.canvas, 0, 0, width, height);
+    }
+    for (const recipient of recipients) this.drawEntity(ctx, recipient, false);
+    if (drag && !this.world.draggingOut) this.drawEntity(ctx, drag.entity, false, drag.position);
+    drawArmorBar(ctx, this.armorAtlas, this.world, display.width, this.reducedMotion.matches, this.armorDrag);
   }
 
-  private drawJogress() {
-    const ctx = this.ctx;
+  private drawJogress(ctx: CanvasRenderingContext2D) {
     const { tick, entities } = this.world.state;
     const { spriteSize, effects: { jogress: { riseHeight, orbitTurns } } } = this.world.config.settings.presentation;
     const reduced = this.reducedMotion.matches;
@@ -242,8 +276,8 @@ export class Renderer {
       if (!partner) continue;
       const { id, completesAt, jogress: { startsAt } } = entity.target;
       if (tick < startsAt) {
-        this.drawEntity(entity, false);
-        this.drawEntity(partner, false);
+        this.drawEntity(ctx, entity, false);
+        this.drawEntity(ctx, partner, false);
         continue;
       }
       const { phase, progress } = this.jogressPhase(tick, startsAt, completesAt);
@@ -272,7 +306,7 @@ export class Renderer {
       }
       for (const [from, other] of actors) {
         const pose = this.jogressPose(from, other, progress);
-        this.drawEntity(from, false, pose, pose.scale);
+        this.drawEntity(ctx, from, false, pose, pose.scale);
       }
     }
   }
@@ -308,8 +342,7 @@ export class Renderer {
     }
   }
 
-  private drawEntity(entity: Entity, selected: boolean, position: Point = this.visualPosition(entity), scale = 1) {
-    const ctx = this.ctx;
+  private drawEntity(ctx: CanvasRenderingContext2D, entity: Entity, selected: boolean, position: Point = this.visualPosition(entity), scale = 1) {
     const { x, y } = position;
     const { presentation, movement } = this.world.config.settings;
     const joint = entity.kind === "creature" && entity.target?.jogress;
@@ -352,10 +385,15 @@ export class Renderer {
     const dataSprite = form.spriteGrowth ? this.dataSprite(form, entity, image, position, scale) : undefined;
     const labelHeight = frame?.height ?? fitSize ?? size;
     const evolutionSize = Math.max(labelHeight, movement.bodyRadius * 2);
+    const armor = entity.target?.armor;
+    const rising = armor && tick < armor.wrapsAt;
+    const rise = armor ? (tick - armor.startsAt) / (armor.wrapsAt - armor.startsAt) : 0;
+    if (rising) drawArmorRise(ctx, this.armorAtlas, armor.name, position, evolutionSize, rise, this.reducedMotion.matches, true);
+    const digging = this.world.isDigging(entity);
     let evolutionProgress = 0;
     if (entity.target && !joint) {
       this.sprites.preload(this.world.config.forms.get(entity.target.id)!);
-      evolutionProgress = this.reducedMotion.matches ? 1 : clamp(
+      evolutionProgress = rising ? 0 : this.reducedMotion.matches ? 1 : clamp(
         1 - (entity.target.completesAt - tick) / this.world.ticks(this.world.config.settings.evolution.durationSeconds), 0, 1
       );
     }
@@ -368,6 +406,7 @@ export class Renderer {
         ctx.drawImage(image, -width / 2, 0, width, height);
       } else {
         ctx.translate(x, y + (frame ? 0 : size * .06) * scale + (joint ? 0 : pulse * 1.2));
+        if (digging && !this.reducedMotion.matches) ctx.rotate(entity.facing * (.13 + pulse * .16));
         ctx.scale(spriteMirror(entity.facing, presentation.spriteSourceFacing) * scale, scale);
         if (frame) drawFittedFrame(ctx, image, frame, -frame.width / 2, -frame.height);
         else ctx.drawImage(image, -size / 2, -size, size, size);
@@ -375,12 +414,19 @@ export class Renderer {
       ctx.restore();
     }
     if (joint) return;
+    if (rising) {
+      drawArmorRise(ctx, this.armorAtlas, armor.name, position, evolutionSize, rise, this.reducedMotion.matches, false);
+      return;
+    }
     if (entity.target) drawEvolutionEgg(ctx, { x, y }, evolutionSize, evolutionProgress);
+    if (armor) drawArmorWrap(ctx, armor.name, position, evolutionSize, evolutionProgress);
+    if (ctx === this.dimLayer) return;
 
     const showcaseStatus = this.world.showcaseStatus(entity);
     const duplicate = showcaseStatus === "duplicate";
     const attr = form.attribute ? this.world.config.settings.combat.attributes[form.attribute] : null;
-    const tag = entity.target ? "进化中" : showcaseStatus ? (duplicate ? "◆ 已重复" : "◆ 可展示") : form.name;
+    const tag = armor ? "装甲进化中" : entity.target ? "进化中" : digging ? "挖掘中" :
+      showcaseStatus ? (duplicate ? "◆ 已重复" : "◆ 可展示") : form.name;
     ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const labelWidth = ctx.measureText(tag).width + 16;
     ctx.fillStyle = duplicate ? "#ffc0c0" : showcaseStatus ? "#8df5da" : "#0d262bdd";
@@ -391,13 +437,14 @@ export class Renderer {
     ctx.fillText(tag, labelX, labelY);
   }
 
-  private drawEffects() {
-    const ctx = this.ctx;
+  private drawEffects(actors: CanvasRenderingContext2D) {
     const { presentation } = this.world.config.settings;
     const duration = this.world.ticks(presentation.effectSeconds);
     if (!this.reducedMotion.matches) {
+      const ctx = this.ctx;
       const { tick, entities } = this.world.state;
       for (const effect of this.world.effects) {
+        if (effect.kind === "armor") continue; // Drawn over the inventory bar.
         const effectTicks = effect.kind === "loot" ? this.world.ticks(presentation.effects.lootSeconds)
           : effect.egg ? this.rebirthTicks() : this.world.ticks(presentation.effects.deathSeconds);
         const progress = (tick - effect.tick) / effectTicks;
@@ -423,6 +470,7 @@ export class Renderer {
     }
     for (const event of this.world.state.events) {
       if (!event.point || !event.marker) continue;
+      const ctx = event.kind === "evolved" || event.kind === "evolving" ? actors : this.ctx;
       const elapsed = (this.world.state.tick - event.tick) / duration;
       if (elapsed >= 1) continue;
       const opacity = clamp(1 - elapsed, 0, 1);

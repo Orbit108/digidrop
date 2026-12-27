@@ -5,8 +5,8 @@ import { get, text } from "./dom.js";
 import { positionInspection, renderIndividual } from "./individual.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { spriteMirror, type SpriteAssets } from "./sprites.js";
-import type { World } from "./world.js";
-import type { ArenaConfig } from "./arena-skills.js";
+import type { ShowcaseEntry, World } from "./world.js";
+import { passiveDescription, type ArenaConfig } from "./arena-skills.js";
 import type { SoundEffects } from "./sound.js";
 
 interface LobbyPlayer {
@@ -14,19 +14,33 @@ interface LobbyPlayer {
   showcaseId?: number;
 }
 
-export function arenaShowcaseChoices(world: World, players: readonly LobbyPlayer[]) {
-  if (players.length >= ARENA_SEATS) return [];
-  const forms = world.config.forms;
-  const stage = players.length ? forms.get(players[0].entry.formId)!.stage : undefined;
-  const joined = new Set(players.map(player => player.showcaseId));
-  return world.state.showcase.filter(item => {
-    const form = forms.get(item.formId);
-    return item.dp !== null && form?.dp != null && !joined.has(item.id)
-      && (stage === undefined || form.stage === stage);
-  });
+function registrationStage(world: World, players: readonly LobbyPlayer[]) {
+  return players.length ? world.config.forms.get(players[0].entry.formId)!.stage : undefined;
 }
 
-export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAssets, sound: SoundEffects, onSwitch: () => void) {
+function registrationError(world: World, players: readonly LobbyPlayer[], formId: string, showcaseId?: number) {
+  if (players.length >= ARENA_SEATS) return "阵容已满，请先移除一位选手。";
+  if (showcaseId !== undefined && players.some(player => player.showcaseId === showcaseId)) {
+    return "这只数码兽已加入阵容。";
+  }
+  const form = world.config.forms.get(formId);
+  if (form?.dp == null) return "这只数码兽暂时无法参赛。";
+  const stage = registrationStage(world, players);
+  if (stage !== undefined && stage !== form.stage) {
+    return "请选择与首位选手同一养成阶段的数码兽。";
+  }
+}
+
+function canJoinShowcase(world: World, players: readonly LobbyPlayer[], item: ShowcaseEntry) {
+  return item.dp !== null && !registrationError(world, players, item.formId, item.id);
+}
+
+export function arenaShowcaseChoices(world: World, players: readonly LobbyPlayer[]) {
+  return world.state.showcase.filter(item => canJoinShowcase(world, players, item));
+}
+
+export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAssets, sound: SoundEffects,
+  onViewChange: () => void, onRegistrationChange: () => void) {
   const field = get("habitat");
   const panel = get("arena-panel");
   panel.style.setProperty("--stand-sweep", config.settings.presentation.effects.arena.standSweepSeconds + "s");
@@ -118,7 +132,7 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
       const remove = text("button", "×") as HTMLButtonElement;
       remove.type = "button";
       remove.setAttribute("aria-label", "移除第 " + (index + 1) + " 位选手 " + name);
-      remove.addEventListener("click", () => { players.splice(index, 1); updateLobby(); });
+      remove.addEventListener("click", () => { removePlayer(index); updateLobby(); });
       row.append(sprites.portrait(form.frames[0], form, "", "icon"), text("strong", name),
         text("small", local ? "本地" : "导入"), remove);
       return row;
@@ -132,16 +146,16 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
   }
 
   function addPlayer(entry: ArenaEntry, showcaseId?: number) {
-    if (players.length >= ARENA_SEATS) throw new Error("阵容已满，请先移除一位选手。");
-    if (showcaseId !== undefined && players.some(player => player.showcaseId === showcaseId)) {
-      throw new Error("这只数码兽已加入阵容。");
-    }
-    const first = players[0]?.entry;
-    if (first && config.forms.get(first.formId)!.stage !== config.forms.get(entry.formId)!.stage) {
-      throw new Error("请选择与首位选手同一养成阶段的数码兽。");
-    }
+    const error = registrationError(world, players, entry.formId, showcaseId);
+    if (error) throw new Error(error);
     players.push({ entry, showcaseId });
+    onRegistrationChange();
     updateLobby();
+  }
+
+  function removePlayer(index: number) {
+    players.splice(index, 1);
+    onRegistrationChange();
   }
 
   function reportError(error: unknown) {
@@ -265,6 +279,8 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
         : (s.refundOnHit ? "基础" : "") + "冷却 " + s.cooldown + " 秒";
       return s.name + " · " + effect + travel + drain + " · " + cooldown;
     }).join("\n");
+    const passive = fighter.form.arenaPassive;
+    if (passive) row.title += "\n" + passive.name + "（被动） · " + passiveDescription(passive);
     row.toggleAttribute("data-player", !fighter.bot);
     const portrait = sprites.portrait(fighter.form.frames[0], fighter.form, fighter.form.name, "icon");
     const bar = document.createElement("progress");
@@ -347,19 +363,21 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     lobby.hidden = setup.hidden = true;
     running.hidden = false;
     status.textContent = "";
+    onViewChange();
     syncPlayback();
   }
 
   function selectMode(open: boolean) {
     if (open === !panel.hidden) return;
     closeDetails();
-    onSwitch();
+    sound.play("toggle");
     panel.hidden = !open;
     field.dataset.mode = open ? "arena" : "pasture";
     field.setAttribute("aria-labelledby", open ? arenaButton.id : pastureButton.id);
     pastureButton.setAttribute("aria-pressed", String(!open));
     arenaButton.setAttribute("aria-pressed", String(open));
     if (open && !match) updateLobby();
+    onViewChange();
     syncPlayback();
   }
   pastureButton.disabled = arenaButton.disabled = false;
@@ -370,16 +388,23 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
   });
   document.addEventListener("visibilitychange", syncPlayback);
   source.addEventListener("focus", updateChoices);
-  add.addEventListener("click", () => {
-    const id = Number(source.value);
+  function joinShowcase(id: number) {
+    if (panel.hidden || match) return false;
     const entry = showcaseArenaEntry(world, id);
     if (!entry) {
       updateChoices();
-      status.textContent = "请重新选择展示栏中的参赛个体。";
-      return;
+      status.textContent = "这只数码兽暂时无法参赛，请重新选择。";
+      return false;
     }
-    try { addPlayer(entry, id); } catch (error) { reportError(error); }
-  });
+    try {
+      addPlayer(entry, id);
+      return true;
+    } catch (error) {
+      reportError(error);
+      return false;
+    }
+  }
+  add.addEventListener("click", () => joinShowcase(Number(source.value)));
   get("arena-import").addEventListener("submit", event => {
     event.preventDefault();
     try {
@@ -402,6 +427,7 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
     running.hidden = true;
     lobby.hidden = setup.hidden = false;
     updateLobby();
+    onViewChange();
     syncPlayback();
   });
   share.addEventListener("click", () => {
@@ -417,9 +443,16 @@ export function bindArena(world: World, config: ArenaConfig, sprites: SpriteAsse
       outputCode.select();
     }
   });
-  // An ongoing match keeps its own snapshot. Rebuild the lobby on the next visit.
-  return (id: number) => {
-    const index = players.findIndex(player => player.showcaseId === id);
-    if (index >= 0) players.splice(index, 1);
+  return {
+    get lobbyOpen() { return !panel.hidden && !match; },
+    get stage() { return registrationStage(world, players); },
+    isRegistered: (id: number) => players.some(player => player.showcaseId === id),
+    canJoin: (entry: ShowcaseEntry) => canJoinShowcase(world, players, entry),
+    joinShowcase,
+    // An ongoing match keeps its own snapshot. Rebuild the lobby on the next visit.
+    withdraw(id: number) {
+      const index = players.findIndex(player => player.showcaseId === id);
+      if (index >= 0) removePlayer(index);
+    }
   };
 }

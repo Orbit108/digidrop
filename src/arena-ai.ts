@@ -54,7 +54,7 @@ function choose(m: ArenaMatch, f: ArenaFighter, target: ArenaFighter, grounded: 
 function threatActive(m: ArenaMatch, f: ArenaFighter, cast: Cast) {
   if (m.fighters[cast.slot].cast === cast) return true;
   // A locked blast can still be in flight after the caster has moved on or died.
-  return m.combat.shots.some(shot => shot.cast === cast && (cast.skill.type === "chargedProjectile"
+  return m.combat.shots.some(shot => shot.cast === cast && !shot.missile && (cast.skill.type === "chargedProjectile"
     || (f.x - shot.x) * Math.cos(shot.angle) + (f.y - shot.y) * Math.sin(shot.angle) >= 0));
 }
 
