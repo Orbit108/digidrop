@@ -1,3 +1,4 @@
+import { reachableUltimateOptions } from "./evolution.js";
 import { act } from "./arena-ai.js";
 import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
 import { ArenaCombat, airborne, along, coordinate, distance as gapBetween, firstContact, incomingDamageScale, type Cast, type Position } from "./arena-combat.js";
@@ -10,10 +11,18 @@ export const ARENA_HEIGHT = 520;
 export const arenaFloor = { left: 93, right: 867, top: 93, bottom: 453 };
 
 export interface ArenaEntry { formId: string; growthDp: number; data: number; readonly pastureData?: number }
-export interface ArenaSeat extends ArenaEntry { bot: boolean }
-export interface ArenaBattle { seed: number; seats: ArenaSeat[] }
+export interface ArenaSeat extends ArenaEntry {
+  bot: boolean;
+  team?: "party" | "boss";
+  damageScale?: number;
+  cooldownRate?: number;
+}
+export interface ArenaBattle { seed: number; seats: ArenaSeat[]; miracle?: boolean }
+export interface Awakening { slot: number; tick: number; from: Form; to: Form; cap: number; bonus: number }
 export interface ArenaFighter extends ArenaSeat {
   readonly initialData: number;
+  damageDealt: number;
+  eggTick?: number;
   readonly grownSprite?: { width: number; height: number; shadowScale: number };
   slot: number; form: Form; dp: number; x: number; y: number;
   previousX: number; previousY: number;
@@ -28,8 +37,9 @@ export interface ArenaFighter extends ArenaSeat {
   recoverUntil: number; hitTick: number; dodgeReady: number; slowUntil: number;
   dodge?: { start: number; end: number; angle: number; threat: Cast };
   dodgeBoost?: { until: number; cooldownTicks: number; chance: number };
+  lingeringGuard?: Cast["guard"];
   stunUntil: number; frozenUntil: number;
-  push?: { angle: number; speed: number; until: number; collision?: Cast };
+  push?: { angle: number; speed: number; until: number; collision?: Cast; forced?: boolean };
   burn?: { source: number; damage: number; next: number; end: number };
   opponentSlot?: number;
 }
@@ -55,6 +65,16 @@ export function arenaStageDp(config: GameConfig, stage: number) {
   return dp[Math.floor((dp.length - 1) / 2)];
 }
 
+export function arenaSeatBaselines(config: GameConfig, seats: readonly ArenaSeat[]) {
+  const byStage = new Map<number, number>();
+  return seats.map(seat => {
+    // Rifts use the party leader's baseline. Individual entrants use their own stage.
+    const stage = config.forms.get(seat.team ? seats[0].formId : seat.formId)!.stage;
+    if (!byStage.has(stage)) byStage.set(stage, arenaStageDp(config, stage));
+    return byStage.get(stage)!;
+  });
+}
+
 export function arenaEntry(config: GameConfig, formId: string, growthDp: number, data: number): ArenaEntry {
   const form = config.forms.get(formId);
   if (!form || form.dp === null || !Number.isSafeInteger(growthDp) || growthDp < 0 || !Number.isSafeInteger(data) || data < 0) {
@@ -66,16 +86,32 @@ export function arenaEntry(config: GameConfig, formId: string, growthDp: number,
   return { formId, growthDp, data: startingData };
 }
 
-export function prepareArenaBattle(config: GameConfig, players: readonly ArenaEntry[], seed: number): ArenaBattle {
-  if (players.length < 1 || players.length > ARENA_SEATS) throw new Error("请加入 1 至 8 只参赛数码兽。");
+export function arenaMinimumEntries(autoFill: boolean) {
+  return autoFill ? 1 : 2;
+}
+
+export function prepareArenaBattle(config: GameConfig, players: readonly ArenaEntry[], seed: number,
+  autoFill = true, limitStage = true): ArenaBattle {
+  const minimum = arenaMinimumEntries(autoFill);
+  if (players.length < minimum || players.length > ARENA_SEATS) {
+    throw new Error(`请加入 ${minimum} 至 ${ARENA_SEATS} 只参赛数码兽。`);
+  }
   const entrants = players.map(({ formId, growthDp, data, pastureData }) => arenaEntry(config, formId, growthDp, pastureData ?? data));
-  const stage = config.forms.get(entrants[0].formId)!.stage;
-  if (entrants.some(entry => config.forms.get(entry.formId)!.stage !== stage)) {
+  const stages = entrants.map(entry => config.forms.get(entry.formId)!.stage);
+  const uniqueStages = new Set(stages);
+  if (limitStage && uniqueStages.size > 1) {
     throw new Error("同一场比赛的参赛数码兽必须属于同一养成阶段。");
   }
-  const forms = [...config.forms.values()].filter(form => form.stage === stage && form.dp !== null);
+  const seats: ArenaSeat[] = entrants.map(entry => ({ ...entry, bot: false }));
+  const battle = { seed: seed >>> 0, seats };
+  if (!autoFill || seats.length === ARENA_SEATS) return battle;
+
   const chosen = new Set(entrants.map(entry => entry.formId));
-  let remaining = forms.filter(form => !chosen.has(form.id));
+  const pools = new Map<number, { forms: Form[]; remaining: Form[] }>();
+  for (const stage of uniqueStages) {
+    const forms = [...config.forms.values()].filter(form => form.stage === stage && form.dp !== null);
+    pools.set(stage, { forms, remaining: forms.filter(form => !chosen.has(form.id)) });
+  }
   const average = (key: "growthDp" | "data") => {
     const divisor = BigInt(entrants.length);
     const total = entrants.reduce((sum, entry) => sum + BigInt(entry[key]), 0n);
@@ -84,13 +120,15 @@ export function prepareArenaBattle(config: GameConfig, players: readonly ArenaEn
   const growthDp = average("growthDp");
   const data = average("data");
   const random = arenaRandom(seed);
-  const seats: ArenaSeat[] = entrants.map(entry => ({ ...entry, bot: false }));
   while (seats.length < ARENA_SEATS) {
-    if (!remaining.length) remaining = forms.slice();
-    const [form] = remaining.splice(Math.floor(random() * remaining.length), 1);
+    // Sample only registered entrants, keeping the original random sequence for single-stage matches.
+    const stage = uniqueStages.size === 1 ? stages[0] : stages[Math.floor(random() * stages.length)];
+    const pool = pools.get(stage)!;
+    if (!pool.remaining.length) pool.remaining = pool.forms.slice();
+    const [form] = pool.remaining.splice(Math.floor(random() * pool.remaining.length), 1);
     seats.push({ formId: form.id, growthDp, data, bot: true });
   }
-  return { seed: seed >>> 0, seats };
+  return battle;
 }
 
 function bodyScale(config: GameConfig, seat: ArenaEntry) {
@@ -98,11 +136,19 @@ function bodyScale(config: GameConfig, seat: ArenaEntry) {
   return bodyRadiusForData(config.forms.get(seat.formId)!, seat.pastureData ?? seat.data, base) / base;
 }
 
-// Resolve size once per entrant so targeting, warnings and replay validation use the same radius.
-export function arenaSeatSkills(config: ArenaConfig, seat: ArenaEntry) {
+// Resolve per-seat modifiers once. Combat, cooldown bars and replays share the same skills.
+export function arenaSeatSkills(config: ArenaConfig, seat: ArenaSeat) {
   const skills = config.arenaSkills.get(seat.formId)!;
   const scale = bodyScale(config, seat);
-  return scale === 1 ? skills : skills.map(s => s.dive ? { ...s, radius: s.radius * scale } : s);
+  const rate = seat.cooldownRate ?? 1;
+  if (scale === 1 && rate === 1) return skills;
+  return skills.map(s => {
+    if (s.dive && scale !== 1) s = { ...s, radius: s.radius * scale };
+    if (rate === 1) return s;
+    const adjusted = { ...s, cooldown: s.cooldown / rate };
+    if (s.independentCooldown !== undefined) adjusted.independentCooldown = s.independentCooldown / rate;
+    return adjusted;
+  });
 }
 
 export class ArenaMatch {
@@ -111,47 +157,105 @@ export class ArenaMatch {
   readonly tickRate: number;
   tick = 0;
   winner?: ArenaFighter;
+  readonly miracle: boolean;
+  awakening?: Awakening;
   readonly combat = new ArenaCombat(this);
   readonly random: () => number;
   private nextMeat: number;
   private nextProtein: number;
 
   constructor(readonly config: ArenaConfig, battle: ArenaBattle) {
+    this.miracle = !!battle.miracle;
     this.tickRate = config.settings.simulation.ticksPerSecond;
     this.random = arenaRandom(battle.seed ^ 0x9e3779b9);
     const startAngle = this.random() * Math.PI * 2;
+    // Rift teams keep their original slots. Spread individual entrants around the whole ring.
+    const spawnSlots = battle.seats[0].team ? ARENA_SEATS : battle.seats.length;
     const positions = battle.seats.map((_, index) => index);
     for (let index = positions.length - 1; index > 0; index--) {
       const other = Math.floor(this.random() * (index + 1));
       [positions[index], positions[other]] = [positions[other], positions[index]];
     }
-    const { baseDpWeight, baseDpSwing, growthDpCap, growthDpScale, meatSeconds, proteinSeconds } = config.settings.arena;
-    const baseline = arenaStageDp(config, config.forms.get(battle.seats[0].formId)!.stage);
+    const { meatSeconds, proteinSeconds } = config.settings.arena;
+    const baselines = arenaSeatBaselines(config, battle.seats);
     this.fighters = battle.seats.map((seat, slot) => {
-      const form = config.forms.get(seat.formId)!;
-      const sizeData = seat.pastureData ?? seat.data;
-      const scale = spriteScaleForData(form, sizeData);
-      const grownSprite = form.spriteGrowth && {
-        width: form.spriteGrowth.spriteWidth * scale,
-        height: form.spriteGrowth.spriteHeight * scale,
-        shadowScale: bodyScale(config, seat)
-      };
-      const skills = arenaSeatSkills(config, seat);
-      const base = clamp((form.dp! - baseline) * baseDpWeight, -baseDpSwing, baseDpSwing);
-      const growth = growthDpCap * (seat.growthDp / (seat.growthDp + growthDpScale));
-      const angle = startAngle + positions[slot] * (2 * Math.PI / ARENA_SEATS);
+      const angle = startAngle + positions[slot] * (2 * Math.PI / spawnSlots);
       const x = coordinate(480 + Math.cos(angle) * 155), y = coordinate(273 + Math.sin(angle) * 155);
       return {
-        ...seat, initialData: seat.data, form, slot, grownSprite, dp: Math.round(baseline + base + growth),
+        ...seat, initialData: seat.data, damageDealt: 0, slot,
         x, y, previousX: x, previousY: y,
         facing: Math.cos(angle) > 0 ? -1 : 1, cooldownUntil: this.spawnDelay(config.settings.arena.openingSeconds), proteinUntil: 0,
         vx: 0, vy: 0, recoverUntil: 0, hitTick: -Infinity, slowUntil: 0, dodgeReady: 0, stunUntil: 0, frozenUntil: 0,
-        skills, meleeOnly: skills.every(s => ["strike", "slash", "dash", "nova"].includes(s.type)),
-        tactic: ["free", "variable"].includes(form.attribute!) ? ["data", "virus", "vaccine"][Math.floor(this.random() * 3)] : form.attribute!
+        ...this.formStats(seat, baselines[slot])
       };
     });
     this.nextMeat = this.spawnDelay(meatSeconds);
     this.nextProtein = this.spawnDelay(proteinSeconds);
+  }
+
+  private formStats(seat: ArenaSeat, baseline: number) {
+    const { baseDpWeight, baseDpSwing, growthDpCap, growthDpScale } = this.config.settings.arena;
+    const form = this.config.forms.get(seat.formId)!;
+    const sizeData = seat.pastureData ?? seat.data;
+    const scale = spriteScaleForData(form, sizeData);
+    const grownSprite = form.spriteGrowth && {
+      width: form.spriteGrowth.spriteWidth * scale,
+      height: form.spriteGrowth.spriteHeight * scale,
+      shadowScale: bodyScale(this.config, seat)
+    };
+    const skills = arenaSeatSkills(this.config, seat);
+    const base = clamp((form.dp! - baseline) * baseDpWeight, -baseDpSwing, baseDpSwing);
+    const growth = growthDpCap * (seat.growthDp / (seat.growthDp + growthDpScale));
+    return {
+      form, grownSprite, dp: Math.round(baseline + base + growth),
+      skills, meleeOnly: skills.every(s => ["strike", "slash", "dash", "nova"].includes(s.type)),
+      tactic: ["free", "variable"].includes(form.attribute!) ? ["data", "virus", "vaccine"][Math.floor(this.random() * 3)] : form.attribute!
+    };
+  }
+
+  private awaken() {
+    const boss = this.fighters.find(f => f.team === "boss")!;
+    if (boss.data <= 0 || boss.data * 2 >= boss.initialData || this.combat.skillInFlight(boss)) return;
+    const party = this.fighters.filter(f => f.team === "party");
+    const survivors = party.filter(f => f.data > 0);
+    if (party.length < 2 || survivors.length !== 1) return;
+    const last = survivors[0];
+    const targets = reachableUltimateOptions(this.config, last.form);
+    if (!targets.length) return;
+    const { target: to } = targets[Math.floor(this.random() * targets.length)];
+    const cap = this.config.settings.arena.dataCap * 2;
+    const bonus = cap - last.data;
+    this.awakening = { slot: last.slot, tick: this.tick, from: last.form, to, cap, bonus };
+    last.data = cap;
+    last.damageScale = 2;
+    // Keep the same fighter and slot for incoming attacks, damage credit and status effects.
+    // Only the old form's cast and skill timers end at the transformation.
+    if (last.cast) last.cast.cancelled = true;
+    last.cast = last.lastCast = undefined;
+    last.lingeringGuard = undefined;
+    last.skillCooldowns = undefined;
+    last.chargeReset = undefined;
+    last.cooldownUntil = last.recoverUntil = this.tick;
+    last.formId = to.id;
+    Object.assign(last, this.formStats(last, arenaStageDp(this.config, to.stage)));
+  }
+
+  hostile(slot: number, other: ArenaFighter) {
+    const team = this.fighters[slot].team;
+    return slot !== other.slot && (!team || team !== other.team);
+  }
+
+  opponents(slot: number, grounded: ArenaFighter[]) {
+    return this.fighters[slot].team ? grounded.filter(other => this.hostile(slot, other)) : grounded;
+  }
+
+  dataCap(f: ArenaFighter) {
+    if (!f.team) return this.config.settings.arena.dataCap;
+    return this.awakening?.slot === f.slot ? this.awakening.cap : f.initialData;
+  }
+
+  private oneTeam(left: ArenaFighter[]) {
+    return left.length > 0 && left.every(f => !this.hostile(left[0].slot, f));
   }
 
   get elapsed() { return this.tick / this.tickRate; }
@@ -210,7 +314,7 @@ export class ArenaMatch {
     const wall = this.distanceToWall(f, push.angle);
     const travel = Math.min(wall, length);
     const contact = firstContact(f, push.angle, travel, this.config.settings.movement.bodyRadius * 2,
-      grounded, f.slot, cast.slot);
+      this.opponents(cast.slot, grounded), f.slot, cast.slot);
     this.position(f, along(f, push.angle, contact?.travel ?? travel));
     if (contact || wall <= length) {
       this.combat.collide(cast, f);
@@ -242,9 +346,13 @@ export class ArenaMatch {
     for (const f of alive) {
       if (f.data) continue;
       f.cast = undefined;
+      f.lingeringGuard = undefined;
+      if (this.miracle && f.team === "party") f.eggTick = this.tick;
       this.combat.event("out", f.slot, f);
       this.combat.sounds.add("death");
     }
+    // Check the final roster after every hit, burn and zone tick, never between casualties.
+    if (this.miracle && !this.winner && !this.awakening) this.awaken();
   }
 
   private advance(alive: ArenaFighter[]) {
@@ -260,19 +368,20 @@ export class ArenaMatch {
     // All fighters act, but targeting and collision use the same snapshot of grounded opponents.
     const grounded = alive.filter(f => !airborne(f, this.tick));
     for (const fighter of alive) act(this, fighter, grounded, ring);
+    this.combat.pullEnemies(grounded);
     for (let i = this.items.length - 1; i >= 0; i--) {
       const item = this.items[i];
       if (item.expiresAt <= this.tick) { this.items.splice(i, 1); continue; }
       let closest: ArenaFighter | undefined;
       let distance = food.reach;
       for (const fighter of alive) {
-        if (item.kind === "meat" && fighter.data === arena.dataCap) continue;
+        if (item.kind === "meat" && fighter.data >= this.dataCap(fighter)) continue;
         const gap = gapBetween(fighter, item);
         if (gap < distance) { distance = gap; closest = fighter; }
       }
       if (!closest) continue;
       if (item.kind === "meat") {
-        const amount = Math.min(arena.dataCap - closest.data, food.data);
+        const amount = Math.min(this.dataCap(closest) - closest.data, food.data);
         closest.data += amount;
         this.combat.event("gain", closest.slot, closest, { amount });
       }
@@ -291,9 +400,9 @@ export class ArenaMatch {
     }
     this.combat.step(alive, grounded);
     const remaining = alive.filter(fighter => fighter.data > 0);
-    if (remaining.length === 1) { this.winner = remaining[0]; return; }
+    if (this.oneTeam(remaining)) { this.winner = remaining[0]; return; }
     const zoneDamage = (fighter: ArenaFighter) => {
-      const rate = arena.zoneDamagePerSecond * incomingDamageScale(fighter);
+      const rate = arena.zoneDamagePerSecond * incomingDamageScale(fighter, this.tick);
       return Math.floor(this.tick * rate / this.tickRate) - Math.floor((this.tick - 1) * rate / this.tickRate);
     };
     const exposed = (f: ArenaFighter) => !airborne(f, this.tick) && (suddenDeath || !this.inside(f, ring));
@@ -307,6 +416,6 @@ export class ArenaMatch {
     for (const fighter of remaining) {
       if (fighter !== this.winner && exposed(fighter)) fighter.data = Math.max(0, fighter.data - zoneDamage(fighter));
     }
-    if (contenders.length === 1) this.winner = contenders[0];
+    if (this.oneTeam(contenders)) this.winner = contenders[0];
   }
 }

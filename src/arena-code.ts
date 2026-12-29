@@ -1,4 +1,4 @@
-import { ARENA_SEATS, arenaEntry, arenaSeatSkills, arenaStageDp, type ArenaBattle, type ArenaEntry } from "./arena.js";
+import { ARENA_SEATS, arenaEntry, arenaSeatBaselines, arenaSeatSkills, type ArenaBattle, type ArenaEntry } from "./arena.js";
 import type { GameConfig } from "./config.js";
 import type { ArenaConfig } from "./arena-skills.js";
 import type { World } from "./world.js";
@@ -43,7 +43,9 @@ function pack({ formId, growthDp, data, pastureData }: ArenaEntry) { return [for
 function rulesFingerprint(config: ArenaConfig, battle: ArenaBattle) {
   const { arena, combat, food, movement, simulation } = config.settings;
   const forms = battle.seats.map(seat => config.forms.get(seat.formId)!);
-  const stageDp = arenaStageDp(config, forms[0].stage);
+  const baselines = arenaSeatBaselines(config, battle.seats);
+  // Keep existing single-stage codes readable.
+  const stageDp = baselines.every(dp => dp === baselines[0]) ? baselines[0] : baselines;
   const source = JSON.stringify(["skill-battle-v3", arena, combat, food.data, food.reach, movement, simulation.ticksPerSecond,
     stageDp, forms.map((form, i) => [form.stage, form.dp, form.attribute, arenaSeatSkills(config, battle.seats[i]),
       ...(form.arenaPassive ? [form.arenaPassive] : [])])]);
@@ -76,7 +78,7 @@ export function readArenaCode(config: ArenaConfig, code: string): { entry: Arena
     return { entry: readEntry(config, payload) };
   }
   if (!Array.isArray(payload) || !Number.isSafeInteger(payload[0]) || payload[0] < 0 || payload[0] > 0xffffffff
-    || !Array.isArray(payload[1]) || payload[1].length !== ARENA_SEATS) throw new Error("比赛阵容无效。");
+    || !Array.isArray(payload[1]) || payload[1].length < 2 || payload[1].length > ARENA_SEATS) throw new Error("比赛阵容无效。");
   const battle: ArenaBattle = {
     seed: payload[0],
     seats: payload[1].map(seat => {
@@ -84,8 +86,8 @@ export function readArenaCode(config: ArenaConfig, code: string): { entry: Arena
       return { ...readEntry(config, seat), bot: seat[3] };
     })
   };
-  const stage = config.forms.get(battle.seats[0].formId)!.stage;
-  if (battle.seats.every(seat => seat.bot) || battle.seats.some(seat => config.forms.get(seat.formId)!.stage !== stage)) {
+  const stages = new Set(battle.seats.filter(seat => !seat.bot).map(seat => config.forms.get(seat.formId)!.stage));
+  if (battle.seats.some(seat => seat.bot && !stages.has(config.forms.get(seat.formId)!.stage))) {
     throw new Error("比赛阵容无效。");
   }
   if (payload[2] !== rulesFingerprint(config, battle)) throw new Error("比赛码与当前角斗场规则不一致。");

@@ -8,6 +8,13 @@
   },
   "showcase": { "minimumStage": 6 },
   "relic": { "intervalSeconds": [180, 420], "digSeconds": 24, "reward": 1000, "riseSeconds": 2.4 },
+  "rift": {
+    "intervalSeconds": 60, "chance": 0.05, "partySize": 6, "reward": 5000,
+    "dungeons": [
+      { "armor": "奇迹", "boss": "Magnamon", "weight": 1, "data": 24000, "damageScale": 2.5, "cooldownRate": 1.5 },
+      { "armor": "命运", "boss": "Rapidmon (Armor)", "weight": 1, "data": 24000, "damageScale": 3.5, "cooldownRate": 1.5 }
+    ]
+  },
   "arena": {
     "startingDataMin": 3000, "dataCap": 6500,
     "orbitDistance": 86, "turnSeconds": 0.24,

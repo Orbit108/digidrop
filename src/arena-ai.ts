@@ -10,7 +10,7 @@ function opponent(m: ArenaMatch, f: ArenaFighter, grounded: ArenaFighter[]) {
   for (const enemy of grounded) {
     if (enemy === f) continue;
     let score = distance(f, enemy) - (enemy.slot === f.opponentSlot ? movement.bodyRadius : 0);
-    if (f.tactic === "virus") score += enemy.data / arena.dataCap * arena.pickupRadius;
+    if (f.tactic === "virus") score += enemy.data / m.dataCap(enemy) * arena.pickupRadius;
     if (f.tactic === "data") score += clamp((m.combatDp(enemy) - m.combatDp(f)) / 25, -30, 30);
     if (score < best) { target = enemy; best = score; }
   }
@@ -108,7 +108,7 @@ export function act(m: ArenaMatch, f: ArenaFighter, grounded: ArenaFighter[], ri
   if (f.dodge && f.dodge.end <= m.tick && (!m.inside(f, ring) || !threatActive(m, f, f.dodge.threat))) {
     f.dodge = undefined;
   }
-  if (f.push && !f.cast) {
+  if (f.push && (!f.cast || f.push.forced)) {
     m.position(f, along(f, f.push.angle, f.push.speed / m.tickRate));
     return;
   }
@@ -133,6 +133,7 @@ export function act(m: ArenaMatch, f: ArenaFighter, grounded: ArenaFighter[], ri
       return;
     }
   }
+  grounded = m.opponents(f.slot, grounded);
   const target = opponent(m, f, grounded);
   f.opponentSlot = target?.slot;
   const ready = f.cooldownUntil <= m.tick;
@@ -144,7 +145,7 @@ export function act(m: ArenaMatch, f: ArenaFighter, grounded: ArenaFighter[], ri
   let best = arena.pickupRadius * (f.tactic === "data" ? 1.5 : 1);
   for (const item of m.items) {
     if (!m.inside(item, ring) || item.expiresAt <= m.tick) continue;
-    if (item.kind === "meat" ? f.data > arena.dataCap - food.data / 2 : f.proteinUntil > m.tick + m.tickRate * 3) continue;
+    if (item.kind === "meat" ? f.data > m.dataCap(f) - food.data / 2 : f.proteinUntil > m.tick + m.tickRate * 3) continue;
     const score = distance(f, item) * (item.kind === "protein" ? .75 : 1);
     if (score < best) { best = score; pickup = item; }
   }

@@ -20,6 +20,7 @@ export class SoundEffects {
   private loopOffset = 0;
   private lastJogressStart = -1;
   private jogressRequested = false;
+  private miracleMusic = false;
   private running = false;
   private musicVolume: number;
   private effectsVolume: number;
@@ -109,6 +110,13 @@ export class SoundEffects {
     this.syncMusic();
   }
 
+  // Battle replay runs with the pasture paused. Keep its music independent of pasture ticks.
+  setMiracleMusic(active: boolean) {
+    if (this.miracleMusic === active) return;
+    this.miracleMusic = active;
+    this.syncMusic();
+  }
+
   setVolumes(music: number, effects: number) {
     const adjustMusic = music !== this.musicVolume && music > 0 && this.music && this.music.stopAt === undefined;
     this.musicVolume = music;
@@ -131,7 +139,7 @@ export class SoundEffects {
     const now = context.currentTime;
     const music = this.music;
     const silent = this.isHidden() || !this.musicVolume;
-    if (!this.running || silent) {
+    if ((!this.running && !this.miracleMusic) || silent) {
       if (!music || (music.stopAt !== undefined && (!silent || music.stopAt <= now))) return;
       const seconds = silent ? 0 : musicFadeOut;
       this.fadeMusic(0, now, seconds);
@@ -140,7 +148,8 @@ export class SoundEffects {
       return;
     }
     // Keep the loop playing while the one-shot is still decoding.
-    const track = this.jogressRequested && this.clips.has("jogressMusic") ? "jogressMusic" : "music";
+    if (this.miracleMusic && !this.clips.has("jogressMusic")) return;
+    const track = this.miracleMusic || (this.jogressRequested && this.clips.has("jogressMusic")) ? "jogressMusic" : "music";
     const clip = this.clips.get(track);
     if (!clip) {
       if (!this.loadingClips.has("music")) void this.loadClip(context, "music");
@@ -180,6 +189,7 @@ export class SoundEffects {
       // A pause also fires ended. Keep the playhead unless the song actually finished.
       if (current.stopAt !== undefined && current.stopAt < current.timelineStart + clip.duration) return;
       this.music = undefined;
+      this.miracleMusic = false;
       this.jogressRequested = false;
       this.musicOutput!.gain.setValueAtTime(0, context.currentTime);
       this.syncMusic();

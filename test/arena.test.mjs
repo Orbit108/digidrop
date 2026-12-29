@@ -130,6 +130,198 @@ test("突进锁定近处目标仍冲满射程，并命中路径末端的对手",
   assert.ok(near.data < 4000 && far.data < 4000);
 });
 
+const [plasma, storm, crusade] = config.arenaSkills.get("Magnamon");
+
+function magnamonFight(...offsets) {
+  const points = [[0, 0], ...offsets];
+  const match = new ArenaMatch(config, { seed: 21, seats: points.map(() =>
+    ({ formId: "Magnamon", growthDp: 0, data: 6500, bot: false })) });
+  match.random = () => .5;
+  match.fighters.forEach((f, i) => Object.assign(f, {
+    x: 480 + points[i][0], y: 273 + points[i][1], recoverUntil: 9999, dodgeReady: 9999, cooldownUntil: 9999
+  }));
+  return match;
+}
+
+test("等离子射击沿直线穿过队友，在首个敌人处只爆炸一次，后方原目标不受伤", () => {
+  const m = magnamonFight([310, 0], [60, 0], [140, 0], [105, 70]);
+  const [a, target, ally, blocker, nearby] = m.fighters;
+  a.team = ally.team = "party";
+  assert.equal(plasma.element, "light");
+  m.combat.start(a, target, plasma);
+  const c = a.cast;
+  assert.equal(c.release - c.start, m.ticks(.6));
+  while (m.tick < c.release - 1) m.step();
+  assert.equal(m.combat.shots.length, 0);
+  m.step();
+  assert.ok(m.combat.shots[0].x > a.x);
+  assert.equal(m.combat.shots[0].y, a.y);
+  while (m.tick < c.release + m.tickRate) m.step();
+  const hits = m.combat.events.filter(e => e.kind === "damage");
+  assert.deepEqual(hits.map(e => e.slot), [blocker.slot, nearby.slot]);
+  const impacts = m.combat.events.filter(e => e.kind === "impact");
+  assert.equal(impacts.length, 1);
+  assert.equal(impacts[0].x, c.x + 140 - settings.movement.bodyRadius - plasma.contactRadius);
+  assert.equal(m.combat.shots.length, 0);
+  assert.ok(blocker.x > c.x + 140);
+});
+
+test("等离子射击不追踪，目标移走后在指定点引爆并命中后来进入的敌人", () => {
+  const m = magnamonFight([250, 0], [0, 160]);
+  const [a, target, other] = m.fighters;
+  m.combat.start(a, target, plasma);
+  const release = a.cast.release;
+  while (m.tick < release) m.step();
+  target.y -= 140;
+  Object.assign(other, { x: target.x, y: a.y + 65 });
+  while (m.tick < release + m.tickRate) m.step();
+  const impact = m.combat.events.find(e => e.kind === "impact");
+  assert.deepEqual([impact.x, impact.y], [730, 273]);
+  assert.equal(target.data, target.initialData);
+  assert.ok(other.data < other.initialData);
+});
+
+test("极限圣战在两秒内环身打出八段光流，进出范围即时生效，减伤延续至收招后", () => {
+  const m = magnamonFight([100, 0], [-100, 0], [250, 0]);
+  const [a, front, back, late] = m.fighters;
+  assert.deepEqual([crusade.name, crusade.element], ["极限圣战", "light"]);
+  m.combat.start(a, front, crusade);
+  const { release, end } = a.cast;
+  assert.equal(end - release, m.tickRate * 2);
+  const hits = m.fighters.map(() => []);
+  while (m.tick <= end) {
+    if (m.tick === release + m.tickRate - 1) {
+      back.x -= 160;
+      late.x -= 110;
+    }
+    a.burn = { source: front.slot, next: m.tick + 1, end: m.tick + 1, damage: 100 };
+    m.step();
+    for (const e of m.combat.events) {
+      if (e.tick !== m.tick || e.kind !== "damage") continue;
+      if (e.slot === a.slot) assert.equal(e.amount, m.tick >= release ? 50 : 100);
+      hits[e.slot].push(e.tick - release);
+    }
+  }
+  assert.equal(a.cast, undefined);
+  assert.deepEqual(hits[front.slot], [0, 8, 15, 23, 30, 38, 45, 53]);
+  assert.equal(hits[back.slot].length, 4);
+  assert.equal(hits[late.slot].length, 4);
+  assert.equal(front.damageDealt, (release - 1) * 100 + 62 * 50);
+});
+
+test("极限圣战光流和收招后各减半缩圈伤害两秒，满四秒恢复原伤害", () => {
+  const m = magnamonFight([280, 0]);
+  const [a, b] = m.fighters;
+  m.tick = m.ticks(settings.arena.suddenDeathSeconds);
+  m.combat.start(a, b, crusade);
+  const { release, end } = a.cast;
+  while (m.tick < release - 1) m.step();
+  const before = a.data;
+  while (m.tick < end - 1) m.step();
+  assert.equal(before - a.data, settings.arena.zoneDamagePerSecond);
+  const recovery = a.data;
+  while (m.tick < release + m.ticks(4) - 1) m.step();
+  assert.equal(recovery - a.data, settings.arena.zoneDamagePerSecond);
+  const after = a.data;
+  while (m.tick < release + m.ticks(5) - 1) m.step();
+  assert.equal(after - a.data, settings.arena.zoneDamagePerSecond);
+});
+
+test("闪金太阳风暴扣当前资料一次，吸引 1.5 秒，以爆发时位置分三档并向外击退", () => {
+  const m = magnamonFight([150, 0], [0, -180], [-270, 0], [0, 150], [220, 0], [-100, 0]);
+  const [a, inner, middle, outer, other, outside, ally] = m.fighters;
+  a.team = ally.team = "party";
+  a.data = 4000;
+  const afterCost = 3600;
+  m.combat.start(a, inner, storm);
+  m.combat.start(a, inner, storm);
+  assert.equal(a.data, afterCost);
+  assert.equal(a.cast.release, m.ticks(1.5));
+  m.step();
+  assert.ok(inner.x < 630 && inner.x > 620);
+  while (m.tick < m.ticks(1.5) - 1) m.step();
+  assert.ok(inner.x - a.x < 70);
+  assert.equal(ally.x, 380);
+  assert.equal(outside.x, 700);
+  assert.ok(m.fighters.every(f => !f.damageDealt));
+  outer.x = a.x - 200;
+  m.step();
+  assert.equal(a.cast, undefined);
+  const loss = f => f.initialData - f.data;
+  assert.deepEqual([inner, middle, outer, other, outside, ally].map(loss), [1320, 880, 440, 1320, 0, 0]);
+  assert.equal(a.damageDealt, 3960);
+  assert.equal(a.data, afterCost + 3960 * settings.arena.lootRatio);
+  const [x, y, left] = [inner.x, middle.y, outer.x];
+  m.step();
+  assert.ok(inner.x > x && middle.y < y && outer.x < left);
+  assert.equal(ally.push, undefined);
+  assert.equal(outside.push, undefined);
+});
+
+test("闪金太阳风暴起手消耗不打折，爆发后继续减伤 2.5 秒，满四秒恢复正常伤害", () => {
+  const m = magnamonFight([280, 0]);
+  const [a, b] = m.fighters;
+  m.combat.start(a, b, storm);
+  const { start, release } = a.cast;
+  const expires = start + m.ticks(4);
+  assert.equal(expires - release, m.ticks(2.5));
+  assert.equal(a.data, 5850);
+  assert.match(storm.label, /当前资料的 10%.*减伤 50%，持续 4 秒/);
+  assert.match(crusade.label, /光流持续 2 秒.*减伤 50%，持续 4 秒/);
+  while (m.tick <= expires) {
+    const before = a.data;
+    a.burn = { source: b.slot, next: m.tick + 1, end: m.tick + 1, damage: 40 };
+    m.step();
+    assert.equal(before - a.data, m.tick < expires ? 20 : 40);
+  }
+});
+
+test("极限圣战收招后换招仍有减伤，接闪金太阳风暴刷新四秒，减伤不叠加", () => {
+  const m = magnamonFight([280, 0]);
+  const [a, b] = m.fighters;
+  m.combat.start(a, b, crusade);
+  const firstExpiry = a.cast.release + m.ticks(4);
+  while (m.tick < a.recoverUntil) m.step();
+  m.combat.start(a, b, plasma);
+  const beam = { ...sample("beam"), damage: 100, windup: .1 };
+  m.combat.start(b, a, beam);
+  while (m.tick < b.lastCast.release) m.step();
+  assert.equal(b.damageDealt, 55);
+  while (m.tick < a.recoverUntil) m.step();
+  m.combat.start(a, b, storm);
+  const expires = m.tick + m.ticks(4);
+  assert.ok(m.tick < firstExpiry);
+  for (const tick of [m.tick + 1, firstExpiry, expires - 1, expires]) {
+    while (m.tick < tick - 1) m.step();
+    const before = a.data;
+    a.burn = { source: b.slot, next: tick, end: tick, damage: 100 };
+    m.step();
+    assert.equal(before - a.data, tick < expires ? 50 : 100);
+  }
+});
+
+test("打断极限圣战或风暴立即结束减伤，风暴不再吸引或爆发，消耗不返还", () => {
+  for (const skill of [crusade, storm]) {
+    const m = magnamonFight([130, 0]);
+    const [a, b] = m.fighters;
+    m.combat.start(a, b, skill);
+    const c = a.cast;
+    while (m.tick < m.ticks(.5)) m.step();
+    m.combat.start(b, a, { ...sample("beam"), damage: 100, windup: .1, interrupt: true });
+    while (m.tick < b.lastCast.release) m.step();
+    assert.equal(c.cancelled, true);
+    const before = a.data, enemy = b.data, x = b.x;
+    assert.equal(b.damageDealt, 55);
+    if (skill === storm) assert.equal(before, 5850 - 55);
+    b.recoverUntil = 999;
+    a.burn = { source: b.slot, next: m.tick + 1, end: m.tick + 1, damage: 100 };
+    while (m.tick <= c.end) m.step();
+    assert.equal(a.data, before - 100);
+    assert.equal(b.data, Math.min(6500, enemy + 25));
+    assert.equal(b.x, x);
+  }
+});
+
 const [avalon, radiance, dragonRush] = config.arenaSkills.get("Examon");
 
 test("龙帝辉光单独使用光属性，共用 FX 的技能仍按各自配置解析", () => {
@@ -1461,6 +1653,72 @@ test("1 至 8 名同阶段选手入场，补位使用真人平均值和同阶段
   assert.throws(() => prepareArenaBattle(config, [first, arenaEntry(config, "Agumon", 0, 4000)], 1), /同一养成阶段/);
 });
 
+test("关闭限制阶级后能跨阶对战，DP 保留各自阶级的基准且与报名顺序无关", () => {
+  const low = arenaEntry(config, "Magnamon", 300, 4200);
+  const originalDp = entry => new ArenaMatch(config, prepareArenaBattle(config, [entry], 42)).fighters[0].dp;
+  const expected = [originalDp(low), originalDp(first)];
+  assert.ok(expected[0] < expected[1]);
+  assert.throws(() => prepareArenaBattle(config, [low], 42, false, false), /2 至 8/);
+  for (const entries of [[low, first], [first, low]]) {
+    const battle = prepareArenaBattle(config, entries, 42, false, false);
+    const replay = readArenaCode(config, encodeArenaBattle(config, battle)).battle;
+    assert.deepEqual(replay, battle);
+    const match = new ArenaMatch(config, replay);
+    assert.deepEqual(match.fighters.map(f => f.dp), entries[0] === low ? expected : [...expected].reverse());
+    while (!match.winner && match.elapsed < 180) match.step();
+    assert.ok(match.winner);
+  }
+});
+
+test("混阶补位按已报名个体的阶级抽取，比赛码不接受额外阶级的补位", () => {
+  const low = arenaEntry(config, "Agumon", 0, 4000);
+  const entries = [low, first, second];
+  const stageOf = seat => config.forms.get(seat.formId).stage;
+  const build = seed => prepareArenaBattle(config, entries, seed, true, false);
+  const battle = build(89);
+  assert.deepEqual(build(89), battle);
+  assert.deepEqual(readArenaCode(config, encodeArenaBattle(config, battle)).battle, battle);
+  assert.deepEqual(prepareArenaBattle(config, [first], 89, true, false), prepareArenaBattle(config, [first], 89));
+  let lowCount = 0, total = 0;
+  for (let seed = 1; seed <= 128; seed++) {
+    const seats = build(seed * 7919).seats;
+    assert.equal(seats.length, ARENA_SEATS);
+    for (const seat of seats.slice(entries.length)) {
+      assert.ok(seat.bot);
+      assert.ok([stageOf(low), stageOf(first)].includes(stageOf(seat)));
+      if (stageOf(seat) === stageOf(low)) lowCount++;
+      total++;
+    }
+  }
+  assert.ok(lowCount / total > .25 && lowCount / total < .42);
+  battle.seats.at(-1).formId = "Magnamon";
+  assert.throws(() => readArenaCode(config, encodeArenaBattle(config, battle)), /比赛阵容无效/);
+});
+
+test("关闭自动补全后仅允许 2 至 8 只同阶数码兽参赛，比赛码保留实际阵容", () => {
+  for (const count of [0, 1, ARENA_SEATS + 1]) {
+    assert.throws(() => prepareArenaBattle(config, Array(count).fill(first), 42, false), /2 至 8/);
+  }
+  assert.throws(() => prepareArenaBattle(config, [first, arenaEntry(config, "Agumon", 0, 4000)], 42, false), /同一养成阶段/);
+  for (let count = 2; count <= ARENA_SEATS; count++) {
+    const entries = [first, ...Array(count - 1).fill(second)];
+    const battle = prepareArenaBattle(config, entries, 42, false);
+    assert.deepEqual(battle.seats, entries.map(entry => ({ ...entry, bot: false })));
+    assert.deepEqual(readArenaCode(config, encodeArenaBattle(config, battle)).battle, battle);
+  }
+  const solo = { seed: 42, seats: [{ ...first, bot: false }] };
+  assert.throws(() => readArenaCode(config, encodeArenaBattle(config, solo)), /比赛阵容无效/);
+});
+
+test("两只数码兽单独对战时从擂台两侧出发并决出胜者", () => {
+  const match = new ArenaMatch(config, prepareArenaBattle(config, [first, second], 89, false));
+  const [a, b] = match.fighters;
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 300);
+  while (!match.winner && match.elapsed < 180) match.step();
+  assert.ok(match.winner === a || match.winner === b);
+  assert.equal(match.fighters.filter(fighter => fighter.data > 0).length, 1);
+});
+
 test("仅展示栏个体可报名或生成对战码，同形态按个体读取", () => {
   const world = new World(config, 13);
   const a = world.addDigimon(first.formId, first.data);
@@ -1523,6 +1781,7 @@ test("展示栏可连续报名同阶个体，移除后可重选，满员后停�
   assert.deepEqual(choices(), []);
   players.splice(1, 1);
   assert.deepEqual(choices(), [ids[1], ids[8]]);
+  assert.deepEqual(arenaShowcaseChoices(world, players, false).map(item => item.id), [ids[1], ids[8], ids[9]]);
   players.splice(0, players.length, { entry: arenaEntry(config, "Metal Greymon", 0, 5000) });
   assert.deepEqual(choices(), ids.slice(0, -1));
   players.pop();

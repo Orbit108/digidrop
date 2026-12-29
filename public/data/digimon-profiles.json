@@ -1003,7 +1003,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=gottsumon"
   },
   "Gumdramon": {
-    "level": "成长期（合体战争）",
+    "level": "成长期",
     "type": "小龙型",
     "attribute": "疫苗种",
     "moves": [
@@ -1329,7 +1329,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=sangomon"
   },
   "Shoutmon": {
-    "level": "成长期（合体战争）",
+    "level": "成长期",
     "type": "小龙型",
     "attribute": "数据种",
     "moves": [
@@ -1608,7 +1608,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arbormon"
   },
   "Arresterdramon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "龙型",
     "attribute": "疫苗种",
     "moves": [
@@ -1633,7 +1633,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=bakemon"
   },
   "Ballistamon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "机械型",
     "attribute": "疫苗种",
     "moves": [
@@ -1799,7 +1799,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dorugamon"
   },
   "Damemon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "突然变异型",
     "attribute": "病毒种",
     "moves": [
@@ -1896,7 +1896,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=dokugumon"
   },
   "Dorulumon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "兽型",
     "attribute": "病毒种",
     "moves": [
@@ -2418,7 +2418,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=machmon"
   },
   "Mad Leomon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "不死型",
     "attribute": "病毒种",
     "moves": [
@@ -2429,7 +2429,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=madleomon"
   },
   "Mail Birdramon": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "机械型",
     "attribute": "数据种",
     "moves": [
@@ -2772,7 +2772,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shellmon"
   },
   "Shoutmon X4": {
-    "level": "成熟期（合体战争）",
+    "level": "成熟期",
     "type": "合成型",
     "attribute": "数据种",
     "moves": [
@@ -3314,7 +3314,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=arkhaiangemon"
   },
   "Arresterdramon: Superior Mode": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "龙型",
     "attribute": "疫苗种",
     "moves": [
@@ -3350,7 +3350,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=asuramon"
   },
   "Atlur Ballistamon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "机械型",
     "attribute": "疫苗种",
     "moves": [
@@ -3370,7 +3370,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=atlurkabuterimon"
   },
   "Baalmon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "魔人型",
     "attribute": "自由种",
     "moves": [
@@ -3612,7 +3612,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=cyberdramon"
   },
   "Cyberdramon (2010)": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "异域型",
     "attribute": "疫苗种",
     "moves": [
@@ -4036,7 +4036,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=indaramon"
   },
   "Jaeger Dorulumon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "兽人型",
     "attribute": "病毒种",
     "moves": [
@@ -4079,7 +4079,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=jewelbeemon"
   },
   "Jokermon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "魔人型",
     "attribute": "病毒种",
     "moves": [
@@ -4372,7 +4372,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=mermaimon"
   },
   "Metal Greymon (2010)": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "生化型",
     "attribute": "病毒种",
     "moves": [
@@ -4513,7 +4513,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=oleamon"
   },
   "Omega Shoutmon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "龙人型",
     "attribute": "数据种",
     "moves": [
@@ -4962,7 +4962,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=soloogarmon"
   },
   "Splashmon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "水栖兽人型",
     "attribute": "病毒种",
     "moves": [
@@ -5260,7 +5260,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=yatagaramon"
   },
   "Zamielmon": {
-    "level": "完全体（合体战争）",
+    "level": "完全体",
     "type": "魔人型",
     "attribute": "数据种",
     "moves": [
@@ -5665,7 +5665,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=blackwargreymon"
   },
   "Blastmon": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "矿物型",
     "attribute": "疫苗种",
     "moves": [
@@ -6223,7 +6223,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=murmukusmon"
   },
   "Neo Vamdemon": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "不死型",
     "attribute": "病毒种",
     "moves": [
@@ -6258,7 +6258,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=noblepumpmon"
   },
   "Olegmon": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "海兽型",
     "attribute": "疫苗种",
     "moves": [
@@ -6578,7 +6578,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=zanbamon"
   },
   "Zeke Greymon": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "生化型",
     "attribute": "病毒种",
     "moves": [
@@ -6639,7 +6639,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=beelzebumon"
   },
   "Beelzebumon (2010)": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "魔王型",
     "attribute": "病毒种",
     "moves": [
@@ -6810,6 +6810,7 @@
     "attribute": "自由种",
     "moves": [
       "等离子射击",
+      "极限圣战",
       "闪金太阳风暴"
     ],
     "summary": "奇迹装甲凝成的金色数码合金提供卓越防护，让装甲体也能发挥圣骑士级战力。",
@@ -7009,7 +7010,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=shinegreymonburstmode"
   },
   "Shoutmon DX": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "合成型",
     "attribute": "数据种",
     "moves": [
@@ -7054,7 +7055,7 @@
     "source": "https://digimon.net/reference_zh-CHT/detail.php?directory_name=lucemonlarva"
   },
   "Shoutmon X7": {
-    "level": "究极体（合体战争）",
+    "level": "究极体",
     "type": "合成型",
     "attribute": "数据种",
     "moves": [

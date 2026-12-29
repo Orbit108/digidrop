@@ -55,6 +55,10 @@ export interface Settings {
     minimumEvolutionStage: number; discoveryXp: number; showcaseXp: number; evolutionXp: number;
   };
   showcase: { minimumStage: number };
+  rift: {
+    intervalSeconds: number; chance: number; partySize: number; reward: number;
+    dungeons: { armor: Armor; boss: string; weight: number; data: number; damageScale: number; cooldownRate?: number }[];
+  };
   relic: { intervalSeconds: [number, number]; digSeconds: number; reward: number; riseSeconds: number };
   arena: {
     startingDataMin: number; dataCap: number;
@@ -365,6 +369,20 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
       routesByPair.set(pair, [...previous, route]);
       jogressEvolutions.push(route);
     }
+  }
+  const rift = settings.rift;
+  if (!rift || !positive(rift.intervalSeconds) || !Number.isFinite(rift.chance) || rift.chance < 0 || rift.chance > 1
+    || !count(rift.partySize) || rift.partySize < 1 || rift.partySize > Math.min(7, field.capacity)
+    || !count(rift.reward) || !Array.isArray(rift.dungeons) || !rift.dungeons.length) invalid("rift");
+  const drops = new Set<Armor>();
+  for (const dungeon of rift.dungeons) {
+    if (!dungeon || !isArmor(dungeon.armor) || drops.has(dungeon.armor) || forms.get(dungeon.boss)?.armor !== dungeon.armor
+      || !positive(dungeon.weight) || !positive(dungeon.damageScale)
+      || (dungeon.cooldownRate !== undefined && !positive(dungeon.cooldownRate))
+      || !count(dungeon.data) || !positive(dungeon.data)) {
+      invalid("rift.dungeons");
+    }
+    drops.add(dungeon.armor);
   }
   return { settings, forms, eggs, jogressEvolutions };
 }

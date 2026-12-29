@@ -7,6 +7,8 @@ const tau = 2 * Math.PI;
 // Each column follows the order in armors. Row 0 holds armor, row 1 its crest.
 export const armorAtlasPath = "items/armor.png";
 export const armorCellSize = 48;
+// The 520-unit field floor ends at y=467. Keep drawing and hit testing below it.
+export const armorBarHeight = 52;
 const glow: Record<Armor, string> = {
   勇气: "#ff914b", 友情: "#68b6ff", 爱心: "#ff7092", 纯真: "#adf255", 知识: "#d697ff", 诚实: "#d2d3e4",
   希望: "#ffd753", 光明: "#ffb4e2", 温柔: "#e692fb", 奇迹: "#ffe25d", 命运: "#ffbc57"
@@ -23,12 +25,61 @@ function shape(ctx: Context, path: string, color: string, outline?: string) {
   }
 }
 
-function icon(ctx: Context, atlas: HTMLImageElement, name: Armor, x: number, y: number, size: number, crest = false) {
+export function icon(ctx: Context, atlas: HTMLImageElement, name: Armor, x: number, y: number, size: number, crest = false) {
   if (!atlas.complete || !atlas.naturalWidth || size <= 0) return;
   const cell = armorCellSize;
   const side = Math.round(size);
   ctx.drawImage(atlas, armors.indexOf(name) * cell, crest ? cell : 0, cell, cell,
     Math.round(x - side / 2), Math.round(y - side / 2), side, side);
+}
+
+// Painted behind the creatures, centered on the transparent #rift hit target.
+let riftEdge: Path2D | undefined, riftLines: Path2D | undefined;
+const riftBits = [[-72, -10, 5], [-52, -18, 3], [-42, 19, 4], [-24, -24, 3],
+  [33, -20, 5], [52, 12, 4], [68, 8, 3], [22, 22, 3], [-81, 19, 2], [80, -18, 2]];
+
+export function drawRift(ctx: Context, atlas: HTMLImageElement, world: World, displayWidth: number, reduced: boolean) {
+  const { width, height } = world.config.settings.field;
+  const armor = world.state.rift;
+  if (!armor || !displayWidth) return;
+  riftEdge ??= new Path2D("M-94 10L-62 2H-51L-31 -7H-38L-18 -12L0 -22L16 -14H32L24 -10L57 -9L47 -6L94 -11L62 -2H49L30 7H38L18 12L0 22L-17 13H-35L-26 8L-58 9L-47 6Z");
+  riftLines ??= new Path2D("M-89 9L-51 3L-32 -5L-19 -6L0 -20L19 -9H38L55 -12 M-55 12L-38 9H-19L0 20L19 6L32 5L51 -3L89 -10");
+  const unit = width / displayWidth;
+  const scale = Math.max(1, .66 * unit);
+  ctx.save();
+  ctx.translate(width / 2, Math.max(height * .17, 38 * unit));
+  ctx.scale(scale, scale);
+  ctx.save();
+  ctx.scale(2.9, 1);
+  const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, 43);
+  haze.addColorStop(0, "#ae88ff99");
+  haze.addColorStop(.5, "#7754f447");
+  haze.addColorStop(1, "#36d5d000");
+  ctx.fillStyle = haze;
+  ctx.fillRect(-43, -43, 86, 86);
+  ctx.restore();
+  const edge = ctx.createLinearGradient(-94, 0, 94, 0);
+  for (const [offset, color] of [[0, "#72e9dc00"], [.22, "#86e8e1"], [.4, "#bb9dff"], [.5, "#ffe4a3"],
+    [.6, "#bb9dff"], [.78, "#86e8e1"], [1, "#72e9dc00"]] as const) edge.addColorStop(offset, color);
+  ctx.fillStyle = "#100f2adb";
+  ctx.fill(riftEdge);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.5;
+  ctx.stroke(riftLines);
+  ctx.globalAlpha = .5;
+  ctx.stroke(riftEdge);
+  ctx.lineWidth = 1.2;
+  for (const [i, [x, y, size]] of riftBits.entries()) {
+    const p = reduced ? .5 : (world.state.tick / world.state.tickRate / 2.8 + i * .37) % 1;
+    ctx.globalAlpha = .85 * Math.sin(p * Math.PI);
+    ctx.strokeStyle = i % 3 ? "#bba1ff" : "#77ebdf";
+    ctx.strokeRect(x, y + (reduced ? 0 : 5 - p * 10), size, size);
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = glow[armor];
+  ctx.shadowBlur = 5;
+  icon(ctx, atlas, armor, 0, 0, 34, true);
+  ctx.restore();
 }
 
 export function drawRelic(ctx: Context, atlas: HTMLImageElement, world: World, reduced: boolean) {
@@ -138,12 +189,12 @@ function slots(world: World) {
   const { width, height } = world.config.settings.field;
   const owned = armors.filter(name => world.state.armorStock?.[name]);
   return owned.map((name, index) => ({
-    name, x: width / 2 + (index - (owned.length - 1) / 2) * 68, y: height - 29
+    name, x: width / 2 + (index - (owned.length - 1) / 2) * 68, y: height - armorBarHeight / 2
   }));
 }
 
 export function armorAt(world: World, point: Point) {
-  return slots(world).find(slot => Math.abs(point.x - slot.x) <= 34 && Math.abs(point.y - slot.y) <= 29)?.name;
+  return slots(world).find(slot => Math.abs(point.x - slot.x) <= 34 && Math.abs(point.y - slot.y) <= armorBarHeight / 2)?.name;
 }
 
 const largeIcon = { x: -6, y: -2, size: 46 };

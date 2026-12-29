@@ -49,6 +49,22 @@ export function evolutionOptions(config: GameConfig, form: Form): EvolutionOptio
   });
 }
 
+// Breadth-first traversal keeps one entry per Ultimate and the final threshold of its shortest solo route.
+export function reachableUltimateOptions(config: GameConfig, source: Form) {
+  const visited = new Set([source]);
+  const targets: EvolutionOption[] = [];
+  for (const form of visited) {
+    if (form.stageName.startsWith("究极体")) continue;
+    for (const option of evolutionOptions(config, form)) {
+      const { target } = option;
+      if (target.stage <= form.stage || visited.has(target)) continue;
+      visited.add(target);
+      if (target.stageName.startsWith("究极体")) targets.push(option);
+    }
+  }
+  return targets;
+}
+
 export function evolutionBranches(config: GameConfig, form: Form): EvolutionBranch[] {
   const branches: EvolutionBranch[] = evolutionOptions(config, form);
   for (const id of form.evolutions) {

@@ -1,7 +1,7 @@
-import { drawDisintegration, drawEvolutionEgg, drawJogressBurst, drawJogressTrail, drawLoot, jogressPhase, jogressPosition, jogressScale } from "./field-effects.js";
+import { drawDigitama, drawDisintegration, drawEvolutionEgg, drawJogressBurst, drawJogressTrail, drawLoot, jogressPhase, jogressPosition, jogressScale } from "./field-effects.js";
 import type { Form } from "./config.js";
 import type { Armor } from "./armor.js";
-import { armorAtlasPath, drawArmorBar, drawArmorRise, drawArmorWrap, drawRelic } from "./armor-effects.js";
+import { armorAtlasPath, drawArmorBar, drawArmorRise, drawArmorWrap, drawRelic, drawRift } from "./armor-effects.js";
 import { spriteScaleForData } from "./body-size.js";
 import { drawFittedFrame, spriteMirror, type SpriteAssets } from "./sprites.js";
 import { clamp, type Creature, type Entity, type Meat, type Point, type World } from "./world.js";
@@ -226,6 +226,7 @@ export class Renderer {
     ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.background, 0, 0);
+    if (this.world.state.rift) drawRift(ctx, this.armorAtlas, this.world, display.width, this.reducedMotion.matches);
     const drag = this.world.dragged;
     const site = this.world.state.relic;
     if (site && site.droppedAt === undefined) drawRelic(ctx, this.armorAtlas, this.world, this.reducedMotion.matches);
@@ -366,12 +367,8 @@ export class Renderer {
           ctx.globalAlpha = clamp((age - .78) / .22, 0, 1);
         }
       }
-      ctx.fillStyle = "#f2fae5"; ctx.strokeStyle = "#112c24"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(0, 0, 15, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.clip();
-      ctx.fillStyle = entity.color; ctx.fillRect(-15, -2, 30, 14);
-      ctx.fillStyle = "#31594c67"; ctx.fillRect(-5, 0, 6, 6); ctx.fillRect(8, 8, 6, 5); ctx.fillRect(-16, 8, 5, 5);
-      ctx.restore(); ctx.restore();
+      drawDigitama(ctx, entity.color);
+      ctx.restore();
       return;
     }
 
@@ -425,16 +422,24 @@ export class Renderer {
     const showcaseStatus = this.world.showcaseStatus(entity);
     const duplicate = showcaseStatus === "duplicate";
     const attr = form.attribute ? this.world.config.settings.combat.attributes[form.attribute] : null;
-    const tag = armor ? "装甲进化中" : entity.target ? "进化中" : digging ? "挖掘中" :
+    const tag = this.world.onTrial(entity) ? "命运试炼中" : armor ? "装甲进化中" : entity.target ? "进化中" : digging ? "挖掘中" :
       showcaseStatus ? (duplicate ? "◆ 已重复" : "◆ 可展示") : form.name;
     ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    const labelWidth = ctx.measureText(tag).width + 16;
+    const tagWidth = ctx.measureText(tag).width;
+    const starGap = 3;
+    const suffixWidth = entity.favorite ? ctx.measureText("★").width + starGap : 0;
+    const labelWidth = tagWidth + suffixWidth + 16;
     ctx.fillStyle = duplicate ? "#ffc0c0" : showcaseStatus ? "#8df5da" : "#0d262bdd";
-    const labelX = dataSprite ? dataSprite.left + dataSprite.width / 2 : x;
+    const center = dataSprite ? dataSprite.left + dataSprite.width / 2 : x;
+    const labelX = clamp(center, labelWidth / 2, this.world.config.settings.field.width - labelWidth / 2);
     const labelY = entity.target ? y - evolutionSize * 1.18 - 8 : dataSprite ? dataSprite.top - 12 : y - labelHeight - (frame ? 12 : 3);
     ctx.beginPath(); ctx.rect(labelX - labelWidth / 2, labelY - 11, labelWidth, 21); ctx.fill();
     ctx.fillStyle = duplicate ? "#552525" : showcaseStatus ? "#173423" : attr?.color ?? "#eef8de";
-    ctx.fillText(tag, labelX, labelY);
+    ctx.fillText(tag, labelX - suffixWidth / 2, labelY);
+    if (entity.favorite) {
+      ctx.fillStyle = showcaseStatus ? "#825000" : "#ffda64";
+      ctx.fillText("★", labelX + (tagWidth + starGap) / 2, labelY);
+    }
   }
 
   private drawEffects(actors: CanvasRenderingContext2D) {

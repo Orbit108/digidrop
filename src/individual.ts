@@ -4,7 +4,8 @@ import type { SpriteAssets } from "./sprites.js";
 import { clamp, formatData, type ShowcaseEntry } from "./world.js";
 
 export function renderIndividual(config: GameConfig, sprites: SpriteAssets, container: HTMLElement,
-  individual: Omit<ShowcaseEntry, "id" | "history">, action?: HTMLButtonElement) {
+  individual: Omit<ShowcaseEntry, "id" | "history">,
+  actions: { besideName?: HTMLButtonElement; trailing?: HTMLButtonElement } = {}) {
   const form = config.forms.get(individual.formId);
   const identity = text("div", "", "identity");
   const screen = text("span", "", "profile-screen");
@@ -13,10 +14,12 @@ export function renderIndividual(config: GameConfig, sprites: SpriteAssets, cont
   const attribute = form?.attribute ? config.settings.combat.attributes[form.attribute].label :
     form?.dp === null ? "自然成长" : "";
   const metadata = [form?.stageName ?? individual.stageName, attribute].filter(Boolean).join(" · ");
-  name.append(text("strong", individual.name), text("span", metadata, "form-meta"));
+  const title = text("strong", individual.name);
+  if (actions.besideName) title.append(actions.besideName);
+  name.append(title, text("span", metadata, "form-meta"));
   if (form?.dp != null) name.append(text("span", `基础 DP ${formatData(form.dp)}`, "form-meta"));
   identity.append(screen, name);
-  if (action) identity.append(action);
+  if (actions.trailing) identity.append(actions.trailing);
 
   const stats = document.createElement("dl");
   stats.className = "form-stats";

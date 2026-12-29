@@ -1,4 +1,6 @@
 import { isLocalSpritePath, movementTactics, type GameConfig } from "./config.js";
+import { restoreDestiny } from "./destiny.js";
+import { previousForm } from "./rift.js";
 import { isArmor } from "./armor.js";
 import { evolutionRequirement, matchesJogress, thresholdForTargetDp } from "./evolution.js";
 import type { Creature, Entity, EvolutionHistory, FormPortrait, ShowcaseEntry, Snapshot } from "./world.js";
@@ -87,6 +89,11 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
       || site.droppedAt !== undefined && (!isCount(site.droppedAt) || site.droppedAt > state.tick))) {
     throw new Error("存档内的遗迹无效");
   }
+  if (state.rift !== undefined) {
+    if (!isArmor(state.rift)) throw new Error("存档内的试炼无效");
+    // A retired dungeon should not block loading the rest of the pasture.
+    if (!config.settings.rift.dungeons.some(d => d.armor === state.rift)) delete state.rift;
+  }
   const stock = state.armorStock;
   if (stock !== undefined && (!stock || typeof stock !== "object" || Array.isArray(stock)
     || Object.entries(stock).some(([name, amount]) => !isArmor(name) || !isCount(amount)))) {
@@ -145,6 +152,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         || !Number.isFinite(landing.height) || landing.height <= 0)) throw new Error("存档内的联展落地状态无效");
       if (!validData(body.data) || !isCount(body.dpBonus) || (form.dp === null && body.dpBonus > 0)
         || (body.showcased !== undefined && typeof body.showcased !== "boolean")
+        || (body.favorite !== undefined && typeof body.favorite !== "boolean")
         || !Number.isSafeInteger((form.dp ?? 0) + body.dpBonus) || ![body.vx, body.vy, body.facing].every(Number.isFinite)
         || ![body.nextGrowth, body.nextTurn, body.coolUntil].every(isCount)
         || (body.tactic !== undefined && (!body.tactic || !movementTactics.includes(body.tactic.kind) || !isCount(body.tactic.until)))
@@ -159,6 +167,16 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
         body.target = null;
       }
     } else throw new Error("存档内的个体类型无效");
+  }
+  if (state.destiny !== undefined) {
+    if (state.rift !== "命运") delete state.destiny;
+    else {
+      const run = state.destiny && restoreDestiny(state.destiny);
+      if (!run || !run.ids.every(id => state.entities.some(f => f.id === id && f.kind === "creature"
+        && !f.target && !f.landing && /^(成长期|成熟期)/.test(config.forms.get(f.formId)!.stageName)
+        && previousForm(config, f)))) throw new Error("存档内的命运试炼无效");
+      state.destiny = run;
+    }
   }
   for (const body of jogressParticipants.values()) {
     const { id, completesAt, jogress } = body.target!;
@@ -177,6 +195,7 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
   for (const entry of state.showcase) {
     if (!validPortrait(entry) || !isCount(entry.id) || entry.id >= state.nextId || ids.has(entry.id)
       || typeof entry.stageName !== "string" || !validHistory(entry.history)
+      || (entry.favorite !== undefined && typeof entry.favorite !== "boolean")
       || (entry.dp !== null && (!validData(entry.dp) || entry.dp <= 0))
       || !validData(entry.data)) throw new Error("存档内的展示个体无效");
     if (legacy) {
@@ -199,8 +218,17 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     }
     ids.add(item.id);
   }
-  if (!state.events.every(event => isCount(event.id) && isCount(event.tick) && typeof event.text === "string")) {
-    throw new Error("存档内的日志无效");
+  for (const event of state.events) {
+    if (!event || !isCount(event.id) || !isCount(event.tick) || typeof event.text !== "string"
+      || (event.subjects !== undefined && !Array.isArray(event.subjects))) throw new Error("存档内的日志无效");
+    let previousEnd = 0;
+    for (const subject of event.subjects ?? []) {
+      if (!subject || !isCount(subject.id) || subject.id >= state.nextId || typeof subject.favorite !== "boolean"
+        || !isCount(subject.end) || subject.end <= previousEnd || subject.end > event.text.length) {
+        throw new Error("存档内的日志个体无效");
+      }
+      previousEnd = subject.end;
+    }
   }
   if (stored.version < 4) {
     const known = new Set<string>();

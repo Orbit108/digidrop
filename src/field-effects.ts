@@ -193,6 +193,16 @@ export function drawDisintegration(ctx: CanvasRenderingContext2D, position: Poin
   ctx.restore();
 }
 
+export function drawDigitama(ctx: CanvasRenderingContext2D, color: string) {
+  ctx.save();
+  ctx.fillStyle = "#f2fae5"; ctx.strokeStyle = "#112c24"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(0, 0, 15, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.clip();
+  ctx.fillStyle = color; ctx.fillRect(-15, -2, 30, 14);
+  ctx.fillStyle = "#31594c67"; ctx.fillRect(-5, 0, 6, 6); ctx.fillRect(8, 8, 6, 5); ctx.fillRect(-16, 8, 5, 5);
+  ctx.restore();
+}
+
 export function drawEvolutionEgg(ctx: CanvasRenderingContext2D, { x, y }: Point, size: number, progress: number) {
   const height = size * 1.18;
   const radius = height * .375;

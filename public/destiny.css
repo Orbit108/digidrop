@@ -1,0 +1,228 @@
+/* Fate has its own shell so selection, the board and the result share one palette. */
+#rift-dialog.fate {
+  --soft: #bcafdd;
+  --text: #f5f0ff;
+  --device-cell: #261f43;
+  --device-panel: #15132c;
+  color: var(--text);
+  border: 1px solid #9881c2;
+  border-radius: 15px;
+  background: linear-gradient(160deg,#312455,#15132c 46%,#211932);
+  box-shadow: inset 0 0 0 3px #100d22, inset 0 0 0 4px #a585d645, 0 14px 38px #090615aa;
+  scrollbar-color: #66508d #15132c;
+}
+#rift-dialog.fate::backdrop { background: #07051a99; }
+#rift-dialog.fate .history-heading {
+  z-index: 3; padding: 5px 9px; justify-content: center;
+  background: linear-gradient(#31234f,#211939); box-shadow: none;
+  border-bottom: 1px solid #ae88e044; margin: 4px 4px 0; border-radius: 10px 10px 0 0;
+}
+.fate #rift-title {
+  font-size: 1rem; color: #ffdfa0; text-shadow: 0 0 12px #ffbe5866;
+  letter-spacing: .14em; gap: 12px;
+}
+#rift-dialog.fate #rift-title::before, #rift-dialog.fate #rift-title::after {
+  content: ""; width: 38px; height: 10px;
+  background: linear-gradient(90deg, transparent,#efbc6c);
+  clip-path: polygon(0 45%,78% 45%,88% 0,100% 50%,88% 100%,78% 55%,0 55%);
+}
+.fate #rift-title::after { transform: scaleX(-1); }
+#rift-dialog.fate #rift-close { position: absolute; right: 6px; top: 5px; width: 27px; }
+#rift-dialog.fate:is([data-view=victory],[data-view=defeat]) #rift-title { gap: 6px; letter-spacing: .07em; }
+#rift-dialog.fate:is([data-view=victory],[data-view=defeat]) #rift-title::before,
+#rift-dialog.fate:is([data-view=victory],[data-view=defeat]) #rift-title::after { width: 20px; }
+.fate .history-body { --accent: #ffe6a5; }
+#rift-dialog.fate .history-body { margin: 0 4px 4px; border: 0; border-radius: 0 0 10px 10px; background: transparent; }
+.fate #rift-boss {
+  border: 0; padding: 7px; border-radius: 8px; background: radial-gradient(circle at 26px 50%,#7232b4,transparent 45px),#a778ff12;
+}
+.fate #rift-risk, .fate #rift-damage, .fate #rift-gain { color: #d0c3e5; }
+.fate #rift-rule { color: #d8cfee; }
+.fate #rift-party { gap: 6px; }
+.fate #rift-party button { border-radius: 8px; border-color: #584574; position: relative; }
+.fate #rift-party button:enabled:hover { border-color: #c3a1ff; }
+.fate #rift-party button[aria-pressed=true] {
+  border-color: #e4b970; background: linear-gradient(115deg,#574030,#372842); box-shadow: inset 0 0 12px #ffb03215;
+}
+.fate #rift-party button[aria-pressed=true]::after {
+  content: attr(data-side); position: absolute; right: 2px; top: 2px; background: #ffe0a4; color: #352345;
+  font: bold 11px/17px var(--mono); width: 17px; text-align: center; border-radius: 3px 6px;
+}
+.fate #rift-party .form-meta { color: #c5b5e0; }
+.fate .rift-spotlight { background: radial-gradient(ellipse at center,var(--radiance),transparent 70%); }
+.fate #rift-rewards { background: #bb9cff13; border-radius: 8px; }
+#destiny-pair { display: flex; position: relative; align-items: center; justify-content: center; gap: 10px; }
+#destiny-pair > img { width: 74px; height: 74px; filter: drop-shadow(0 0 5px #ffd04e82); }
+#destiny-pair span { position: relative; width: 32px; height: 32px; overflow: hidden; filter: drop-shadow(0 0 7px #ffc74199); }
+#destiny-pair span img { position: absolute; bottom: 0; height: 200%; max-width: none; }
+
+#rift-dialog[data-view=destiny] { width: 494px; }
+#rift-dialog[data-view=destiny] .history-body { padding: 0; }
+#rift-dialog[data-view=destiny] .rift-actions { display: none; }
+#destiny {
+  background: linear-gradient(#14112e 55%,#211938 78%,#19132e);
+  border-radius: 0 0 10px 10px; font-size: .82rem; container-type: inline-size;
+}
+#destiny svg { display: inline-block; fill: currentColor; width: 1.1em; height: 1.1em; flex: none; }
+.destiny-round, .fate-count, #destiny-charges, #destiny-steps, #destiny-actions,
+#destiny-team, #destiny-cards, #destiny-next button, #destiny-final, #destiny-future b {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.destiny-round { padding: 9px 14px 2px; color: #d7c6f1; font-size: .82rem; }
+.destiny-round strong { color: #f2eaff; }
+#destiny-steps { gap: 0; width: 29%; background: linear-gradient(#685386,#685386) center / 98% 1px no-repeat; }
+#destiny-steps i, #destiny-charges i {
+  width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid #816a9f; background: #2a2042;
+}
+#destiny-steps .done { background: #b993ff; border-color: #e4cbff; }
+#destiny-steps .current {
+  background: #fff0b7; border-color: #ffdc85;
+  box-shadow: 0 0 0 2px #291e40, 0 0 0 3px #bb8953, 0 0 12px 3px #ffbb5688;
+}
+#destiny-charges { gap: 7px; margin: 0 2px 0 3px; }
+#destiny-charges i { width: 9px; height: 9px; }
+#destiny-charges .lit {
+  background: linear-gradient(125deg,#fff5cb 40%,#ffbc54 42%);
+  border-color: #ffdc86; box-shadow: 0 0 9px #ffc43d66;
+}
+#destiny-field { position: relative; overflow: hidden; }
+#destiny-field canvas { display: block; width: 100%; }
+#destiny [data-kind=loss] { --ink: #ff929e; }
+#destiny [data-kind=guard] { --ink: #8bcbff; }
+#destiny [data-kind=heal] { --ink: #78f5c9; }
+#destiny [data-kind=curse] { --ink: #e9a3ff; }
+#destiny [data-kind=bond] { --ink: #ffb9dc; }
+#destiny [data-kind=rare], #destiny [data-kind=final] { --ink: #ffdb85; }
+#destiny-cards { position: absolute; inset: 0 5.5% auto; height: 57%; }
+#destiny-cards button {
+  --side: 1; width: 33cqw; height: 21cqw; position: relative; flex: none; padding: 0;
+  color: var(--ink); background: none; border: 0; border-radius: 12px; outline-offset: 1px;
+  filter: drop-shadow(0 4px 6px #100824b3);
+}
+#destiny-cards button:last-child { --side: -1; }
+.swapped #destiny-cards button { translate: calc(var(--side) * 56cqw) 0; }
+.fate-face {
+  height: 100%; display: grid; align-content: center; justify-items: center;
+  gap: .85cqw; padding: 1.5cqw; position: relative; border: 1px solid currentColor;
+  border-radius: 12px; text-wrap: balance; background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, currentColor 25%,transparent), transparent 85%),
+    linear-gradient(135deg,#231d3a,#15132b 60%,#231c39);
+  box-shadow: inset 0 0 0 3px #17132d, inset 0 0 0 4px color-mix(in srgb, currentColor 30%,transparent);
+}
+.fate-face::before, .fate-face::after {
+  content: ""; position: absolute; width: 42%; height: 9px; top: -5px; left: 29%;
+  background: currentColor; clip-path: polygon(0 50%,41% 37%,50% 0,59% 37%,100% 50%,59% 63%,50% 100%,41% 63%);
+}
+.fate-face::after { top: auto; bottom: -5px; }
+.fate-face strong { display: flex; flex-direction: column; align-items: center; gap: 1cqw; font-size: clamp(13px,3.6cqw,17px); line-height: 1.15; }
+#destiny .fate-face svg { width: 5cqw; height: 5cqw; filter: drop-shadow(0 0 7px currentColor); }
+.fate-face span { font-size: clamp(11px,2.9cqw,13px); line-height: 1.3; color: #f5f0ff; }
+.preview .fate-face, #destiny-cards button:is(:hover,:focus-visible) .fate-face {
+  box-shadow: inset 0 0 0 3px #15142c, inset 0 0 0 4px #ffffff45, 0 0 15px color-mix(in srgb, currentColor 38%,transparent);
+}
+#destiny-impact { position: absolute; inset: 56% 0 auto; display: flex; justify-content: space-between; pointer-events: none; }
+#destiny-impact b {
+  width: 44%; text-align: center; font: bold clamp(14px,4cqw,20px)/1 var(--mono);
+  color: #9ccfff; text-shadow: 0 2px 2px #070112, 0 0 5px #140921, 0 0 7px #140921;
+}
+#destiny-impact .loss { color: #ff98a4; }
+#destiny-impact .gain { color: #86ffcf; }
+#destiny-team { align-items: stretch; gap: 7%; padding: 0 4%; }
+#destiny-team > div { width: 50%; min-width: 0; }
+#destiny-team strong { font-size: .88rem; overflow-wrap: anywhere; color: #f8f1ff; }
+#destiny-team > div > span { color: #e4daf7; white-space: nowrap; float: right; font: 12px/20px var(--mono); }
+.fate-meter {
+  position: relative; clear: both; height: 8px; margin: 4px auto 2px; background: #070617;
+  border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px #4e3b6c;
+}
+.fate-meter i { position: absolute; height: 100%; left: 0; background: linear-gradient(180deg,#97f9e4,#42cdbf); }
+.fate-meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #13122e55 calc(10% - 1px) 10%); }
+.critical .fate-meter i:first-child { background: #ff9e65; }
+.fate-meter .gain { background: #ceff95; }
+.fate-meter i.loss { background: #ff607e; }
+.fate-effects { font-size: .76rem; color: #d6bafa; min-height: 18px; }
+.fate-effects span { color: #90caff; margin-right: 5px; }
+.fate-effects b, #destiny-hint[data-tone=danger] { color: #ff95a3; }
+#destiny-future {
+  margin: 0 3%; padding: 3px 0; background: linear-gradient(90deg,transparent,#af8bee12,transparent);
+  border-block: 1px solid #ac8cf336;
+}
+#destiny-next button, #destiny-final {
+  color: #ded4f0; width: 100%; background: none; border: 0; padding: 4px 5px; text-align: left;
+}
+#destiny-next button:hover { background: #c3a5ff0d; }
+#destiny-future b { flex: none; gap: 7px; }
+#destiny-next b { color: #cfbaff; }
+#destiny-next span { width: 34%; color: var(--ink); text-align: center; }
+#destiny-next small { font-size: .75rem; margin-right: 7px; color: #b8a9d4; }
+#destiny-final b { color: #ffd785; }
+#destiny-final > span { display: flex; flex-wrap: wrap; justify-content: end; gap: 0 12px; text-align: right; text-wrap: balance; }
+#destiny-hint {
+  display: grid; place-content: center; text-align: center; color: #cebee7;
+  min-height: 34px; padding: 2px 10px; font-size: .8rem; line-height: 1.25; text-wrap: balance;
+}
+#destiny-hint[data-tone=gold] { color: #ffda79; }
+#destiny-actions { padding: 0 3% 12px; gap: 12px; }
+#destiny-actions button, .fate #rift-action {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  border-radius: 10px; padding: 8px 12px; font-size: .93rem; font-weight: bold;
+  border: 1px solid #9875ce; color: #f6edff; background: linear-gradient(#49366e,#31234f);
+  box-shadow: inset 0 1px #ffffff26, 0 3px #130f25; letter-spacing: .06em;
+}
+#destiny-actions button { flex: 1; }
+#destiny-actions button::before { content: ""; width: 17px; height: 17px; background: currentColor; }
+#destiny-accept::before { clip-path: polygon(0 50%,12% 38%,38% 63%,88% 12%,100% 25%,38% 88%); }
+#destiny-swap::before { clip-path: polygon(0 24%,72% 24%,72% 3%,100% 31%,72% 59%,72% 38%,0 38%,0 69%,28% 41%,28% 62%,100% 62%,100% 76%,28% 76%,28% 97%,0 69%); }
+#destiny-actions #destiny-swap, .fate #rift-action {
+  background: linear-gradient(175deg,#ffebbc,#ffc968); color: #39203a;
+  border-color: #ffe3a3; box-shadow: inset 0 1px #fff5d6, 0 3px #99612e, 0 0 18px #ffbe4017;
+}
+#destiny-actions button.selected, .fate #rift-action:enabled:hover { filter: brightness(1.13); }
+#destiny-actions button:disabled { opacity: .52; }
+#destiny-swap:disabled::before { display: none; }
+@container (max-width: 415px) {
+  .fate-face strong { flex-direction: row; gap: 5px; }
+  .fate-face { padding: 5px 6px; gap: 5px; }
+  #destiny .fate-face svg { width: 15px; height: 15px; }
+  #destiny-team strong { display: block; }
+  #destiny-team > div > span { float: none; }
+  #destiny-final { display: block; }
+  #destiny-final b { justify-content: start; }
+  #destiny-final > span { justify-content: start; text-align: left; padding-left: 20px; }
+  #destiny-steps { width: 23%; }
+  #destiny-actions button { padding-inline: 3px; }
+}
+@container (max-width: 310px) {
+  #destiny-steps { width: 19%; }
+  #destiny-steps i { width: 5px; height: 5px; }
+  .destiny-round { padding-inline: 6px; }
+  #destiny-next button { gap: 2px; }
+  #destiny-final > span { gap: 0 7px; padding-left: 0; font-size: .75rem; }
+  #destiny-next span { font-size: 11px; }
+  #destiny-next small { margin-right: 3px; }
+  .fate-face { gap: 2px; }
+  .fate-face span { font-size: 10px; }
+  #destiny-actions button { font-size: .84rem; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #destiny-cards button { transition: translate .34s cubic-bezier(.25,.75,.22,1); }
+  .fate-face {
+    animation: fate-deal .36s ease-out both, fate-float 4.8s ease-in-out .36s infinite;
+    transition: box-shadow .2s, scale .2s;
+  }
+  #destiny-cards button:last-child .fate-face { animation-delay: .06s, -1.6s; }
+  #destiny-cards button:hover .fate-face { scale: 1.03; }
+  #destiny-field.resolving .fate-face { animation: fate-apply .34s ease-in .32s both; }
+  .swapped #destiny-cards button { animation: fate-arc .34s ease-in-out; }
+  #destiny-impact.applied { animation: fate-lift .85s ease-out both; }
+  #destiny-actions button, .fate #rift-action, .fate #rift-party button { transition: translate .16s, filter .16s, box-shadow .16s, opacity .2s; }
+  #destiny-actions button.selected { translate: 0 -2px; }
+  #destiny-actions button:active, .fate #rift-action:active { translate: 0 1px; }
+  #destiny-pair { animation: fate-rise .48s ease-out; }
+  @keyframes fate-arc { 45% { transform: translateY(calc(var(--side)*8cqw)) scale(.25); opacity: .4; } }
+  @keyframes fate-deal { from { opacity: 0; transform: translate(calc(var(--side)*10cqw),-8px) scale(.7); } }
+  @keyframes fate-float { 0%,100% { transform: translateY(-1px); } 50% { transform: translateY(2px); } }
+  @keyframes fate-apply { to { opacity: 0; transform: translateY(18cqw) scale(.22); filter: brightness(2); } }
+  @keyframes fate-lift { from { opacity: 0; transform: translateY(12px); } 22%,75% { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+  @keyframes fate-rise { from { opacity: 0; transform: translateY(10px); } }
+}

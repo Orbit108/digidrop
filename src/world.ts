@@ -4,6 +4,9 @@ import { bodyRadiusForData, spriteScaleForData } from "./body-size.js";
 import { resolveCombat } from "./combat.js";
 import { evolutionOptions, matchesJogress } from "./evolution.js";
 import { levelProgress } from "./progression.js";
+import { arenaEntry } from "./arena.js";
+import { dealDestiny, decide, type Destiny } from "./destiny.js";
+import { previousForm, resolveRift, rollDungeon } from "./rift.js";
 import { armors, armorTarget, isArmor, type Armor, type Relic } from "./armor.js";
 
 export interface Point { x: number; y: number }
@@ -20,6 +23,7 @@ export interface Creature extends Body {
   data: number;
   dpBonus: number;
   showcased?: boolean;
+  favorite?: boolean;
   vx: number;
   vy: number;
   facing: number;
@@ -39,6 +43,8 @@ export interface GameEvent {
   id: number;
   kind: EventKind;
   text: string;
+  // Each offset points just past a name in the original message, even for identical names.
+  subjects?: { id: number; end: number; favorite: boolean }[];
   tick: number;
   point?: Point;
   marker?: string;
@@ -59,6 +65,7 @@ export interface EvolutionHistory {
 }
 export interface ShowcaseEntry extends FormPortrait {
   id: number;
+  favorite?: boolean;
   stageName: string;
   dp: number | null;
   data: number;
@@ -78,6 +85,8 @@ export interface Snapshot {
   nextMeatDropAt?: number;
   nextRelicAt?: number;
   relic?: Relic;
+  rift?: Armor;
+  destiny?: Destiny;
   armorStock?: Partial<Record<Armor, number>>;
   entities: Entity[];
   showcase: ShowcaseEntry[];
@@ -167,8 +176,22 @@ export class World {
     return baseDp === null ? null : baseDp + entity.dpBonus;
   }
 
+  toggleFavorite(id: number) {
+    const entity = this.state.entities.find(body => body.id === id);
+    if (entity?.kind !== "creature") return false;
+    if (entity.favorite) delete entity.favorite;
+    else entity.favorite = true;
+    // Retain the last known star on records of creatures that later leave the field.
+    for (const event of this.state.events) {
+      for (const subject of event.subjects ?? []) {
+        if (subject.id === id) subject.favorite = !!entity.favorite;
+      }
+    }
+    return true;
+  }
+
   canRetire(entity: Entity) {
-    if (entity.kind !== "creature" || entity.target || entity.landing) return false;
+    if (entity.kind !== "creature" || entity.target || entity.landing || this.onTrial(entity)) return false;
     const form = this.form(entity);
     return form.stage >= this.config.settings.showcase.minimumStage || (!form.evolutions.length
       && !this.config.jogressEvolutions.some(recipe => recipe.materials.some(material => material.formId === form.id)));
@@ -229,8 +252,15 @@ export class World {
     this.gainExperience(this.config.settings.progression.discoveryXp);
   }
 
-  private emit(kind: EventKind, text: string, point?: Point, marker?: string, effect?: Effect) {
-    const event: GameEvent = { id: this.state.nextId++, kind, text, tick: this.state.tick };
+  private emit(kind: EventKind, message: string | (string | Creature)[], point?: Point, marker?: string, effect?: Effect) {
+    const event: GameEvent = { id: this.state.nextId++, kind, text: "", tick: this.state.tick };
+    for (const part of typeof message === "string" ? [message] : message) {
+      if (typeof part === "string") event.text += part;
+      else {
+        event.text += this.form(part).name;
+        (event.subjects ??= []).push({ id: part.id, end: event.text.length, favorite: !!part.favorite });
+      }
+    }
     if (point) event.point = { x: point.x, y: point.y };
     if (marker) event.marker = marker;
     this.state.events.push(event);
@@ -346,14 +376,15 @@ export class World {
     const form = this.form(entity);
     this.remove(entity);
     this.state.showcase.push({
-      id, ...portrait(form), stageName: form.stageName, dp: this.combatDp(entity), data: entity.data, history: entity.history
+      id, ...portrait(form), stageName: form.stageName, dp: this.combatDp(entity), data: entity.data, history: entity.history,
+      ...(entity.favorite && { favorite: true })
     });
     this.refundEnergy(this.config.settings.energy.retirementRefund);
     if (!entity.showcased) {
       this.gainExperience(this.config.settings.progression.showcaseXp);
       this.state.stats.retired++;
     }
-    this.emit("retire", `${form.name} 已移入展示栏`, entity, "已入栏");
+    this.emit("retire", [entity, " 已移入展示栏"], entity, "已入栏");
     return true;
   }
 
@@ -402,28 +433,29 @@ export class World {
     const entity = this.createCreature(id, form, point ?? { x: 0, y: 0 }, entry.data);
     entity.history = entry.history;
     entity.showcased = true;
+    if (entry.favorite) entity.favorite = true;
     if (entry.dp !== null && form.dp !== null) entity.dpBonus = Math.max(0, entry.dp - form.dp);
     Object.assign(entity, point ? this.constrain(point, entity) : this.findReturnPoint(entity));
     showcase.splice(index, 1);
     entities.push(entity);
     this.state.energy -= this.config.settings.energy.eggCost;
-    this.emit("return", `${form.name} 回到养成区`, entity, "继续养成");
+    this.emit("return", [entity, " 回到养成区"], entity, "继续养成");
     return "returned";
   }
 
   recycle(id: number) {
     const entity = this.state.entities.find(item => item.id === id);
+    if (entity && this.onTrial(entity)) return false;
     if (entity?.kind !== "creature" || entity.target?.jogress || entity.target?.armor || entity.landing) return false;
-    const { name } = this.form(entity);
     this.remove(entity);
     this.scatterRecycledMeat(entity);
     this.refundEnergy(this.config.settings.energy.recycleRefund);
-    this.emit("recycle", `${name} 已回收`, entity, "已回收");
+    this.emit("recycle", [entity, " 已回收"], entity, "已回收");
     return true;
   }
 
   armorRoute(entity: Entity, name: Armor) {
-    if (entity.kind !== "creature" || entity.target || entity.landing || entity === this.dragState?.entity) return;
+    if (entity.kind !== "creature" || entity.target || entity.landing || this.onTrial(entity) || entity === this.dragState?.entity) return;
     return armorTarget(this.config, this.form(entity), name);
   }
 
@@ -448,8 +480,108 @@ export class World {
     entity.target = { id, completesAt, armor: { name, startsAt, wrapsAt } };
     entity.vx = entity.vy = 0;
     entity.nextTurn = completesAt;
-    this.emit("evolving", `${this.form(entity).name} 使用${name}装甲，开始装甲进化`);
+    this.emit("evolving", [entity, ` 使用${name}装甲，开始装甲进化`]);
     return true;
+  }
+
+  get dungeon() {
+    return this.config.settings.rift.dungeons.find(d => d.armor === this.state.rift);
+  }
+
+  private updateRift() {
+    const rules = this.config.settings.rift;
+    if (this.state.rift || this.state.tick % this.ticks(rules.intervalSeconds) || !rules.chance) return;
+    if (this.random() < rules.chance) this.openRift(rollDungeon(rules.dungeons, this.random()).armor);
+  }
+
+  private openRift(armor: Armor) {
+    this.state.rift = armor;
+    this.emit("relic", `${armor}试炼已开启`);
+  }
+
+  addRift(armor: Armor) {
+    if (!this.config.settings.gm.enabled || this.state.rift || !this.config.settings.rift.dungeons.some(d => d.armor === armor)) return false;
+    this.openRift(armor);
+    return true;
+  }
+
+  onTrial(body: Entity) {
+    return this.state.destiny?.ids.includes(body.id) ?? false;
+  }
+
+  startDestiny(ids: readonly number[]) {
+    if (this.dungeon?.armor !== "命运" || this.state.destiny || ids.length !== 2 || ids[0] === ids[1]) return;
+    const candidates = this.riftCandidates();
+    const [a, b] = ids.map(id => candidates.find(f => f.id === id));
+    if (!a || !b || !previousForm(this.config, a) || !previousForm(this.config, b)) return;
+    const data = (f: Creature) => arenaEntry(this.config, f.formId, f.dpBonus, f.data).data;
+    const run = dealDestiny([a.id, b.id], [data(a), data(b)], this.state.seed ^ this.state.tick);
+    this.state.destiny = run;
+    return run;
+  }
+
+  chooseDestiny(run: Destiny, swap: boolean) {
+    if (!run || run !== this.state.destiny || this.dungeon?.armor !== "命运" || typeof swap !== "boolean") return;
+    const next = decide(run, swap);
+    if (!next) return;
+    if (!next.result) this.state.destiny = next;
+    else {
+      const party = run.ids.map(id => this.state.entities.find((e): e is Creature => e.id === id && e.kind === "creature")!);
+      delete this.state.destiny;
+      this.settleRift("命运", party, next.result === "won");
+    }
+    return next;
+  }
+
+  riftCandidates() {
+    return this.state.entities.filter((body): body is Creature => body.kind === "creature"
+      && !body.target && !body.landing && body !== this.dragState?.entity
+      && /^(成长期|成熟期)/.test(this.form(body).stageName));
+  }
+
+  challengeRift(ids: readonly number[]) {
+    const dungeon = this.dungeon;
+    const { partySize } = this.config.settings.rift;
+    if (!dungeon || dungeon.armor === "命运" || ids.length !== partySize || new Set(ids).size !== partySize) return;
+    const party = this.riftCandidates().filter(body => ids.includes(body.id));
+    if (party.length !== partySize) return;
+    if (party.some(body => !previousForm(this.config, body))) return;
+    const result = resolveRift(this.config, dungeon, party, this.state.seed ^ this.state.tick);
+    if (!result) return;
+
+    this.settleRift(dungeon.armor, party, result.won);
+    return result;
+  }
+
+  private settleRift(armor: Armor, party: Creature[], won: boolean) {
+    delete this.state.rift;
+    const { reward } = this.config.settings.rift;
+    const team = party.flatMap((body, index) => [index ? "、" : " · ", { ...body }]);
+    if (won) {
+      for (const body of party) body.data = Math.min(Number.MAX_SAFE_INTEGER, body.data + reward);
+      const { width, top } = this.config.settings.field;
+      this.storeArmor(armor, 1, { x: width / 2, y: top / 2 });
+      this.emit("relic", [`${armor}试炼通关 · 获得${armor}装甲 · 全队资料 +${formatData(reward)}`, ...team]);
+    } else {
+      party.forEach(body => this.devolve(body, previousForm(this.config, body)!));
+      this.emit("relic", [`${armor}试炼失败 · 全队退化一阶`, ...team]);
+    }
+  }
+
+  private devolve(body: Creature, form: Form) {
+    const history = body.history;
+    if (history.ancestors.at(-1)?.formId === form.id) {
+      history.ancestors.pop();
+      if (history.jogress) history.jogress = history.jogress.filter(j => j.sourceIndex < history.ancestors.length);
+    } else {
+      body.history = { complete: false, ancestors: [] };
+    }
+    body.formId = form.id;
+    body.dpBonus = form.dp === null ? 0 : Math.min(body.dpBonus, Number.MAX_SAFE_INTEGER - form.dp);
+    body.nextGrowth = this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds);
+    delete body.tactic;
+    delete body.showcased;
+    this.discover(form.id);
   }
 
   get digTicks() { return this.ticks(this.config.settings.relic.digSeconds); }
@@ -493,7 +625,7 @@ export class World {
 
   isDigging(entity: Creature) {
     const site = this.state.relic;
-    return !!site && site.droppedAt === undefined && !entity.target && !entity.landing
+    return !this.onTrial(entity) && !!site && site.droppedAt === undefined && !entity.target && !entity.landing
       && entity !== this.dragState?.entity && this.form(entity).stageName.startsWith("成长期")
       && Math.hypot(entity.x - site.x, entity.y - site.y) <= digReach;
   }
@@ -516,7 +648,7 @@ export class World {
   private rewardRelic(body: Creature, action: string) {
     const { reward } = this.config.settings.relic;
     body.data = Math.min(Number.MAX_SAFE_INTEGER, body.data + reward);
-    this.emit("relic", `${this.form(body).name} ${action} · 资料 +${formatData(reward)}`, body, `+${formatData(reward)}`);
+    this.emit("relic", [body, ` ${action} · 资料 +${formatData(reward)}`], body, `+${formatData(reward)}`);
   }
 
   private updateRelic() {
@@ -544,7 +676,7 @@ export class World {
     let closest: Creature | undefined;
     let nearest = Infinity;
     for (const body of entities) {
-      if (body.kind !== "creature" || body.target || body.landing || body === this.dragState?.entity) continue;
+      if (body.kind !== "creature" || body.target || body.landing || this.onTrial(body) || body === this.dragState?.entity) continue;
       const gap = Math.hypot(body.x - site.x, body.y - site.y);
       if (gap <= this.bodyRadius(body) + 6 && gap < nearest) {
         closest = body;
@@ -569,6 +701,7 @@ export class World {
         if (tick >= entity.hatchAt) this.state.entities[index] = this.hatch(entity);
         continue;
       }
+      if (this.onTrial(entity)) { entity.nextGrowth++; continue; }
       if (entity.target?.jogress) {
         const { startsAt, partnerId } = entity.target.jogress;
         if (tick <= startsAt) {
@@ -592,6 +725,7 @@ export class World {
     }
     if (completedJogress) for (const entity of completedJogress) this.finishJogress(entity);
     this.updateRelic();
+    this.updateRift();
     this.checkContacts();
     this.feedCreatures();
   }
@@ -609,7 +743,7 @@ export class World {
     if (adultIntake === 0 && juvenileIntake === 0) return;
     let depleted = false;
     for (const entity of this.state.entities) {
-      if (entity.kind !== "creature" || entity.target || entity.landing || entity === this.dragState?.entity) continue;
+      if (entity.kind !== "creature" || entity.target || entity.landing || this.onTrial(entity) || entity === this.dragState?.entity) continue;
       const intake = this.form(entity).dp === null ? juvenileIntake : adultIntake;
       if (intake === 0) continue;
       const item = nearestMeat(entity, meat, reach, this.state.tick);
@@ -637,7 +771,7 @@ export class World {
     const creature = this.createCreature(egg.id, form, egg);
     this.state.stats.hatched++;
     this.discover(creature.formId);
-    this.emit("hatch", `${form.name} 孵化了`, egg, "孵化");
+    this.emit("hatch", [creature, " 孵化了"], egg, "孵化");
     return creature;
   }
 
@@ -698,15 +832,16 @@ export class World {
     const option = this.pick(affordable);
     entity.data -= option.cost;
     entity.target = { id: option.target.id, completesAt: this.state.tick + this.ticks(this.config.settings.evolution.durationSeconds) };
-    this.emit("evolving", `${form.name} 开始进化 · 资料 −${formatData(option.cost)}`, entity);
+    this.emit("evolving", [entity, ` 开始进化 · 资料 −${formatData(option.cost)}`], entity);
   }
 
   private finishEvolution(entity: Creature) {
     const from = this.form(entity);
     const action = entity.target!.armor ? "装甲进化" : "进化";
     entity.history.ancestors.push(portrait(from));
-    const form = this.applyEvolution(entity, entity.target!.id);
-    this.emit("evolved", `${from.name} ${action}为 ${form.name}`, entity, `${action}完成`);
+    const before = { ...entity };
+    this.applyEvolution(entity, entity.target!.id);
+    this.emit("evolved", [before, ` ${action}为 `, entity], entity, `${action}完成`);
   }
 
   private applyEvolution(entity: Creature, target: string, inheritedDpBonus = entity.dpBonus) {
@@ -720,7 +855,6 @@ export class World {
     const progression = this.config.settings.progression;
     if (form.stage >= progression.minimumEvolutionStage) this.gainExperience(progression.evolutionXp);
     if (form.dp !== null) entity.nextGrowth = this.state.tick + this.ticks(this.config.settings.growth.intervalSeconds);
-    return form;
   }
 
   private startJogress(first: Creature, second: Creature) {
@@ -731,7 +865,7 @@ export class World {
     const completesAt = startsAt + this.ticks(this.config.settings.evolution.durationSeconds);
     first.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: second.id } };
     second.target = { id: recipe.target, completesAt, jogress: { startsAt, partnerId: first.id } };
-    this.emit("evolving", `${this.form(first).name}与${this.form(second).name}开始联展进化`);
+    this.emit("evolving", [first, "与", second, "开始联展进化"]);
     return true;
   }
 
@@ -740,10 +874,12 @@ export class World {
     const target = entity.target!.id;
     const source = this.form(entity);
     const otherSource = this.form(partner);
+    const before = { ...entity };
     const sourceIndex = entity.history.ancestors.length;
     entity.history.ancestors.push(portrait(source));
     (entity.history.jogress ??= []).push({ sourceIndex, partner: portrait(otherSource), history: partner.history });
     entity.history.complete &&= partner.history.complete;
+    if (partner.favorite) entity.favorite = true;
     entity.data = Math.min(Number.MAX_SAFE_INTEGER, entity.data + partner.data);
     const landingPoint = { x: (entity.x + partner.x) / 2, y: (entity.y + partner.y) / 2 };
     this.remove(partner);
@@ -756,17 +892,17 @@ export class World {
     entity.nextTurn = landsAt;
     entity.coolUntil = Math.max(entity.coolUntil, landsAt);
     const averageDpBonus = entity.dpBonus + Math.round((partner.dpBonus - entity.dpBonus) / 2);
-    const form = this.applyEvolution(entity, target, averageDpBonus);
+    this.applyEvolution(entity, target, averageDpBonus);
     Object.assign(entity, this.constrain(landingPoint, entity));
     this.refundEnergy(this.config.settings.energy.eggCost);
-    this.emit("evolved", `${source.name}与${otherSource.name}联展进化为${form.name}`,
+    this.emit("evolved", [before, "与", partner, "联展进化为", entity],
       { x: entity.x, y: entity.y - riseHeight }, "联展进化");
   }
 
   private checkContacts() {
     const site = this.state.relic;
     const eligible = this.state.entities.filter((entity): entity is Creature =>
-      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && !entity.landing && !this.isDigging(entity)
+      entity.kind === "creature" && entity !== this.dragState?.entity && !entity.target && !entity.landing && !this.onTrial(entity) && !this.isDigging(entity)
       && !(site?.droppedAt !== undefined && this.state.tick < site.droppedAt + this.dropTicks && site.participants.includes(entity.id)));
     const defaultContactRadius = this.config.settings.movement.bodyRadius * 2;
     const current = new Set<string>();
@@ -813,25 +949,24 @@ export class World {
     );
     if (outcome.result === "ineligible") return;
     if (outcome.result === "draw") {
-      this.emit("draw", `${aForm.name} 与 ${bForm.name} 战平`, point, "平局");
+      this.emit("draw", [a, " 与 ", b, " 战平"], point, "平局");
       return;
     }
     const winner = outcome.winner === "a" ? a : b;
     const loser = outcome.winner === "a" ? b : a;
-    const winnerForm: Form = this.form(winner);
     winner.data += outcome.loot;
     loser.data -= outcome.loot;
     const from = { x: loser.x, y: loser.y };
     const to = { x: winner.x, y: winner.y };
     this.emit(
-      "fight", `${winnerForm.name} 击败 ${this.form(loser).name} · 掠夺 ${formatData(outcome.loot)}`,
+      "fight", [winner, " 击败 ", loser, ` · 掠夺 ${formatData(outcome.loot)}`],
       point, `+${formatData(outcome.loot)}`, outcome.loot > 0 ? { kind: "loot", from, winnerId: winner.id, to } : undefined
     );
     if (loser.data === 0) {
       this.remove(loser);
       const egg = this.rebirthOnDefeat ? this.spawnEgg(from, this.state.tick) : undefined;
       if (!egg) this.refundEnergy(this.config.settings.energy.deathRefund);
-      this.emit("death", `${this.form(loser).name} 战败${egg ? " · 重孵" : ""}`, from, egg ? "重孵" : "战败", {
+      this.emit("death", [loser, ` 战败${egg ? " · 重孵" : ""}`], from, egg ? "重孵" : "战败", {
         kind: "death", position: from, formId: loser.formId, entityId: loser.id, facing: loser.facing,
         egg: egg ? { id: egg.id, color: egg.color } : undefined
       });

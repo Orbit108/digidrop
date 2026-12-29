@@ -48,6 +48,32 @@ function setup(t, fetchClip = async clip => ({ ok: true, async arrayBuffer() { r
   return { player, audio, sources, gains };
 }
 
+test("奇迹觉醒在牧场暂停时只播放一次联展曲，退出后恢复牧场曲进度", async t => {
+  const { player, audio, sources } = setup(t);
+  await setImmediate();
+  audio.currentTime = 3;
+  player.setRunning(false);
+  audio.currentTime = 10;
+  player.setMiracleMusic(true);
+  player.setMiracleMusic(true);
+  assert.equal(sources.length, 2);
+  const song = sources[1];
+  assert.equal(song.buffer.clip, sound.jogressMusic.clip);
+  assert.equal(song.offset, 0);
+  assert.equal(song.loop, false);
+  audio.currentTime = 15;
+  player.setMiracleMusic(false);
+  assert.equal(song.stopAt, 15.5);
+  audio.currentTime = 16;
+  song.onended();
+  assert.equal(sources.length, 2);
+  player.setRunning(true);
+  assert.equal(sources[2].buffer.clip, sound.music.clip);
+  assert.equal(sources[2].offset, 3.5 + sound.music.loopStart);
+  player.playJogressMusic(1);
+  assert.equal(sources[3].buffer.clip, sound.jogressMusic.clip);
+});
+
 test("加载时暂停不会误播，循环后暂停和恢复保留曲目位置", async t => {
   const { player, audio, sources } = setup(t);
   player.setRunning(false);

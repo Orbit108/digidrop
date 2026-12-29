@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./items/energy-egg.png">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./arena.css">
+  <link rel="stylesheet" href="./destiny.css">
   <script type="module" src="./js/platform/web.js"></script>
 </head>
 <body>
@@ -89,6 +90,22 @@
               <progress id="pasture-xp" value="0" max="1" aria-label="数码牧场升级经验"></progress>
               <span id="pasture-xp-count">—</span>
             </div>
+            <button id="rift" type="button" aria-haspopup="dialog" aria-controls="rift-dialog" hidden></button>
+            <section id="pasture-log" aria-label="养成日志">
+              <div class="log-controls">
+                <button id="log-toggle" type="button" aria-controls="log-entries" aria-expanded="false" aria-label="养成日志" aria-describedby="log-latest">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M1 2.5h14v11H1zM4 5l3 3-3 3m4-1h4"/>
+                  </svg>
+                  <span id="log-latest">暂无记录</span>
+                </button>
+                <label class="log-filter" title="只看收藏个体的日志">
+                  <span class="log-star" aria-hidden="true">★</span>
+                  <input id="log-favorites" type="checkbox" aria-label="只看收藏个体的日志" aria-controls="log-latest log-entries">
+                </label>
+              </div>
+              <ol id="log-entries" tabindex="0" aria-label="最近的养成记录，按牧场运行时间倒序排列" hidden></ol>
+            </section>
             <span class="shell-catches" aria-hidden="true"></span>
             <div id="empty" class="empty">
               <div class="empty-icon" aria-hidden="true">◇</div>
@@ -175,7 +192,17 @@
                     <button type="submit">导入</button>
                   </div>
                 </form>
-                <button id="arena-start" type="button" disabled>开始比赛</button>
+                <div class="arena-launch">
+                  <label class="field-switch">
+                    <input id="arena-limit-stage" type="checkbox" role="switch" checked aria-describedby="arena-hint">
+                    限制阶级
+                  </label>
+                  <label class="field-switch">
+                    <input id="arena-auto-fill" type="checkbox" role="switch" checked aria-describedby="arena-hint">
+                    自动补全
+                  </label>
+                  <button id="arena-start" type="button" disabled>开始比赛</button>
+                </div>
               </div>
               <div id="arena-running" hidden>
                 <ul id="arena-fighters" aria-label="擂台参赛席"></ul>
@@ -209,7 +236,15 @@
             <ul id="showcase-list" hidden></ul>
           </div>
           <div id="dex" role="tabpanel" aria-labelledby="dex-tab" hidden>
-            <div class="collection-info"><span id="dex-count" class="mono" role="status"></span></div>
+            <div class="dex-filters">
+              <select id="dex-stage" aria-label="按等级筛选"><option value="">全部等级</option></select>
+              <select id="dex-attribute" aria-label="按属性筛选"><option value="">全部属性</option></select>
+            </div>
+            <div class="collection-info">
+              <button id="dex-reset" type="button" disabled>重置筛选</button>
+              <span id="dex-count" class="mono" role="status"></span>
+            </div>
+            <p id="dex-empty" class="muted" hidden>没有符合筛选条件的形态。</p>
             <ul id="dex-grid"></ul>
           </div>
         </section>
@@ -244,9 +279,77 @@
         </svg>
       </button>
     </div>
-    <div id="inspection"></div>
+    <div id="inspection">
+      <button id="favorite-creature" type="button" aria-label="收藏此个体" title="收藏此个体" aria-pressed="false">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M12 2 15 8.5 22 9.3 16.8 14.2 18.2 21.2 12 17.7 5.8 21.2 7.2 14.2 2 9.3 9 8.5Z"/>
+        </svg>
+      </button>
+    </div>
   </section>
   <div class="energy-toast" role="status" aria-atomic="true"><span id="energy-toast"></span></div>
+  <dialog id="rift-dialog" aria-labelledby="rift-title">
+    <header class="history-heading">
+      <h2 id="rift-title"></h2>
+      <button id="rift-close" class="subtle" type="button" aria-label="关闭" autofocus>×</button>
+    </header>
+    <div class="history-body">
+      <div id="rift-boss">
+        <img id="rift-portrait" alt="">
+        <div><strong id="rift-name"></strong><div id="rift-risk"></div></div>
+      </div>
+      <div id="rift-selection">
+        <p id="rift-rule"></p>
+        <div id="rift-party"></div>
+      </div>
+      <section id="destiny" hidden aria-label="命运交换">
+        <div class="destiny-round">
+          <strong id="destiny-chapter"></strong>
+          <span id="destiny-steps"></span>
+          <span class="fate-count">交换 <b id="destiny-charges"></b></span>
+        </div>
+        <div id="destiny-field">
+          <canvas width="960" height="432" aria-label="拉比兽与两位试炼伙伴"></canvas>
+          <div id="destiny-cards"></div>
+          <div id="destiny-impact" aria-hidden="true"></div>
+        </div>
+        <div id="destiny-team"></div>
+        <div id="destiny-future">
+          <div id="destiny-next"></div>
+          <div id="destiny-final"></div>
+        </div>
+        <div id="destiny-hint" role="status"></div>
+        <div id="destiny-actions">
+          <button type="button" id="destiny-accept">接受命运</button>
+          <button type="button" id="destiny-swap">交换命运</button>
+        </div>
+      </section>
+      <div id="rift-stage" hidden>
+        <canvas id="rift-arena" aria-label="试炼战斗"></canvas>
+      </div>
+      <section id="rift-result" hidden aria-labelledby="rift-feature">
+        <div class="rift-spotlight">
+          <strong id="rift-feature"></strong>
+          <div class="rift-podium">
+            <canvas id="rift-aura" width="160" height="140" aria-hidden="true"></canvas>
+            <img id="rift-star" alt="">
+            <div id="destiny-pair" hidden></div>
+          </div>
+          <strong id="rift-star-name"></strong>
+          <div id="rift-damage"></div>
+          <div id="rift-awakening" hidden></div>
+        </div>
+        <div id="rift-rewards">
+          <span id="rift-drop"><img id="rift-armor" alt=""></span>
+          <div><strong id="rift-prize"></strong><div id="rift-gain"></div></div>
+        </div>
+      </section>
+      <div class="rift-actions">
+        <span id="rift-status" role="status"></span>
+        <button id="rift-action" type="button"></button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="recycle-dialog" aria-labelledby="recycle-title" aria-describedby="recycle-message">
     <header class="history-heading">
       <h2 id="recycle-title">确认回收</h2>

@@ -37,6 +37,13 @@ interface Special {
   backstep?: number;
   pierceBodies?: number;
   refundOnHit?: number;
+  contactRadius?: number;
+  channel?: { seconds: number; pulses: number; damageReduction: number; guardSeconds: number };
+  solarStorm?: {
+    costRatio: number; damageReduction: number; guardSeconds: number;
+    pullSpeed: number; pushDistance: number; pushSeconds: number;
+    innerRadius: number; middleRadius: number; middleDamage: number; outerDamage: number;
+  };
   delayedBlast?: { seconds: number; radius: number; damageRatio: number };
   missiles?: { maxPerTarget: number; freeDistance: number };
   variableCharge?: { maxSeconds: number; maxRadius: number; minOrb: number; maxOrb: number; maxDamageMultiplier: number };
@@ -86,7 +93,19 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
       || (["slash", "breath"].includes(type) ? !angle || angle > 360 : !radius)
       || !validCooldown) return invalid(path);
     const { interrupt, idleChargeDrain, refundOnHit, pierceBodies, launch, delayedBlast, dive, missiles, variableCharge, dodgeBoost } = result;
-    if ((interrupt !== undefined && typeof interrupt !== "boolean")
+    const { contactRadius, channel, solarStorm: storm } = result;
+    if ((contactRadius !== undefined && (type !== "chargedProjectile" || variableCharge
+        || !positive(contactRadius) || contactRadius > radius))
+      || (channel !== undefined && (type !== "nova" || !channel || !positive(channel.seconds)
+        || !Number.isSafeInteger(channel.pulses) || !positive(channel.pulses)
+        || channel.pulses > Math.round(channel.seconds * config.settings.simulation.ticksPerSecond)
+        || !positive(channel.guardSeconds) || !positive(channel.damageReduction) || channel.damageReduction >= 1))
+      || (storm !== undefined && (type !== "nova" || channel || !storm
+        || ![storm.costRatio, storm.damageReduction, storm.guardSeconds, storm.pullSpeed, storm.pushDistance, storm.pushSeconds, storm.innerRadius,
+          storm.middleRadius, storm.middleDamage, storm.outerDamage].every(positive)
+        || storm.costRatio >= 1 || storm.damageReduction >= 1 || storm.innerRadius >= storm.middleRadius || storm.middleRadius >= radius
+        || storm.middleDamage >= damage || storm.outerDamage >= storm.middleDamage))
+      || (interrupt !== undefined && typeof interrupt !== "boolean")
       || (result.independentCooldown !== undefined && !positive(result.independentCooldown))
       || (result.freezeSeconds !== undefined && !positive(result.freezeSeconds))
       || (dodgeBoost !== undefined && (!dodgeBoost || !positive(dodgeBoost.seconds) || !positive(dodgeBoost.cooldown)
@@ -112,6 +131,13 @@ export function withArenaSkills(config: GameConfig, types: SkillTypes, effectsTa
       || (launch !== undefined && (type !== "dash" || !launch
         || ![launch.distance, launch.seconds, launch.stunSeconds, launch.impactRatio].every(positive)))) {
       return invalid(path);
+    }
+    const guard = storm ?? channel;
+    if (guard) {
+      const protection = `减伤 ${Math.round(guard.damageReduction * 100)}%，持续 ${guard.guardSeconds} 秒`;
+      result.label = storm
+        ? `消耗当前资料的 ${Math.round(storm.costRatio * 100)}%，起手${protection}。吸引 ${windup} 秒后${result.label}`
+        : `${result.label}持续 ${channel!.seconds} 秒，光流开始时${protection}`;
     }
     if (result.freezeSeconds && result.status === "slow") delete result.status;
     if (form.skills.length === 1) result.damage = Math.round(damage * (1 + config.settings.arena.singleSkillBonus));

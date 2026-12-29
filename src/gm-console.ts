@@ -3,7 +3,7 @@ import type { GameConfig } from "./config.js";
 import { get } from "./dom.js";
 import { formatData, type World } from "./world.js";
 
-const commands = ["addDigimon", "addRelic", "addArmor", "relicStatus"];
+const commands = ["addDigimon", "addRelic", "addArmor", "relicStatus", "rift"];
 const dataOption = "--data";
 const usage = "用法：addDigimon 形态 ID 或名称 [--data 初始资料]";
 const normalize = (name: string) => name.normalize("NFKC").toLowerCase();
@@ -69,6 +69,10 @@ export function executeGmCommand(world: World, command: string): { ok: boolean; 
   if (!gm.enabled) return { ok: false, message: "GM 命令已关闭。" };
   const [, verb, args = ""] = /^(\S+)(?:\s+(.+))?$/.exec(command.trim()) ?? [];
   const key = verb?.toLowerCase();
+  if (key === "rift") {
+    if (!isArmor(args) || !world.addRift(args)) return { ok: false, message: "已有试炼或指定的试炼不存在。用法：rift 奇迹 或 rift 命运" };
+    return { ok: true, message: `已生成${args}试炼。` };
+  }
   if (key === "relicstatus") {
     if (args) return { ok: false, message: "relicStatus 无需参数。" };
     return { ok: true, readOnly: true, message: relicStatus(world) };

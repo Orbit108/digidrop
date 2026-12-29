@@ -519,6 +519,7 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
   const world = make(game => { game.energy.initial = game.field.capacity; });
   const sting = add(world, "Stingmon", 0, 480);
   const xv = add(world, "XV-mon", 1, 500);
+  world.toggleFavorite(xv.id);
   const energy = world.state.energy;
   const xp = world.state.experience;
   const restore = world => new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
@@ -542,6 +543,9 @@ test("XV兽与飞虫兽交战后联展，刷新续播，落地前保持隔离并
   const [result] = charge.state.entities;
   assert.equal(charge.state.entities.length, 1);
   assert.equal(result.formId, "Paildramon");
+  assert.equal(result.favorite, true);
+  assert.deepEqual(charge.state.events.at(-1).subjects.map(s => [s.id, s.favorite]),
+    [[sting.id, false], [xv.id, true], [result.id, true]]);
   assert.equal(result.data, 1);
   assert.equal(charge.state.energy, energy + charge.config.settings.energy.eggCost);
   assert.equal(charge.usedCapacity, charge.capacity);
@@ -1027,6 +1031,7 @@ test("满容量时战败重孵替换败方，保留容量并兼容开关和蛋�
   const occupied = world.usedCapacity;
   const restore = () => new World(world.config, 0, decodeSave(JSON.stringify(world.state), world.config));
   assert.equal(restore().rebirthOnDefeat, false);
+  world.toggleFavorite(loser.id);
   world.setRebirthOnDefeat(true);
   world.step();
   const egg = world.state.entities.find(entity => entity.kind === "egg");
@@ -1043,11 +1048,14 @@ test("满容量时战败重孵替换败方，保留容量并兼容开关和蛋�
 
   const resumed = restore();
   assert.equal(resumed.rebirthOnDefeat, true);
+  assert.deepEqual(resumed.state.events.find(e => e.kind === "fight").subjects.map(s => s.favorite), [false, true]);
+  assert.equal(resumed.state.events.find(e => e.kind === "death").subjects[0].favorite, true);
   assert.equal(resumed.effects.length, 0);
   resumed.setRebirthOnDefeat(false);
   stepFor(resumed, settings.egg.hatchSeconds);
   const baby = resumed.state.entities.find(entity => entity.id === egg.id);
   assert.equal(baby.kind, "creature");
+  assert.equal(baby.favorite, undefined);
   assert.equal(resumed.form(baby).stage, 1);
   assert.equal(resumed.state.energy, energy);
   assert.equal(resumed.usedCapacity, occupied);
@@ -1131,6 +1139,64 @@ test("战败和展示只返还离场后容量能容纳的能量", () => {
   assert.equal(world.state.entities.includes(loser), false);
   assert.equal(world.state.energy, beforeFight + 1);
   assert.equal(world.usedCapacity, capacity);
+});
+
+test("日志按个体标星，同名交战能分辨双方，取消、离场和旧存档均可处理", () => {
+  const world = make();
+  const first = add(world, "Agumon", 3100);
+  const second = add(world, "Agumon", 3100, 510);
+  world.step();
+  const draw = world.state.events.at(-1);
+  assert.equal(draw.kind, "draw");
+  world.toggleFavorite(second.id);
+  const name = world.form(first).name;
+  assert.deepEqual(draw.subjects, [
+    { id: first.id, end: name.length, favorite: false },
+    { id: second.id, end: draw.text.lastIndexOf(name) + name.length, favorite: true }
+  ]);
+  const read = state => decodeSave(JSON.stringify(state), world.config);
+  const next = new World(world.config, 0, read(world.state));
+  next.toggleFavorite(second.id);
+  assert.equal(next.state.events[0].subjects.some(s => s.favorite), false);
+  next.toggleFavorite(first.id);
+  next.recycle(first.id);
+  assert.equal(read(next.state).events.at(-1).subjects[0].favorite, true);
+  const invalid = structuredClone(world.state);
+  invalid.events[0].subjects[1].end = 1;
+  assert.throws(() => read(invalid), /日志个体无效/);
+  delete draw.subjects;
+  assert.equal(read(world.state).events[0].text, draw.text);
+});
+
+test("收藏只标记在场的指定个体，进化、存读档和展示栏往返保留星标", () => {
+  const world = make();
+  const first = add(world, "Metal Greymon", 2000, 200);
+  const other = add(world, "Metal Greymon", 2000, 700);
+  world.drop({ x: 480, y: 300 });
+  const egg = world.state.entities.at(-1);
+  assert.equal(world.toggleFavorite(egg.id), false);
+  assert.equal(world.toggleFavorite(first.id), true);
+  assert.equal(first.favorite, true);
+  assert.equal(other.favorite, undefined);
+  first.target = { id: "War Greymon", completesAt: world.state.tick + 1 };
+  world.step();
+  assert.equal(first.formId, "War Greymon");
+  assert.equal(first.favorite, true);
+  assert.deepEqual(world.state.events.at(-1).subjects.map(s => [s.id, s.favorite]), [[first.id, true], [first.id, true]]);
+  assert.equal(world.retire(first.id), true);
+  assert.equal(world.toggleFavorite(first.id), false);
+  const reload = state => new World(world.config, 0, decodeSave(JSON.stringify(state), world.config));
+  const back = reload(world.state);
+  assert.equal(back.returnFromShowcase(first.id), "returned");
+  const resumed = reload(back.state);
+  const favorite = resumed.state.entities.find(body => body.id === first.id);
+  assert.equal(favorite.favorite, true);
+  assert.equal(resumed.toggleFavorite(first.id), true);
+  assert.equal(reload(resumed.state).state.entities.some(body => body.favorite), false);
+  favorite.favorite = "false";
+  assert.throws(() => reload(resumed.state), /数码兽无效/);
+  world.state.showcase[0].favorite = 1;
+  assert.throws(() => reload(world.state), /展示个体无效/);
 });
 
 test("展示栏拖回指定个体并恢复成长与联展历程，读档后再次入栏不重复奖励", () => {
@@ -1609,8 +1675,32 @@ test("同一养成阶段保留各形态的图鉴等级", () => {
   const rapidmon = add(world, "Rapidmon (Armor)", 2000);
   assert.equal(world.form(rapidmon).stageName, "装甲体");
   assert.equal(world.canRetire(rapidmon), true);
-  assert.equal(world.config.forms.get("Cyberdramon (2010)").stageName, "完全体（合体战争）");
   assert.equal(world.config.forms.get("Omegamon").stageName, "究极体");
+});
+
+test("合体战争形态在图鉴筛选和详情中使用对应的普通等级", async () => {
+  const profiles = JSON.parse(await readFile(new URL("../public/data/digimon-profiles.json", import.meta.url), "utf8"));
+  const { forms } = make().config;
+  for (const [id, level] of [["Shoutmon", "成长期"], ["Shoutmon X4", "成熟期"],
+    ["Cyberdramon (2010)", "完全体"], ["Shoutmon X7", "究极体"]]) {
+    assert.equal(forms.get(id).stageName, level, id);
+  }
+  for (const form of forms.values()) {
+    assert.doesNotMatch(form.stageName, /合体战争/, form.id);
+    assert.equal(profiles[form.id].level, form.stageName, form.id);
+  }
+});
+
+test("仅图鉴属性不明的形态可保留未确认，区分同名数码兽的不同形态", async () => {
+  const profiles = JSON.parse(await readFile(new URL("../public/data/digimon-profiles.json", import.meta.url), "utf8"));
+  const { forms } = make().config;
+  for (const form of forms.values()) {
+    if (form.attribute === "unclassified") assert.equal(profiles[form.id].attribute, "不明", form.id);
+  }
+  assert.equal(forms.get("Andiramon").attribute, "virus");
+  assert.equal(forms.get("Andiramon (Deva)").attribute, "data");
+  assert.equal(forms.get("Rapidmon").attribute, "vaccine");
+  assert.equal(forms.get("Vikemon").attribute, "free");
 });
 
 test("图鉴中所有混合体的战斗属性都是可变种", () => {

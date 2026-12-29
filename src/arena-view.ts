@@ -1,7 +1,9 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, arenaFloor, type ArenaFighter, type ArenaMatch } from "./arena.js";
 import { spriteMirror, type SpriteAssets } from "./sprites.js";
 import { dragonFlight, drawCombat, drawDragonCracks, drawDragonPressure, drawFighterAura, drawKickTrail, drawWarnings } from "./arena-effects.js";
-import { independentRemaining, shieldState, skillProgress } from "./arena-combat.js";
+import { drawEvolutionEgg } from "./field-effects.js";
+import { drawMiracleEggs, goldenAura, type MiraclePhase } from "./miracle-effects.js";
+import { independentRemaining, shieldState, skillGuard, skillProgress } from "./arena-combat.js";
 
 export const ARENA_SPRITE_SIZE = 74;
 
@@ -188,7 +190,34 @@ export function pickArenaFighter(targets: readonly FighterSprite[], sprites: Spr
   return nearest;
 }
 
-export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, match?: ArenaMatch, fraction = 1, finishAge = 0, hideWinner = false) {
+export function drawBossAura(ctx: CanvasRenderingContext2D, x: number, y: number, seconds: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 65);
+  glow.addColorStop(0, "#edb4ff");
+  glow.addColorStop(.55, "#9a33ffb0");
+  glow.addColorStop(1, "#8027ff00");
+  ctx.fillStyle = glow;
+  ctx.fillRect(-65, -65, 130, 130);
+  for (let i = 0; i < 20; i++) {
+    const p = (seconds * .9 + i * .37) % 1;
+    const side = i % 2 ? 1 : -1;
+    const dx = side * (15 + i % 5 * 5 + Math.sin(p * 8 + i) * 7);
+    const dy = 42 - p * 96;
+    ctx.globalAlpha = Math.sin(p * Math.PI);
+    ctx.fillStyle = i % 3 ? "#9432ff" : "#f4c1ff";
+    ctx.beginPath();
+    ctx.moveTo(dx - 5, dy);
+    ctx.quadraticCurveTo(dx, dy + 10, dx + 5, dy);
+    ctx.lineTo(dx + side * 7, dy - 14);
+    ctx.lineTo(dx, dy - 9);
+    ctx.lineTo(dx - side * 4, dy - 26);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, match?: ArenaMatch, fraction = 1, finishAge = 0, hideWinner = false, miracle?: MiraclePhase) {
   const display = canvas.getBoundingClientRect();
   const ratio = canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1;
   const width = Math.max(1, Math.round(display.width * ratio));
@@ -208,7 +237,7 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
   motionQuery ??= window.matchMedia("(prefers-reduced-motion: reduce)");
   const reducedMotion = motionQuery.matches;
   let shakeX = 0, shakeY = 0;
-  if (match && !reducedMotion) {
+  if (match && !reducedMotion && !miracle) {
     let age = Infinity;
     for (const e of match.combat.events) {
       if (e.kind === "impact" && e.cast?.skill.dive) age = Math.max(0, time - e.tick) / match.tickRate;
@@ -245,7 +274,7 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
   }
 
   drawDragonCracks(ctx, match, time, reducedMotion);
-  drawWarnings(ctx, match, time);
+  drawWarnings(ctx, match, time, reducedMotion);
   const food = sprites.image(match.config.settings.food.sprite);
   for (const item of match.items) {
     if (item.kind === "meat" && food.complete && food.naturalWidth) {
@@ -261,7 +290,7 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
       }
     }
   }
-  const { dataCap } = match.config.settings.arena;
+  if (match.miracle) drawMiracleEggs(ctx, match, sprites, time, reducedMotion, miracle);
   const presentation = match.config.settings.presentation;
   const fighters = match.fighters.filter(fighter => fighter.data > 0 && !(hideWinner && match.winner === fighter))
     .map(fighter => {
@@ -273,14 +302,18 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
       return { fighter, x, y, flight };
     }).sort((a, b) => Number(!!a.flight) - Number(!!b.flight) || a.y - b.y);
   for (const { x, y, fighter, flight } of fighters) {
-    const { form } = fighter;
+    const change = match.awakening?.slot === fighter.slot ? match.awakening : undefined;
+    const before = change && miracle && miracle.evolve < 1;
+    const progress = before && miracle.evolve > 0 ? (reducedMotion ? 1 : miracle.evolve) : 0;
+    const form = before ? change.from : fighter.form;
+    const grown = before ? undefined : fighter.grownSprite;
     ctx.fillStyle = "#07151bbb";
     ctx.beginPath();
-    const shadowScale = (fighter.grownSprite?.shadowScale ?? 1) * (flight?.scale ?? 1);
+    const shadowScale = (grown?.shadowScale ?? 1) * (flight?.scale ?? 1);
     ctx.ellipse(flight?.shadow.x ?? x, (flight?.shadow.y ?? y) + 2, 20 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
     const index = arenaFrame(match, fighter);
-    const image = sprites.image(form.frames[index]);
+    const image = sprites.image(form.frames[index % form.frames.length]);
     const cast = fighter.cast;
     let rise = cast?.charge ? 10 * cast.charge.filled / cast.charge.maximum
       : cast?.skill.effect === "gaia" ? 10 * (time - cast.start) / (cast.release - cast.start) : 0;
@@ -293,11 +326,18 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
         rise = Math.sin((time - landing) / (cast.end - landing) * Math.PI) * 18;
       }
     }
-    if (image.complete && image.naturalWidth) {
+    if (progress < .58 && image.complete && image.naturalWidth) {
       const size = ARENA_SPRITE_SIZE / Math.max(image.naturalWidth, image.naturalHeight);
-      const w = (fighter.grownSprite?.width ?? image.naturalWidth * size) * (flight?.scale ?? 1);
-      const h = (fighter.grownSprite?.height ?? image.naturalHeight * size) * (flight?.scale ?? 1);
+      const w = (grown?.width ?? image.naturalWidth * size) * (flight?.scale ?? 1);
+      const h = (grown?.height ?? image.naturalHeight * size) * (flight?.scale ?? 1);
       const centerY = flight?.centerY ?? y - rise - h / 2;
+      if (change && !before) {
+        ctx.save();
+        ctx.translate(x, centerY);
+        goldenAura(ctx, 0, 0, reducedMotion ? 0 : time / match.tickRate + (miracle?.age ?? 0));
+        ctx.restore();
+      }
+      if (fighter.team === "boss") drawBossAura(ctx, x, centerY, reducedMotion ? 0 : time / match.tickRate);
       if (cast?.skill.effect?.endsWith("Kick")) drawKickTrail(ctx, cast, time, x, y, rise);
       if (flight && cast) drawDragonPressure(ctx, cast, flight.p);
       if (flight?.slam) {
@@ -333,22 +373,29 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
         }
         ctx.globalAlpha = 1;
       }
-      if (time - fighter.hitTick < .085 * match.tickRate) ctx.filter = "brightness(4)";
+      if (change && !before) {
+        ctx.shadowColor = "#ffd33b";
+        ctx.shadowBlur = 9;
+      }
+      if (!miracle && time - fighter.hitTick < .085 * match.tickRate) ctx.filter = "brightness(4)";
       ctx.drawImage(image, -w / 2, -h, w, h);
       ctx.restore();
     }
+    if (progress) drawEvolutionEgg(ctx, { x, y }, ARENA_SPRITE_SIZE, progress);
     if (!flight) drawFighterAura(ctx, fighter, time, x, y - (cast?.backstep ? rise : 0));
   }
-  drawCombat(ctx, match, sprites, time);
+  drawCombat(ctx, match, sprites, time, miracle?.age);
   for (const { x, y, fighter, flight } of fighters) {
     if (flight) continue;
     const { lastCast } = fighter;
-    const color = fighter.proteinUntil > match.tick ? "#ffd589" : fighter.bot ? "#a9c1cd" : "#80f0d0";
+    const color = fighter.team === "boss" ? "#dd90ff" : fighter.proteinUntil > match.tick ? "#ffd589" : fighter.bot ? "#a9c1cd" : "#80f0d0";
     ctx.fillStyle = "#0a1820";
     ctx.fillRect(x - 28, y + 8, 56, 5);
     ctx.fillStyle = color;
-    ctx.fillRect(x - 28, y + 8, 56 * fighter.data / dataCap, 5);
-    const shield = shieldState(fighter);
+    const pending = miracle && miracle.evolve < 1 && match.awakening?.slot === fighter.slot ? match.awakening : undefined;
+    const ratio = pending ? (fighter.data - pending.bonus) / fighter.initialData : fighter.data / match.dataCap(fighter);
+    ctx.fillRect(x - 28, y + 8, 56 * ratio, 5);
+    const shield = skillGuard(fighter, match.tick) ? { guard: true, haste: false } : shieldState(fighter);
     if (shield && !match.winner) {
       ctx.save();
       ctx.translate(x - 38, y + 10);
@@ -387,7 +434,7 @@ export function drawArena(canvas: HTMLCanvasElement, sprites: SpriteAssets, matc
       ctx.fillStyle = lastCast?.skill.color ?? color;
       ctx.fillRect(x - 28, y + 14, 56 * skillProgress(fighter, time, match.tickRate), 2);
     }
-    if (!lastCast || lastCast.cancelled || fighter.stunUntil > time || fighter.frozenUntil > time || match.winner || time >= lastCast.start + match.tickRate * .7) continue;
+    if (miracle || !lastCast || lastCast.cancelled || fighter.stunUntil > time || fighter.frozenUntil > time || match.winner || time >= lastCast.start + match.tickRate * .7) continue;
     ctx.fillStyle = "#07151bf5";
     const label = lastCast.skill.name;
     ctx.font = "bold 17px sans-serif";

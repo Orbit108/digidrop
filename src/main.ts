@@ -3,6 +3,8 @@ import { armorAt } from "./armor-effects.js";
 import { armorTarget, type Armor } from "./armor.js";
 import { bindAbout } from "./about.js";
 import { bindAnnouncements } from "./announcements.js";
+import { bindPastureLog } from "./pasture-log.js";
+import { bindRift } from "./rift-ui.js";
 import { bindArena } from "./arena-ui.js";
 import { encodeArenaEntry } from "./arena-code.js";
 import { Bestiary } from "./bestiary.js";
@@ -82,6 +84,7 @@ async function start(platform: Platform) {
   const canvas = get<HTMLCanvasElement>("field");
   const arenaPanel = get("arena-panel");
   const renderer = new Renderer(canvas, world, sprites);
+  const pastureLog = bindPastureLog(world);
   const { energy, field, simulation, presentation } = config.settings;
   const clock = new SimulationClock(simulation.ticksPerSecond);
   const stepWorld = world.step.bind(world);
@@ -100,6 +103,7 @@ async function start(platform: Platform) {
   get("field-status").style.setProperty("--field-count-width", `${fieldCountDigits}ch`);
   const inspection = get("inspection");
   const inspectionPopup = get("inspection-popup");
+  const favoriteButton = get<HTMLButtonElement>("favorite-creature");
   const recycleButton = get<HTMLButtonElement>("recycle-creature");
   const recycleDialog = get<HTMLDialogElement>("recycle-dialog");
   const recycleMessage = get("recycle-message");
@@ -269,7 +273,7 @@ async function start(platform: Platform) {
   function openShowcaseDetails(entry: ShowcaseEntry, card: HTMLElement) {
     openEntry = { entry, card };
     returnStatus.textContent = "";
-    renderIndividual(config, sprites, showcaseDetails, entry, showcaseReturn);
+    renderIndividual(config, sprites, showcaseDetails, entry, { trailing: showcaseReturn });
     showcaseCode.value = encodeArenaEntry(world, entry.id) ?? "";
     showcaseShare.hidden = !showcaseCode.value;
     showcaseCopy.textContent = "复制对战码";
@@ -345,12 +349,17 @@ async function start(platform: Platform) {
       const updateStats = renderIndividual(config, sprites, inspection, {
         formId: form.id, name: form.name, frame: form.frames[0], stageName: form.stageName,
         dp: world.combatDp(entity), data: entity.data
-      });
+      }, { besideName: favoriteButton });
       inspection.append(evolution);
       inspectionView = { formId: form.id, evolution, updateStats };
       inspectedId = entity.id;
     }
-    const canRecycle = !entity.target?.jogress && !entity.target?.armor && !entity.landing;
+    const favorite = !!entity.favorite;
+    if (favoriteButton.getAttribute("aria-pressed") !== String(favorite)) {
+      favoriteButton.setAttribute("aria-pressed", String(favorite));
+      favoriteButton.title = favorite ? "取消收藏" : "收藏此个体";
+    }
+    const canRecycle = !world.onTrial(entity) && !entity.target?.jogress && !entity.target?.armor && !entity.landing;
     if (recycleButton.hidden === canRecycle) recycleButton.hidden = !canRecycle;
     const hasPopup = canRecycle && world.showcaseStatus(entity) === "first" ? "dialog" : "false";
     if (recycleButton.getAttribute("aria-haspopup") !== hasPopup) recycleButton.setAttribute("aria-haspopup", hasPopup);
@@ -371,6 +380,10 @@ async function start(platform: Platform) {
 
   function renderInspectionEvolution(container: HTMLElement, entity: Creature, form: Form, branchesOpen: boolean) {
     container.replaceChildren();
+    if (world.onTrial(entity)) {
+      container.append(text("p", "命运试炼中，点击牧场中的试炼入口继续。", "muted"));
+      return;
+    }
     if (entity.target) {
       const targetName = bestiary.isUnlocked(entity.target.id) ? ` · ${config.forms.get(entity.target.id)!.name}` : "";
       const progressLabel = entity.target.armor ? `${entity.target.armor}装甲进化中` : entity.target.jogress ? "联展进化中" : "进化中";
@@ -457,9 +470,11 @@ async function start(platform: Platform) {
         dropMeat.setAttribute("aria-label", meatCooldown > 0 ? `投放肉，${meatLabel}` : "投放肉");
       }
     }
-    recycleButton.disabled = !active;
+    favoriteButton.disabled = recycleButton.disabled = !active;
     if (renderer.armorDrag && !world.canDragArmor(renderer.armorDrag.name)) cancelGesture();
-    empty.hidden = world.state.entities.length > 0 || world.meat.length > 0 || !!world.state.relic || !active;
+    rift.update(active);
+    pastureLog.update();
+    empty.hidden = !!world.state.rift || world.state.entities.length > 0 || world.meat.length > 0 || !!world.state.relic || !active;
     updateInspection();
     updateShowcase();
     bestiary.update();
@@ -603,18 +618,18 @@ async function start(platform: Platform) {
   }
 
   function syncRunState() {
-    active = !manualPause && !otherTab;
+    active = !manualPause && !otherTab && !rift.dialog.open;
     sound.setRunning(active);
     if (active) clock.resume(performance.now());
     else clock.pause();
     scheduleTick();
-    layer.hidden = active;
+    layer.hidden = active || rift.dialog.open;
     layer.textContent = otherTab ? "请刷新以继续养成" : "已暂停";
     for (const { session, pause, rebirth } of panels) {
       session.dataset.paused = String(!active);
       session.textContent = active ? "在线运行" : "已暂停";
       pause.textContent = manualPause ? "继续" : "暂停";
-      pause.disabled = otherTab;
+      pause.disabled = otherTab || rift.dialog.open;
       rebirth.checked = world.rebirthOnDefeat;
       rebirth.disabled = otherTab;
     }
@@ -739,6 +754,13 @@ async function start(platform: Platform) {
   window.addEventListener("resize", redraw);
   window.addEventListener("scroll", updateInspection, { passive: true });
   inspection.addEventListener("toggle", updateInspection, true);
+  favoriteButton.addEventListener("click", () => {
+    if (!active || selected === undefined || !world.toggleFavorite(selected)) return;
+    pastureLog.reset();
+    save();
+    redraw();
+  });
+
   function recycleCreature(id: number) {
     if (!active || !world.recycle(id)) return false;
     if (recycleDialog.open) recycleDialog.close();
@@ -807,6 +829,11 @@ async function start(platform: Platform) {
       sound.play("click");
     }, true);
     doc.addEventListener("pointerdown", event => {
+      if (pastureLog.dismissOutside(event) && event.target === canvas && pointer?.id === event.pointerId
+        && !pointer.entity && !pointer.armor) {
+        // A tap on empty ground dismisses the log without spending energy or dropping food.
+        pointer.canceledTap = true;
+      }
       if (inspectionPopup.hidden || inspectionPopup.contains(event.target as Node) || recycleDialog.contains(event.target as Node)
         || (active && event.target === canvas)) return;
       closeInspection();
@@ -816,10 +843,15 @@ async function start(platform: Platform) {
     });
   }
   bindInput(document);
-  const fieldOverlays = [inspectionPopup, dragPreview, energyToast.parentElement!, recycleDialog];
+  const rift = bindRift(world, config, sprites, sound, () => {
+    closeInspection();
+    syncRunState();
+  }, () => save("milestone"));
+  const fieldOverlays = [inspectionPopup, dragPreview, energyToast.parentElement!, recycleDialog, rift.dialog];
   if (gmConsole) fieldOverlays.push(gmConsole.panel);
   platform.enableFieldWindow?.(fieldOverlays, host => {
     fieldHost = host;
+    if (rift.dialog.open) rift.dialog.close();
     panels.length = 1;
     gmConsole?.close();
     if (recycleDialog.open) recycleDialog.close();
@@ -838,6 +870,7 @@ async function start(platform: Platform) {
   }, report);
   function lock(message: string) {
     otherTab = true;
+    if (rift.dialog.open) rift.dialog.close();
     session.stop?.(message);
     syncRunState();
     report(message);
@@ -910,6 +943,8 @@ async function start(platform: Platform) {
   window.addEventListener("blur", () => {
     if (pointer?.source || pointer?.armor) cancelGesture();
   });
+  // A click listener also keeps touch browsers from redirecting edge taps to the nearby scrollable log.
+  canvas.addEventListener("click", pastureLog.dismissOutside);
   canvas.addEventListener("pointerdown", event => {
     if (!active || pointer || event.button !== 0) return;
     const point = renderer.toWorld(event.clientX, event.clientY);

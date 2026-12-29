@@ -229,6 +229,17 @@ test("成长期自动前往遗迹，合作加速，拖开后再靠近及读档�
   assert.equal(reopened.state.armorStock, undefined);
 });
 
+test("装甲点击区位于场地下沿之外，满栏时每件仍可单独点选", () => {
+  const world = make();
+  const { width, height, bottom } = settings.field;
+  world.state.armorStock = Object.fromEntries(armors.map(name => [name, 1]));
+  const floorEdge = bottom + 27;
+  assert.equal(armorAt(world, { x: width / 2, y: floorEdge }), undefined);
+  const y = (floorEdge + height) / 2;
+  const hits = new Set(Array.from({ length: width }, (_, x) => armorAt(world, { x, y })).filter(Boolean));
+  assert.deepEqual([...hits], armors);
+});
+
 test("变暗的装甲仍能点按，只有场上存在可立即进化的适配个体时才允许拖动", () => {
   const world = make();
   world.state.armorStock = { 勇气: 2 };

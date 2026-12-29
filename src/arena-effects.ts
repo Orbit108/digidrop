@@ -47,7 +47,69 @@ function label(ctx: Context, text: string, x: number, y: number, color: string) 
   ctx.fillText(text, x, y);
 }
 
-function warning(ctx: Context, c: Cast, time: number) {
+function compression(ctx: Context, c: Cast, p: number, reduced: boolean) {
+  const s = c.skill, storm = s.solarStorm!;
+  const phase = reduced ? 0 : p;
+  ctx.setLineDash([]);
+  const well = ctx.createRadialGradient(0, 0, 12, 0, 0, s.radius);
+  well.addColorStop(0, "#ffba3590");
+  well.addColorStop(.38, "#180e36b0");
+  well.addColorStop(1, "#21113832");
+  circle(ctx, 0, 0, s.radius);
+  ctx.fillStyle = well; ctx.fill();
+  for (const r of [s.radius, storm.middleRadius, storm.innerRadius]) {
+    circle(ctx, 0, 0, r);
+    ctx.strokeStyle = r === s.radius ? "#fff09f" : "#ffbd50b0";
+    ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ffbb3511"; ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, s.radius - 4, -Math.PI / 2, tau * p - Math.PI / 2);
+  ctx.strokeStyle = "#ffb730"; ctx.lineWidth = 4; ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const t = (phase * 2 + i / 3) % 1;
+    circle(ctx, 0, 0, 26 + (s.radius - 26) * (1 - t));
+    ctx.lineWidth = 1 + 3 * t; ctx.strokeStyle = "#ffe89d70"; ctx.stroke();
+  }
+  ctx.rotate(phase * 1.6);
+  for (let i = 0; i < 24; i++) {
+    ctx.rotate(tau / 24);
+    const t = (phase * 2.5 + i * .618) % 1;
+    const x = pixel(25 + (s.radius - 42) * (1 - t));
+    ctx.fillStyle = "#ffb52399"; ctx.fillRect(x, -1, 17, 2);
+    ctx.fillStyle = "#fff7ca"; ctx.fillRect(x, -2, 5, 4);
+    if (i % 3 === 0) {
+      ctx.beginPath();
+      ctx.moveTo(s.radius - 8, -7); ctx.lineTo(s.radius - 19, 0); ctx.lineTo(s.radius - 8, 7);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#ffd567"; ctx.stroke();
+    }
+  }
+}
+
+function plasmaStreams(ctx: Context, c: Cast, time: number, reduced: boolean) {
+  const phase = reduced ? 0 : (time - c.release) / (c.end - c.release);
+  const radius = c.skill.radius, fans = 5, sector = tau / fans;
+  ctx.save();
+  ctx.translate(c.x, c.y - 24);
+  ctx.rotate(c.angle);
+  // Spread the same short, rectangular particles as a breath attack around the caster.
+  for (let fan = 0; fan < fans; fan++) {
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.arc(0, 0, radius, -sector * .48, sector * .48);
+    ctx.closePath(); ctx.fillStyle = "#ffc32f36"; ctx.fill();
+    for (let i = 0; i < 42; i++) {
+      const a = Math.sin(i * 13.5 + fan) * sector * .46;
+      const t = (i * .378 + fan * .233 + phase * 6) % 1;
+      const d = 18 + t * (radius - 24);
+      ctx.fillStyle = i % 3 === 0 ? "#fff7c0" : i % 2 ? "#ffb628" : "#ffdc54";
+      ctx.fillRect(pixel(Math.cos(a) * d), pixel(Math.sin(a) * d), 4 + i % 4 * 2, 4);
+    }
+    ctx.rotate(sector);
+  }
+  ctx.restore();
+}
+
+function warning(ctx: Context, c: Cast, time: number, reduced: boolean) {
   const s = c.skill, progress = c.charge && time < c.release ? c.charge.filled / c.charge.maximum
     : (time - c.start) / (c.release - c.start);
   ctx.save();
@@ -59,7 +121,9 @@ function warning(ctx: Context, c: Cast, time: number) {
   ctx.setLineDash([7, 5]);
   ctx.lineDashOffset = -progress * 18;
   ctx.beginPath();
-  if (s.missiles) {
+  if (s.solarStorm) {
+    compression(ctx, c, Math.max(0, progress), reduced);
+  } else if (s.missiles) {
     circle(ctx, 0, 0, s.range);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -71,6 +135,10 @@ function warning(ctx: Context, c: Cast, time: number) {
   } else if (s.type === "targetArea" || s.type === "chargedProjectile" || s.type === "nova") {
     const x = s.type === "nova" ? 0 : c.distance;
     const radius = c.charge?.radius ?? s.radius;
+    if (s.contactRadius) {
+      ctx.fillRect(0, -s.contactRadius, x, s.contactRadius * 2);
+      ctx.moveTo(0, 0); ctx.lineTo(x, 0); ctx.stroke();
+    }
     circle(ctx, x, 0, radius);
     ctx.fill(); ctx.stroke();
     ctx.setLineDash([]);
@@ -96,14 +164,15 @@ function warning(ctx: Context, c: Cast, time: number) {
   ctx.restore();
 }
 
-export function drawWarnings(ctx: Context, m: ArenaMatch, time: number) {
+export function drawWarnings(ctx: Context, m: ArenaMatch, time: number, reduced = false) {
   if (m.winner) return;
   for (const f of m.fighters) {
-    if (f.cast && f.cast.release > time) warning(ctx, f.cast, time);
+    if (f.cast && f.cast.release > time) warning(ctx, f.cast, time, reduced);
+    else if (f.cast?.skill.channel) plasmaStreams(ctx, f.cast, time, reduced);
     if (f.cast?.diveStart !== undefined) drawDragonRifts(ctx, f, f.cast, time);
   }
   for (const shot of m.combat.shots) {
-    if (shot.cast.skill.type === "chargedProjectile") warning(ctx, shot.cast, shot.cast.release);
+    if (shot.cast.skill.type === "chargedProjectile") warning(ctx, shot.cast, shot.cast.release, reduced);
   }
   for (const { cast, target, tick } of m.combat.blasts) {
     const { radius } = cast.skill.delayedBlast!;
@@ -270,6 +339,26 @@ function burst(ctx: Context, c: Cast, p: number, impact: boolean) {
   ctx.globalAlpha = Math.min(1, (1 - p) * 2);
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
+  if (s.channel) return; // The continuous streams follow the active cast, including interruption.
+  if (s.solarStorm) {
+    const reach = s.radius * Math.min(1, p * 6);
+    const width = (1 - p) * 12;
+    ctx.rotate(c.angle);
+    for (let i = 0; i < 20; i++) {
+      const w = i % 2 ? width * .48 : width;
+      ctx.fillStyle = "#ff8f2370"; ctx.fillRect(0, -w * 1.5, reach, w * 3);
+      ctx.fillStyle = "#ffcd32"; ctx.fillRect(0, -w * .65, reach, w * 1.3);
+      ctx.fillStyle = "#fffbe4"; ctx.fillRect(0, -w * .28, reach, w * .56);
+      ctx.rotate(tau / 20);
+    }
+    for (const r of [s.solarStorm.innerRadius, s.solarStorm.middleRadius, s.radius]) {
+      circle(ctx, 0, 0, r * Math.sqrt(p));
+      ctx.lineWidth = width * .5 + 1; ctx.strokeStyle = "#ffec8e"; ctx.stroke();
+    }
+    sparks(ctx, p, s.radius * 1.25, "#ffcb36", 42);
+    orb(ctx, 48 * (1 - p), "#ffd23f");
+    return;
+  }
   if (s.effect === "spin") {
     ctx.rotate(tau * p);
     for (const radius of [s.radius, s.radius * .73]) {
@@ -542,7 +631,7 @@ export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: 
       gaiaOrb(ctx, size, c.skill.color, time);
     } else if (c.skill.type === "chargedProjectile") {
       if (c.skill.effect === "gaia") ctx.translate(0, -45 - 9 * p);
-      else ctx.translate(Math.cos(c.angle) * 35, Math.sin(c.angle) * 35);
+      else if (!c.skill.contactRadius) ctx.translate(Math.cos(c.angle) * 35, Math.sin(c.angle) * 35);
       sparks(ctx, 1 - p, 70, c.skill.color);
       orb(ctx, 5 + p * (c.skill.effect === "gaia" ? 25 : 14), c.skill.color);
     } else sparks(ctx, 1 - p * .72, 50, c.skill.color, 9);
@@ -550,7 +639,7 @@ export function drawFighterAura(ctx: Context, f: ArenaFighter, time: number, x: 
   ctx.restore();
 }
 
-export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, time: number) {
+export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, time: number, miracleAge?: number) {
   const presentation = m.config.settings.presentation;
   for (const { cast, target, tick } of m.winner ? [] : m.combat.blasts) {
     const p = Math.max(0, (time - cast.release) / (tick - cast.release));
@@ -609,21 +698,34 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
       ctx.restore();
       continue;
     }
-    const height = s.type !== "chargedProjectile" ? 0 :
+    const height = s.type !== "chargedProjectile" || s.contactRadius ? 0 :
       (s.effect === "gaia" ? 54 * (1 - p) : 0) + Math.sin(Math.PI * p) * 44;
     ctx.save();
     ctx.translate(pos.x, pos.y - 25 - height);
     ctx.rotate(shot.angle);
     ctx.fillStyle = s.color + "98";
     ctx.fillRect(-34, -3, 34, 6);
-    orb(ctx, s.type === "chargedProjectile" ? (s.effect === "gaia" ? 29 : 18) : s.radius * .85, s.color);
+    if (s.contactRadius) {
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = "#81eeff";
+        ctx.fillRect(-42, side * 8 - 1, 38, 3);
+        const start = time * .3 + side * Math.PI / 2;
+        ctx.beginPath(); ctx.arc(0, 0, s.contactRadius + 4, start, start + 2.2);
+        ctx.strokeStyle = "#affaff"; ctx.lineWidth = 3; ctx.stroke();
+      }
+    }
+    orb(ctx, s.contactRadius ?? (s.type === "chargedProjectile" ? (s.effect === "gaia" ? 29 : 18) : s.radius * .85), s.color);
     ctx.restore();
   }
   const numbers = new Map<number, { loss: number; gain: number; age: number; at: Position }>();
   for (const e of m.combat.events) {
-    const age = Math.max(0, time - e.tick) / m.tickRate;
+    // Let the triggering hit fade during the pause without replaying it on resume.
+    const previous = m.awakening && e.tick <= m.awakening.tick;
+    if (previous && miracleAge === undefined) continue;
+    const age = Math.max(0, time - e.tick) / m.tickRate + (miracleAge ?? 0);
     const f = m.fighters[e.slot];
     if (e.kind === "out") {
+      if (f.eggTick !== undefined) continue;
       const progress = age / presentation.effects.deathSeconds;
       if (progress >= 1) continue;
       const image = sprites.image(f.form.frames[0]);
@@ -660,7 +762,10 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
     ctx.save();
     const ground = e.kind === "pulse" || (e.kind === "impact" && e.cast?.skill.dive);
     ctx.translate(e.x, ground ? e.y : e.y - 24);
-    if (e.kind === "pulse" && e.cast && age < .3) {
+    if (e.kind === "cost") {
+      ctx.globalAlpha = Math.min(1, (.8 - age) * 4);
+      label(ctx, "消耗 " + e.amount, 0, 56 + age * 20, "#ffd368");
+    } else if (e.kind === "pulse" && e.cast && age < .3) {
       const p = age / .3;
       ctx.globalAlpha = 1 - p;
       circle(ctx, 0, 0, e.cast.skill.radius * (.65 + p * .35));
@@ -696,7 +801,7 @@ export function drawCombat(ctx: Context, m: ArenaMatch, sprites: SpriteAssets, t
       for (let i = -1; i <= 1; i++) ctx.fillRect(-15, i * 9, 38, 2);
     } else if (e.cast && (e.kind === "release" || e.kind === "impact")) {
       const s = e.cast.skill;
-      const duration = s.effect === "spin" ? s.recovery : s.type === "breath" ? s.count * s.interval
+      const duration = s.solarStorm ? .5 : s.effect === "spin" ? s.recovery : s.type === "breath" ? s.count * s.interval
         : s.type === "dash" ? s.range / s.speed : .34;
       if (age < duration && !s.effect?.endsWith("Kick") && !e.cast.cancelled && !(s.dive && e.kind === "release")) {
         burst(ctx, e.cast, age / duration, e.kind === "impact");

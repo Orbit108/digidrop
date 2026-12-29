@@ -10,6 +10,10 @@ export class Bestiary {
   private readonly dexTab = get<HTMLButtonElement>("dex-tab");
   private readonly showcase = get("showcase");
   private readonly panel = get("dex");
+  private readonly stage = get<HTMLSelectElement>("dex-stage");
+  private readonly attribute = get<HTMLSelectElement>("dex-attribute");
+  private readonly reset = get<HTMLButtonElement>("dex-reset");
+  private readonly empty = get("dex-empty");
   private readonly grid = get("dex-grid");
   private readonly count = get("dex-count");
   private readonly dialog = get<HTMLDialogElement>("dex-dialog");
@@ -39,6 +43,24 @@ export class Bestiary {
         next.focus();
       });
     }
+    const forms = [...world.config.forms.values()];
+    for (const stage of new Set(forms.map(form => form.stageName))) {
+      this.stage.add(new Option(stage, stage));
+    }
+    for (const attribute of new Set(forms.map(form => form.attribute))) {
+      const label = attribute === null ? "未标注" : world.config.settings.combat.attributes[attribute].label;
+      this.attribute.add(new Option(label, String(attribute)));
+    }
+    const applyFilters = () => {
+      this.filterCards();
+      this.grid.scrollTop = 0;
+    };
+    this.stage.addEventListener("change", applyFilters);
+    this.attribute.addEventListener("change", applyFilters);
+    this.reset.addEventListener("click", () => {
+      this.stage.value = this.attribute.value = "";
+      applyFilters();
+    });
     get("close-dex").addEventListener("click", () => this.dialog.close());
     this.dialog.addEventListener("click", event => {
       if (event.target === this.dialog) this.dialog.close();
@@ -78,6 +100,25 @@ export class Bestiary {
     return picture;
   }
 
+  private filterCards() {
+    const stage = this.stage.value;
+    const attribute = this.attribute.value;
+    const discovered = new Set(this.world.state.discovered);
+    let total = 0;
+    let unlocked = 0;
+    for (const [id, card] of this.cards) {
+      const form = this.world.config.forms.get(id)!;
+      const matches = (!stage || form.stageName === stage) && (!attribute || String(form.attribute) === attribute);
+      card.toggleAttribute("hidden", !matches);
+      if (!matches) continue;
+      total++;
+      if (discovered.has(id)) unlocked++;
+    }
+    this.reset.disabled = !stage && !attribute;
+    this.empty.hidden = total > 0;
+    this.count.textContent = `已激活 ${unlocked} / ${total}`;
+  }
+
   update() {
     const discoveries = this.world.state.discovered;
     if (!this.panel.hidden && this.rendered !== discoveries.length) {
@@ -100,8 +141,7 @@ export class Bestiary {
           card.replaceChildren(button);
         }
       }
-      const unlocked = discoveries.filter(id => this.cards.has(id)).length;
-      this.count.textContent = `已激活 ${unlocked} / ${this.cards.size}`;
+      this.filterCards();
       this.rendered = discoveries.length;
     }
     if (this.dialog.open && this.detail && !this.chartMotion && this.detailRendered !== discoveries.length) {
