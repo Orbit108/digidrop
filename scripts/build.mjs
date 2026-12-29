@@ -35,6 +35,7 @@ const frames = new Set([...forms.values()].flatMap(form => form.frames));
 frames.add(settings.food.sprite);
 frames.add(settings.sound.music.clip);
 frames.add(settings.sound.evolution.clip);
+frames.add(settings.sound.armorEvolution.clip);
 frames.add(settings.sound.jogressMusic.clip);
 // Only include assets from the current source tree, never earlier build output.
 const input = Object.create(null);

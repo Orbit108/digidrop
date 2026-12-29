@@ -307,6 +307,7 @@ test("同一只挖掘并拾取获得两份资料，直接进化不动库存；�
   assert.equal(world.effects.some(effect => effect.kind === "armor"), false);
   assert.deepEqual(body.history.ancestors.map(a => a.formId), ["Terriermon"]);
   assert.equal(world.state.events.filter(e => e.kind === "evolved").length, 1);
+  assert.equal(world.state.events.find(e => e.kind === "evolved").armor, "命运");
 });
 
 test("全部装甲体只走适配分支，已付费的旧档进化继续完成", () => {
@@ -335,11 +336,13 @@ test("全部装甲体只走适配分支，已付费的旧档进化继续完成",
   assert.equal(restored.state.armorStock, undefined);
 });
 
-test("23 个装甲体均为 5 阶终阶，可直接入栏，不能使用另一枚装甲或联展", () => {
+test("23 个装甲体中金甲龙兽和装甲体拉比兽为 6 阶，其余为 5 阶，均可直接入栏且不能继续进化", () => {
   const forms = [...config.forms.values()].filter(form => form.stageName === "装甲体");
   assert.equal(forms.length, 23);
+  const stageSix = new Set(["Magnamon", "Rapidmon (Armor)"]);
+  assert.deepEqual(new Set(forms.filter(form => form.stage === 6).map(form => form.id)), stageSix);
   for (const form of forms) {
-    assert.equal(form.stage, 5, form.id);
+    assert.equal(form.stage, stageSix.has(form.id) ? 6 : 5, form.id);
     const world = make();
     const body = add(world, form.id, 480);
     world.state.armorStock = Object.fromEntries(armors.map(name => [name, 1]));

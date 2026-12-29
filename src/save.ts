@@ -90,10 +90,14 @@ export function decodeSave(input: string, config: GameConfig): Snapshot {
     throw new Error("存档内的遗迹无效");
   }
   if (state.rift !== undefined) {
-    if (!isArmor(state.rift)) throw new Error("存档内的试炼无效");
+    if (!isArmor(state.rift) || state.riftExpiresAt !== undefined && !isCount(state.riftExpiresAt)) {
+      throw new Error("存档内的试炼无效");
+    }
     // A retired dungeon should not block loading the rest of the pasture.
-    if (!config.settings.rift.dungeons.some(d => d.armor === state.rift)) delete state.rift;
+    if (!config.settings.rift.dungeons.some(d => d.armor === state.rift)
+      || state.riftExpiresAt !== undefined && state.riftExpiresAt <= Date.now()) delete state.rift;
   }
+  if (!state.rift) delete state.riftExpiresAt;
   const stock = state.armorStock;
   if (stock !== undefined && (!stock || typeof stock !== "object" || Array.isArray(stock)
     || Object.entries(stock).some(([name, amount]) => !isArmor(name) || !isCount(amount)))) {

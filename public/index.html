@@ -90,7 +90,9 @@
               <progress id="pasture-xp" value="0" max="1" aria-label="数码牧场升级经验"></progress>
               <span id="pasture-xp-count">—</span>
             </div>
-            <button id="rift" type="button" aria-haspopup="dialog" aria-controls="rift-dialog" hidden></button>
+            <button id="rift" type="button" aria-haspopup="dialog" aria-controls="rift-dialog" aria-describedby="rift-countdown" hidden>
+              <span id="rift-countdown" role="timer"></span>
+            </button>
             <section id="pasture-log" aria-label="养成日志">
               <div class="log-controls">
                 <button id="log-toggle" type="button" aria-controls="log-entries" aria-expanded="false" aria-label="养成日志" aria-describedby="log-latest">
@@ -297,6 +299,11 @@
       <div id="rift-boss">
         <img id="rift-portrait" alt="">
         <div><strong id="rift-name"></strong><div id="rift-risk"></div></div>
+        <button id="rift-abandon" type="button" aria-label="放弃试炼" title="放弃试炼" aria-haspopup="dialog" aria-controls="rift-confirm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 21V4m0 1c6-5 9 4 15-1v10c-6 5-9-4-15 1Z"/>
+          </svg>
+        </button>
       </div>
       <div id="rift-selection">
         <p id="rift-rule"></p>
@@ -349,6 +356,16 @@
         <button id="rift-action" type="button"></button>
       </div>
     </div>
+    <dialog id="rift-confirm" aria-labelledby="rift-confirm-title" aria-describedby="rift-confirm-message">
+      <header class="history-heading"><h2 id="rift-confirm-title"></h2></header>
+      <div class="history-body">
+        <p id="rift-confirm-message"></p>
+        <div class="recycle-actions">
+          <button id="rift-cancel" type="button" autofocus>取消</button>
+          <button id="rift-confirm-abandon" type="button">确认放弃</button>
+        </div>
+      </div>
+    </dialog>
   </dialog>
   <dialog id="recycle-dialog" aria-labelledby="recycle-title" aria-describedby="recycle-message">
     <header class="history-heading">

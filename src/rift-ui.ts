@@ -16,11 +16,16 @@ import { formatData, type World } from "./world.js";
 export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAssets, sound: SoundEffects,
   onToggle: () => void, save: () => void) {
   const portal = get<HTMLButtonElement>("rift");
+  const countdown = get("rift-countdown");
   const viewport = get("viewport");
   const dialog = get<HTMLDialogElement>("rift-dialog");
   const title = get("rift-title");
   const close = get("rift-close");
   const boss = get("rift-boss");
+  const abandon = get("rift-abandon");
+  const confirm = get<HTMLDialogElement>("rift-confirm");
+  const confirmTitle = get("rift-confirm-title");
+  const confirmMessage = get("rift-confirm-message");
   const portrait = get<HTMLImageElement>("rift-portrait");
   const name = get("rift-name");
   const risk = get("rift-risk");
@@ -51,24 +56,57 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
   const chosen = new Set<number>();
   let stopPlayback: (() => void) | undefined;
   let stopAura: (() => void) | undefined;
+  let expiryTimer: number | undefined;
+  let displayedSeconds = -1;
 
-  // Keep all three views over the pasture even with the collection open to its right.
+  // Keep trial dialogs over the pasture even with the collection open to its right.
   function position() {
     if (!dialog.open) return;
     const field = viewport.getBoundingClientRect();
     const host = dialog.ownerDocument.defaultView!;
-    dialog.style.maxWidth = Math.min(field.width, host.innerWidth - 16) + "px";
-    const { offsetWidth: w, offsetHeight: h } = dialog;
-    dialog.style.left = Math.max(8, Math.min(host.innerWidth - w - 8, field.left + (field.width - w) / 2)) + "px";
-    dialog.style.top = Math.max(8, Math.min(host.innerHeight - h - 8, field.top + (field.height - h) / 2)) + "px";
+    for (const panel of [dialog, confirm]) {
+      if (!panel.open) continue;
+      panel.style.maxWidth = Math.min(field.width, host.innerWidth - 16) + "px";
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      panel.style.left = Math.max(8, Math.min(host.innerWidth - w - 8, field.left + (field.width - w) / 2)) + "px";
+      panel.style.top = Math.max(8, Math.min(host.innerHeight - h - 8, field.top + (field.height - h) / 2)) + "px";
+    }
   }
   const layout = new ResizeObserver(position);
+
+  // Recheck wall time after sleep even when the simulation is paused.
+  function checkPausedRift() {
+    // Completed attempts can finish their replay or result screen.
+    const pending = dialog.dataset.view === "selection" || !!world.state.destiny;
+    if (!world.expireRift()) {
+      const deadline = world.state.riftExpiresAt;
+      if (deadline !== undefined) expiryTimer = window.setTimeout(checkPausedRift, Math.min(1000, deadline - Date.now()));
+      return;
+    }
+    save();
+    if (dialog.open && pending) {
+      confirm.close();
+      dialog.close();
+    } else onToggle();
+  }
 
   function update(active: boolean) {
     const armor = world.state.rift;
     portal.hidden = !armor || !active;
+    if (expiryTimer !== undefined) {
+      window.clearTimeout(expiryTimer);
+      expiryTimer = undefined;
+    }
+    if (!armor) return;
+    if (!active) return checkPausedRift();
+    const seconds = world.riftSecondsLeft;
+    if (seconds !== displayedSeconds) {
+      displayedSeconds = seconds;
+      countdown.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      countdown.classList.toggle("urgent", seconds <= 60);
+    }
     const label = (world.state.destiny ? "继续" : "") + armor + "试炼";
-    if (armor && portal.getAttribute("aria-label") !== label) {
+    if (portal.getAttribute("aria-label") !== label) {
       portal.dataset.armor = armor;
       portal.setAttribute("aria-label", label);
     }
@@ -276,7 +314,11 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
     destiny.hidden = false;
     loot.style.left = -100 * armors.indexOf("命运") + "%";
     dialog.scrollTop = 0;
-    stopDestiny = playDestiny(world, sprites, sound, bossForm, save, (run, forms) => {
+    close.before(abandon);
+    stopDestiny = playDestiny(world, sprites, sound, bossForm, () => {
+      abandon.hidden = !world.state.destiny;
+      save();
+    }, (run, forms) => {
       stopDestiny?.();
       stopDestiny = undefined;
       destiny.hidden = true;
@@ -303,6 +345,8 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
       ? "选择 2 只成长期或成熟期数码兽，按选择顺序分左右。交换命运卡，让双方共同活过 7 轮。关闭后可继续。"
       : `选择 ${partySize} 只成长期或成熟期数码兽，可混编。`;
     dialog.dataset.view = "selection";
+    boss.append(abandon);
+    abandon.hidden = false;
     close.hidden = boss.hidden = selection.hidden = false;
     summary.hidden = stage.hidden = drop.hidden = destiny.hidden = true;
     action.hidden = status.hidden = false;
@@ -338,6 +382,22 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
     onToggle();
   };
   close.onclick = () => dialog.close();
+  abandon.onclick = () => {
+    if (!dialog.open || !world.dungeon) return;
+    confirmTitle.textContent = `放弃${world.state.rift}试炼？`;
+    confirmMessage.textContent = world.state.destiny
+      ? "裂隙将立即消失，本局进度会清除。两名队员将恢复养成，不会退化。"
+      : "裂隙将立即消失，无法再挑战本次试炼。";
+    confirm.showModal();
+    position();
+  };
+  get("rift-cancel").onclick = () => confirm.close();
+  get("rift-confirm-abandon").onclick = () => {
+    if (!dialog.open || !confirm.open || !world.abandonRift()) return;
+    save();
+    confirm.close();
+    dialog.close();
+  };
   dialog.oncancel = event => {
     if (stopPlayback) {
       event.preventDefault();
@@ -345,6 +405,7 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
     }
   };
   dialog.onclose = () => {
+    confirm.close();
     layout.disconnect();
     stopDestiny?.();
     stopDestiny = undefined;

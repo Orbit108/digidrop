@@ -48,6 +48,7 @@ export interface GameEvent {
   tick: number;
   point?: Point;
   marker?: string;
+  armor?: Armor;
 }
 type Effect = { kind: "loot"; from: Point; winnerId: number; to: Point }
   | { kind: "death"; position: Point; formId: string; entityId: number; facing: number; egg?: Pick<Egg, "id" | "color"> };
@@ -86,6 +87,7 @@ export interface Snapshot {
   nextRelicAt?: number;
   relic?: Relic;
   rift?: Armor;
+  riftExpiresAt?: number;
   destiny?: Destiny;
   armorStock?: Partial<Record<Armor, number>>;
   entities: Entity[];
@@ -102,6 +104,7 @@ export function clamp(value: number, min: number, max: number) {
 
 export const formatData = (amount: number) => amount.toLocaleString("zh-CN", { maximumFractionDigits: 0 });
 const digReach = 56;
+const riftLifetimeMs = 60 * 60 * 1000;
 const relicArmors = armors.filter(name => name !== "奇迹" && name !== "命运");
 
 function portrait(form: Form): FormPortrait {
@@ -130,6 +133,11 @@ export class World {
       this.state.nextRelicAt = Math.min(this.state.nextRelicAt, latest);
     }
     this.recentContacts = new Set(this.state.contacts);
+    if (this.state.rift) {
+      // Older saves have no creation time. Give their existing portal one full hour.
+      this.state.riftExpiresAt ??= Date.now() + riftLifetimeMs;
+      this.expireRift();
+    }
   }
 
   get usedCapacity() { return this.state.entities.length + this.state.energy; }
@@ -267,6 +275,7 @@ export class World {
     const max = this.config.settings.presentation.recentEvents;
     if (this.state.events.length > max) this.state.events.shift();
     if (effect) this.recordEffect({ ...effect, id: event.id, tick: event.tick });
+    return event;
   }
 
   private recordEffect(effect: TimedEffect) {
@@ -485,10 +494,37 @@ export class World {
   }
 
   get dungeon() {
+    if (!this.riftSecondsLeft) return;
     return this.config.settings.rift.dungeons.find(d => d.armor === this.state.rift);
   }
 
+  get riftSecondsLeft() {
+    const deadline = this.state.riftExpiresAt;
+    return deadline === undefined ? 0 : Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  }
+
+  private clearRift() {
+    delete this.state.rift;
+    delete this.state.riftExpiresAt;
+    delete this.state.destiny;
+  }
+
+  expireRift() {
+    if (!this.state.rift || this.riftSecondsLeft) return false;
+    this.emit("relic", `${this.state.rift}试炼已到期`);
+    this.clearRift();
+    return true;
+  }
+
+  abandonRift() {
+    if (!this.dungeon) return false;
+    this.emit("relic", `已放弃${this.state.rift}试炼`);
+    this.clearRift();
+    return true;
+  }
+
   private updateRift() {
+    if (this.expireRift()) return;
     const rules = this.config.settings.rift;
     if (this.state.rift || this.state.tick % this.ticks(rules.intervalSeconds) || !rules.chance) return;
     if (this.random() < rules.chance) this.openRift(rollDungeon(rules.dungeons, this.random()).armor);
@@ -496,6 +532,7 @@ export class World {
 
   private openRift(armor: Armor) {
     this.state.rift = armor;
+    this.state.riftExpiresAt = Date.now() + riftLifetimeMs;
     this.emit("relic", `${armor}试炼已开启`);
   }
 
@@ -554,10 +591,10 @@ export class World {
   }
 
   private settleRift(armor: Armor, party: Creature[], won: boolean) {
-    delete this.state.rift;
     const { reward } = this.config.settings.rift;
     const team = party.flatMap((body, index) => [index ? "、" : " · ", { ...body }]);
     if (won) {
+      this.clearRift();
       for (const body of party) body.data = Math.min(Number.MAX_SAFE_INTEGER, body.data + reward);
       const { width, top } = this.config.settings.field;
       this.storeArmor(armor, 1, { x: width / 2, y: top / 2 });
@@ -841,7 +878,8 @@ export class World {
     entity.history.ancestors.push(portrait(from));
     const before = { ...entity };
     this.applyEvolution(entity, entity.target!.id);
-    this.emit("evolved", [before, ` ${action}为 `, entity], entity, `${action}完成`);
+    const event = this.emit("evolved", [before, ` ${action}为 `, entity], entity, `${action}完成`);
+    if (before.target?.armor) event.armor = before.target.armor.name;
   }
 
   private applyEvolution(entity: Creature, target: string, inheritedDpBonus = entity.dpBonus) {

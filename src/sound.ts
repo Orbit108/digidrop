@@ -7,7 +7,8 @@ const eventCues = new Map<EventKind, SoundCue>([
 ]);
 
 type MusicTrack = "music" | "jogressMusic";
-type Track = MusicTrack | "evolution";
+type EvolutionTrack = "evolution" | "armorEvolution";
+type Track = MusicTrack | EvolutionTrack;
 const musicFadeIn = .8;
 const musicFadeOut = .5;
 const maxMusicGain = .25;
@@ -34,7 +35,7 @@ export class SoundEffects {
   private voices = 0;
 
   constructor(private readonly config: SoundSettings,
-    private readonly timing: { chargeSeconds: number; revealSeconds: number }, private lastEventId = 0,
+    private readonly timing: { chargeSeconds: number; armorChargeSeconds: number; revealSeconds: number }, private lastEventId = 0,
     private readonly isHidden = () => document.hidden) {
     this.musicVolume = config.music.volume;
     this.effectsVolume = config.volume;
@@ -58,7 +59,7 @@ export class SoundEffects {
         return;
       }
     }
-    for (const track of ["evolution", "jogressMusic"] as const) {
+    for (const track of ["evolution", "armorEvolution", "jogressMusic"] as const) {
       if (!this.clips.has(track) && !this.loadingClips.has(track)) void this.loadClip(this.context, track);
     }
     this.syncMusic();
@@ -83,9 +84,10 @@ export class SoundEffects {
       if (track === "music" && clip.duration < this.config.music.loopStart + this.config.music.loopSeconds) {
         throw new Error("背景音乐长度不足以覆盖循环区间");
       }
-      if (track === "evolution" && clip.duration <= this.config.evolution.revealOffsetSeconds) throw new Error("音频缺少完成段");
+      const isMusic = track === "music" || track === "jogressMusic";
+      if (!isMusic && clip.duration <= this.config[track].revealOffsetSeconds) throw new Error("音频缺少完成段");
       this.clips.set(track, clip);
-      if (track !== "evolution") this.syncMusic();
+      if (isMusic) this.syncMusic();
     } catch (error) {
       if (track === "jogressMusic") this.jogressRequested = false;
       console.warn(`音频加载失败 · ${this.config[track].clip}`, error);
@@ -224,27 +226,28 @@ export class SoundEffects {
     }
   }
 
-  updateEvolution(progress?: number, revealProgress = 0) {
+  updateEvolution(progress?: number, revealProgress = 0, track: EvolutionTrack = "evolution") {
     const context = this.context;
     const output = this.output;
     if (!context || !output) return;
     const now = context.currentTime;
-    const clip = this.clips.get("evolution");
+    const clip = this.clips.get(track);
     if (progress === undefined || !clip || revealProgress >= 1 || this.isHidden() || context.state !== "running" || this.effectsVolume === 0) {
       this.stopEvolution(now);
       return;
     }
 
-    const { chargeSeconds, revealSeconds } = this.timing;
+    const { revealSeconds } = this.timing;
+    const chargeSeconds = track === "armorEvolution" ? this.timing.armorChargeSeconds : this.timing.chargeSeconds;
     const elapsed = chargeSeconds * progress + revealSeconds * revealProgress;
     const timelineStart = now - elapsed;
-    if (this.evolution && Math.abs(this.evolution.timelineStart - timelineStart) > .15) {
+    if (this.evolution && (this.evolution.source.buffer !== clip || Math.abs(this.evolution.timelineStart - timelineStart) > .15)) {
       this.stopEvolution(now);
     }
     if (!this.evolution) {
       const source = context.createBufferSource();
       const level = context.createGain();
-      const firstLength = this.config.evolution.revealOffsetSeconds;
+      const firstLength = this.config[track].revealOffsetSeconds;
       const endingLength = clip.duration - firstLength;
       const offset = progress * firstLength + revealProgress * endingLength;
       source.buffer = clip;
@@ -260,7 +263,9 @@ export class SoundEffects {
       this.evolution = { source, level, timelineStart };
     }
 
-    const volume = this.config.evolution.gain * (.32 + .68 * progress) * (1 - revealProgress);
+    // The armor clip has its own fades and stays silent during the reveal.
+    const envelope = track === "armorEvolution" ? 1 : (.32 + .68 * progress) * (1 - revealProgress);
+    const volume = this.config[track].gain * envelope;
     this.evolution.level.gain.setTargetAtTime(volume, now, .012);
   }
 

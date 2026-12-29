@@ -53,8 +53,8 @@ test("数码危机跟随对局缩圈时机，按配置依次点亮三角，重�
   assert.throws(() => configure(game), /presentation/);
 });
 
-function duel(n = 2, firstSeat = first) {
-  const match = new ArenaMatch(config, prepareArenaBattle(config, [firstSeat, second], 0));
+function duel(n = 2, firstSeat = first, battleConfig = config) {
+  const match = new ArenaMatch(battleConfig, prepareArenaBattle(battleConfig, [firstSeat, second], 0));
   match.fighters.forEach((f, i) => {
     f.x = 300 + i * 60; f.y = 273; f.data = i < n ? 4000 : 0;
     f.cooldownUntil = f.dodgeReady = 999;
@@ -209,21 +209,23 @@ test("极限圣战在两秒内环身打出八段光流，进出范围即时生�
   assert.equal(front.damageDealt, (release - 1) * 100 + 62 * 50);
 });
 
-test("极限圣战光流和收招后各减半缩圈伤害两秒，满四秒恢复原伤害", () => {
+test("极限圣战光流两秒和收招后三秒均减半缩圈伤害，满五秒恢复原伤害", () => {
   const m = magnamonFight([280, 0]);
   const [a, b] = m.fighters;
   m.tick = m.ticks(settings.arena.suddenDeathSeconds);
   m.combat.start(a, b, crusade);
   const { release, end } = a.cast;
+  // A follow-up shot would restore data during the unguarded second.
+  a.cooldownUntil = release + m.ticks(6);
   while (m.tick < release - 1) m.step();
   const before = a.data;
   while (m.tick < end - 1) m.step();
   assert.equal(before - a.data, settings.arena.zoneDamagePerSecond);
   const recovery = a.data;
-  while (m.tick < release + m.ticks(4) - 1) m.step();
-  assert.equal(recovery - a.data, settings.arena.zoneDamagePerSecond);
-  const after = a.data;
   while (m.tick < release + m.ticks(5) - 1) m.step();
+  assert.equal(recovery - a.data, settings.arena.zoneDamagePerSecond * 3 / 2);
+  const after = a.data;
+  while (m.tick < release + m.ticks(6) - 1) m.step();
   assert.equal(after - a.data, settings.arena.zoneDamagePerSecond);
 });
 
@@ -232,25 +234,27 @@ test("闪金太阳风暴扣当前资料一次，吸引 1.5 秒，以爆发时位
   const [a, inner, middle, outer, other, outside, ally] = m.fighters;
   a.team = ally.team = "party";
   a.data = 4000;
-  const afterCost = 3600;
+  const afterCost = 3200;
   m.combat.start(a, inner, storm);
   m.combat.start(a, inner, storm);
   assert.equal(a.data, afterCost);
   assert.equal(a.cast.release, m.ticks(1.5));
   m.step();
-  assert.ok(inner.x < 630 && inner.x > 620);
+  assert.ok(Math.abs(630 - inner.x - 98 / m.tickRate) < .01);
   while (m.tick < m.ticks(1.5) - 1) m.step();
   assert.ok(inner.x - a.x < 70);
   assert.equal(ally.x, 380);
   assert.equal(outside.x, 700);
   assert.ok(m.fighters.every(f => !f.damageDealt));
+  // Move two targets just before release to exercise all three damage bands.
+  middle.y = a.y - 100;
   outer.x = a.x - 200;
   m.step();
   assert.equal(a.cast, undefined);
   const loss = f => f.initialData - f.data;
-  assert.deepEqual([inner, middle, outer, other, outside, ally].map(loss), [1320, 880, 440, 1320, 0, 0]);
-  assert.equal(a.damageDealt, 3960);
-  assert.equal(a.data, afterCost + 3960 * settings.arena.lootRatio);
+  assert.deepEqual([inner, middle, outer, other, outside, ally].map(loss), [1760, 880, 660, 1760, 0, 0]);
+  assert.equal(a.damageDealt, 5060);
+  assert.equal(a.data, afterCost + 5060 * settings.arena.lootRatio);
   const [x, y, left] = [inner.x, middle.y, outer.x];
   m.step();
   assert.ok(inner.x > x && middle.y < y && outer.x < left);
@@ -258,16 +262,16 @@ test("闪金太阳风暴扣当前资料一次，吸引 1.5 秒，以爆发时位
   assert.equal(outside.push, undefined);
 });
 
-test("闪金太阳风暴起手消耗不打折，爆发后继续减伤 2.5 秒，满四秒恢复正常伤害", () => {
+test("闪金太阳风暴起手消耗不打折，爆发后继续减伤 3.5 秒，满五秒恢复正常伤害", () => {
   const m = magnamonFight([280, 0]);
   const [a, b] = m.fighters;
   m.combat.start(a, b, storm);
   const { start, release } = a.cast;
-  const expires = start + m.ticks(4);
-  assert.equal(expires - release, m.ticks(2.5));
-  assert.equal(a.data, 5850);
-  assert.match(storm.label, /当前资料的 10%.*减伤 50%，持续 4 秒/);
-  assert.match(crusade.label, /光流持续 2 秒.*减伤 50%，持续 4 秒/);
+  const expires = start + m.ticks(5);
+  assert.equal(expires - release, m.ticks(3.5));
+  assert.equal(a.data, 5200);
+  assert.match(storm.label, /当前资料的 20%.*减伤 50%，持续 5 秒/);
+  assert.match(crusade.label, /光流持续 2 秒.*减伤 50%，持续 5 秒/);
   while (m.tick <= expires) {
     const before = a.data;
     a.burn = { source: b.slot, next: m.tick + 1, end: m.tick + 1, damage: 40 };
@@ -276,11 +280,11 @@ test("闪金太阳风暴起手消耗不打折，爆发后继续减伤 2.5 秒，
   }
 });
 
-test("极限圣战收招后换招仍有减伤，接闪金太阳风暴刷新四秒，减伤不叠加", () => {
+test("极限圣战收招后换招仍有减伤，接闪金太阳风暴刷新五秒，减伤不叠加", () => {
   const m = magnamonFight([280, 0]);
   const [a, b] = m.fighters;
   m.combat.start(a, b, crusade);
-  const firstExpiry = a.cast.release + m.ticks(4);
+  const firstExpiry = a.cast.release + m.ticks(5);
   while (m.tick < a.recoverUntil) m.step();
   m.combat.start(a, b, plasma);
   const beam = { ...sample("beam"), damage: 100, windup: .1 };
@@ -289,7 +293,7 @@ test("极限圣战收招后换招仍有减伤，接闪金太阳风暴刷新四�
   assert.equal(b.damageDealt, 55);
   while (m.tick < a.recoverUntil) m.step();
   m.combat.start(a, b, storm);
-  const expires = m.tick + m.ticks(4);
+  const expires = m.tick + m.ticks(5);
   assert.ok(m.tick < firstExpiry);
   for (const tick of [m.tick + 1, firstExpiry, expires - 1, expires]) {
     while (m.tick < tick - 1) m.step();
@@ -312,7 +316,7 @@ test("打断极限圣战或风暴立即结束减伤，风暴不再吸引或爆�
     assert.equal(c.cancelled, true);
     const before = a.data, enemy = b.data, x = b.x;
     assert.equal(b.damageDealt, 55);
-    if (skill === storm) assert.equal(before, 5850 - 55);
+    if (skill === storm) assert.equal(before, 5200 - 55);
     b.recoverUntil = 999;
     a.burn = { source: b.slot, next: m.tick + 1, end: m.tick + 1, damage: 100 };
     while (m.tick <= c.end) m.step();
@@ -420,8 +424,13 @@ test("阿瓦隆之门落空时不会引爆，普通打击也不产生延迟伤�
 test("艾可萨兽只有龙激冲有独立冷却，落地后 5 秒可用其他技能，满 12 秒才可再选龙激冲", () => {
   assert.deepEqual(config.arenaSkills.get("Examon").filter(s => s.independentCooldown !== undefined), [dragonRush]);
   assert.equal(dragonRush.independentCooldown, 12);
+  // Keep pickups from taking priority over casting on the first eligible frame.
+  const game = structuredClone(settings);
+  game.arena.meatSeconds = [30, 35];
+  game.arena.proteinSeconds = [30, 35];
+  const noPickups = configure(game);
   for (const other of [avalon, radiance]) {
-    const m = duel(), [a, b] = m.fighters;
+    const m = duel(2, first, noPickups), [a, b] = m.fighters;
     b.x = 500;
     b.data = settings.arena.dataCap;
     b.recoverUntil = 999;
@@ -448,6 +457,7 @@ test("艾可萨兽只有龙激冲有独立冷却，落地后 5 秒可用其他�
     m.combat.start(a, b, dragonRush);
     assert.equal(a.cast, undefined);
     m.step();
+    assert.ok(!m.combat.onIndependentCooldown(a, dragonRush));
     assert.equal(a.cast.skill, dragonRush);
     assert.equal(a.cast.start, ready);
   }
@@ -1691,7 +1701,7 @@ test("混阶补位按已报名个体的阶级抽取，比赛码不接受额外�
     }
   }
   assert.ok(lowCount / total > .25 && lowCount / total < .42);
-  battle.seats.at(-1).formId = "Magnamon";
+  battle.seats.at(-1).formId = "Fladramon";
   assert.throws(() => readArenaCode(config, encodeArenaBattle(config, battle)), /比赛阵容无效/);
 });
 
@@ -1764,7 +1774,7 @@ test("艾可萨兽按展示栏资料固定体型，对战码、比赛码和场�
 
 test("展示栏可连续报名同阶个体，移除后可重选，满员后停止报名", () => {
   const world = new World(config, 13);
-  const ids = ["Magnamon", "Fladramon", "Magnamon", ...Array(6).fill("Rapidmon (Armor)"), "Examon"].map(formId => {
+  const ids = ["Magnamon", "War Greymon", "Magnamon", ...Array(6).fill("Rapidmon (Armor)"), "Fladramon"].map(formId => {
     const fighter = world.addDigimon(formId, 5000);
     assert.ok(world.retire(fighter.id));
     return fighter.id;
@@ -1783,7 +1793,7 @@ test("展示栏可连续报名同阶个体，移除后可重选，满员后停�
   assert.deepEqual(choices(), [ids[1], ids[8]]);
   assert.deepEqual(arenaShowcaseChoices(world, players, false).map(item => item.id), [ids[1], ids[8], ids[9]]);
   players.splice(0, players.length, { entry: arenaEntry(config, "Metal Greymon", 0, 5000) });
-  assert.deepEqual(choices(), ids.slice(0, -1));
+  assert.deepEqual(choices(), [ids[9]]);
   players.pop();
   assert.deepEqual(choices(), ids);
 });

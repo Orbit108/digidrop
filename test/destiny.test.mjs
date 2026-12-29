@@ -51,6 +51,7 @@ test("两只队员按选中顺序出场，拒绝旧战斗入口和重复提交�
 
 for (const result of ["won","lost"]) test("命运试炼逐轮重载、预览与实际结果一致，奖惩只结算一次 "+result, () => {
   let {world,ids} = create();
+  const deadline = world.state.riftExpiresAt;
   const run = world.startDestiny(ids);
   const choices = solution(run,result);
   assert.ok(choices);
@@ -68,7 +69,8 @@ for (const result of ["won","lost"]) test("命运试炼逐轮重载、预览与�
   }
   assert.equal(last.result,result);
   assert.equal(world.state.destiny,undefined);
-  assert.equal(world.state.rift,undefined);
+  assert.equal(world.state.rift,result==="won" ? undefined : "命运");
+  assert.equal(world.state.riftExpiresAt,result==="won" ? undefined : deadline);
   assert.equal(world.startDestiny(ids),undefined);
   const [a,b,c] = world.state.entities;
   assert.equal(c.data,4100);
@@ -82,7 +84,29 @@ for (const result of ["won","lost"]) test("命运试炼逐轮重载、预览与�
     assert.equal(world.state.armorStock,undefined);
     assert.deepEqual([a.data,b.data],[4200,4200]);
     assert.deepEqual([world.form(a).stage,world.form(b).stage],[2,2]);
+    const other = world.addDigimon("Agumon",4200);
+    assert.ok(world.startDestiny([c.id,other.id]));
   }
+});
+
+for (const end of ["放弃","到期"]) test(`命运试炼中途${end}解除队员锁定，不退化，旧选择失效`, t => {
+  const now = t.mock.method(Date, "now", () => 1000);
+  const { world, party, ids } = create();
+  const run = world.startDestiny(ids);
+  assert.ok(world.onTrial(party[0]));
+  if (end === "放弃") assert.ok(world.abandonRift());
+  else {
+    now.mock.mockImplementation(() => 3601000);
+    assert.equal(world.chooseDestiny(run,false),undefined);
+    assert.equal(resume(world).state.destiny,undefined);
+    assert.ok(world.expireRift());
+  }
+  assert.equal(world.chooseDestiny(run,false),undefined);
+  assert.ok(party.every(f => !world.onTrial(f)));
+  assert.deepEqual(party.map(f => f.formId),["Agumon","Gabumon","Greymon"]);
+  assert.equal(world.state.riftExpiresAt,undefined);
+  assert.equal(resume(world).state.rift,undefined);
+  assert.equal(world.state.armorStock,undefined);
 });
 
 test("验证保存的牌序和队员，按选择恢复真实状态", () => {

@@ -54,6 +54,8 @@ test("Toy 发行包使用独立入口，关闭小窗和 GM，保留全部形态�
   assert.equal(game.gm.enabled, false);
   assert.equal(game.sound.evolution.clip, "audio/digirip-evolution.wav");
   assert.ok(paths.has(game.sound.evolution.clip));
+  const armorClip = game.sound.armorEvolution.clip;
+  assert.deepEqual(Buffer.from(zip[paths.get(armorClip)]), read("public/" + armorClip));
   assert.equal(content(paths.get("data/catalog.json")), read("public/data/catalog.json").toString());
   assert.match(content(paths.get("data/about.json")), /云存档/);
   assert.doesNotMatch(content(paths.get("data/about.json")), /联系qq|不会把这些存档上传/i);

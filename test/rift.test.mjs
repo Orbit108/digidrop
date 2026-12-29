@@ -23,6 +23,42 @@ function team(world) {
   return ["Agumon", "Greymon", "Gabumon", "Garurumon", "Growmon", "V-mon"].map(id => world.addDigimon(id, 4800));
 }
 
+test("裂隙按现实时间保留一小时，读档及暂停不续期，截止时不能开战", t => {
+  const now = t.mock.method(Date, "now", () => 10000000);
+  const world = new World(config, 8);
+  const ids = team(world).map(f => f.id);
+  world.addRift("奇迹");
+  assert.equal(world.riftSecondsLeft, 3600);
+  assert.equal(world.state.riftExpiresAt, 13600000);
+  now.mock.mockImplementation(() => 13599999);
+  const next = resume(world);
+  assert.equal(next.riftSecondsLeft, 1);
+  now.mock.mockImplementation(() => 13600000);
+  assert.equal(next.challengeRift(ids), undefined);
+  assert.equal(resume(next).state.rift, undefined);
+  next.step();
+  assert.equal(next.state.rift, undefined);
+  assert.equal(next.state.riftExpiresAt, undefined);
+  assert.ok(next.addRift("命运"));
+  assert.equal(next.riftSecondsLeft, 3600);
+});
+
+test("旧裂隙首次读档补足时限，放弃后可再次出现，错误的时限无法载入", t => {
+  t.mock.method(Date, "now", () => 1000);
+  const world = new World(config, 8);
+  world.addRift("奇迹");
+  delete world.state.riftExpiresAt;
+  const next = resume(world);
+  assert.equal(next.state.riftExpiresAt, 3601000);
+  assert.equal(next.abandonRift(), true);
+  assert.equal(next.abandonRift(), false);
+  assert.equal(resume(next).state.rift, undefined);
+  assert.equal(next.state.riftExpiresAt, undefined);
+  assert.ok(next.addRift("奇迹"));
+  next.state.riftExpiresAt = "3601000";
+  assert.throws(() => resume(next), /试炼/);
+});
+
 test("按养成时间判定，已有试炼跨多轮及读档仍唯一，停用的试炼不阻塞旧存档", () => {
   const game = structuredClone(settings);
   Object.assign(game.rift, { intervalSeconds: 1, chance: 1 });
@@ -32,6 +68,7 @@ test("按养成时间判定，已有试炼跨多轮及读档仍唯一，停用�
   assert.equal(world.state.rift, undefined);
   world.step();
   assert.equal(world.state.rift, "命运");
+  assert.ok(world.riftSecondsLeft > 0);
   const next = resume(world);
   for (let i = 0; i < 3 * next.state.tickRate; i++) next.step();
   assert.equal(next.dungeon.boss, "Rapidmon (Armor)");
@@ -195,6 +232,7 @@ test("奇迹试炼混编实战无友伤，淘汰成员同得资料，装甲只�
   const next = resume(world);
   assert.deepEqual(next.state.armorStock, { [armor]: 1 });
   assert.equal(next.state.rift, undefined);
+  assert.equal(next.state.riftExpiresAt, undefined);
   assert.equal(next.challengeRift(ids), undefined);
 });
 
@@ -209,6 +247,7 @@ test("战败按原履历退化一阶，缺失履历时取合法前身，幼年�
   f.history.ancestors.push({ formId: from.id, name: from.name, frame: from.frames[0] });
   members[0].dpBonus = 1;
   world.addRift("奇迹");
+  const deadline = world.state.riftExpiresAt;
   const result = world.challengeRift(members.map(f => f.id));
   assert.equal(result.won, false);
   assert.equal(result.mvp, undefined);
@@ -217,8 +256,12 @@ test("战败按原履历退化一阶，缺失履历时取合法前身，幼年�
   const next = resume(world);
   assert.deepEqual(next.state.entities.map(f => next.form(f).stage), [2, 3, 2, 3, 3, 2]);
   assert.ok(next.state.entities.every(f => f.data === 4800 && f.dpBonus === 0));
-  assert.equal(next.state.rift, undefined);
+  assert.equal(next.state.rift, "奇迹");
+  assert.equal(next.state.riftExpiresAt, deadline);
   assert.equal(next.state.armorStock, undefined);
+  next.state.capacityFloor = 9;
+  for (let i = 0; i < 3; i++) next.addDigimon("Agumon", 4800);
+  assert.ok(next.challengeRift(next.riftCandidates().map(f => f.id)));
 });
 
 function miracleFight(size, armor = "奇迹", battleConfig = config) {

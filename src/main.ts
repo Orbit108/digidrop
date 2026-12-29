@@ -72,9 +72,11 @@ async function start(platform: Platform) {
   let fieldHost: Window = window;
   const allHidden = () => document.hidden && fieldHost.document.hidden;
   const evolutionDuration = world.ticks(config.settings.evolution.durationSeconds);
+  const armorDuration = world.ticks(config.settings.relic.riseSeconds) + evolutionDuration;
   const revealDuration = world.ticks(config.settings.presentation.effectSeconds);
   const sound = new SoundEffects(config.settings.sound, {
     chargeSeconds: evolutionDuration / world.state.tickRate,
+    armorChargeSeconds: armorDuration / world.state.tickRate,
     revealSeconds: revealDuration / world.state.tickRate
   }, world.state.events.at(-1)?.id, allHidden);
   const levels = readVolumes(config.settings.sound.music.volume, config.settings.sound.volume);
@@ -521,7 +523,6 @@ async function start(platform: Platform) {
     let target: Creature["target"] = null;
     for (const entity of world.state.entities) {
       if (entity.kind !== "creature" || !entity.target) continue;
-      if (entity.target.armor && world.state.tick < entity.target.armor.wrapsAt) continue;
       if (entity.target.jogress) {
         const { startsAt } = entity.target.jogress;
         if (world.state.tick < startsAt) continue;
@@ -535,7 +536,7 @@ async function start(platform: Platform) {
       const age = world.state.tick - events[i].tick;
       if (age >= revealDuration) break;
       if (events[i].kind === "evolved") {
-        sound.updateEvolution(1, age / revealDuration);
+        sound.updateEvolution(1, age / revealDuration, events[i].armor ? "armorEvolution" : "evolution");
         return;
       }
     }
@@ -553,8 +554,9 @@ async function start(platform: Platform) {
         return;
       }
     }
-    const elapsed = clamp(evolutionDuration - (target.completesAt - world.state.tick), 0, evolutionDuration);
-    sound.updateEvolution(elapsed / evolutionDuration);
+    const duration = target.armor ? armorDuration : evolutionDuration;
+    const elapsed = clamp(duration - (target.completesAt - world.state.tick), 0, duration);
+    sound.updateEvolution(elapsed / duration, 0, target.armor ? "armorEvolution" : "evolution");
   }
 
   function overArena(x: number, y: number) {
@@ -876,6 +878,7 @@ async function start(platform: Platform) {
     report(message);
   }
   session.bindManager?.(() => save("manual"), () => world.state);
+  if (session.snapshot?.rift && session.snapshot.riftExpiresAt === undefined) save("milestone");
   window.addEventListener("storage", event => {
     if (event.key === session.key && event.newValue) lock("另一个标签页已保存进度。刷新本页即可继续。");
   });

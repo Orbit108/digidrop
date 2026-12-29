@@ -37,12 +37,18 @@ export interface SoundNote {
   attack?: number;
   gain: number;
 }
+interface EvolutionSound {
+  gain: number;
+  clip: string;
+  revealOffsetSeconds: number;
+}
 export interface SoundSettings {
   volume: number;
   music: { volume: number; clip: string; loopStart: number; loopSeconds: number };
   maxVoices: number;
   cues: Record<SoundCue, { spacing: number; notes: SoundNote[] }>;
-  evolution: { gain: number; clip: string; revealOffsetSeconds: number };
+  evolution: EvolutionSound;
+  armorEvolution: EvolutionSound;
   jogressMusic: { clip: string };
 }
 
@@ -259,10 +265,11 @@ export function createConfig(settings: Settings, catalog: Catalog): GameConfig {
   if (!sound.music || !Number.isFinite(sound.music.volume) || sound.music.volume < 0 || sound.music.volume > 1
     || !Number.isFinite(sound.music.loopStart) || sound.music.loopStart < 0 || !positive(sound.music.loopSeconds)
     || typeof sound.music.clip !== "string" || !/^audio\/[\w-]+\.(?:mp3|wav)$/.test(sound.music.clip)) invalid("sound.music");
-  const evolutionSound = sound.evolution;
-  if (!evolutionSound || !positive(evolutionSound.gain) || evolutionSound.gain > 1
-    || !positive(evolutionSound.revealOffsetSeconds)
-    || typeof evolutionSound.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(evolutionSound.clip)) invalid("sound.evolution");
+  for (const track of ["evolution", "armorEvolution"] as const) {
+    const effect = sound[track];
+    if (!effect || !positive(effect.gain) || effect.gain > 1 || !positive(effect.revealOffsetSeconds)
+      || typeof effect.clip !== "string" || !/^audio\/[\w-]+\.(?:flac|wav)$/.test(effect.clip)) invalid(`sound.${track}`);
+  }
   if (typeof sound.jogressMusic?.clip !== "string" || !/^audio\/[\w-]+\.(?:mp3|wav)$/.test(sound.jogressMusic.clip)) invalid("sound.jogressMusic");
   if (soundCues.some(key => sound.cues[key].notes.length + 1 > sound.maxVoices)) invalid("sound.maxVoices");
   for (const [key, attr] of Object.entries(combat.attributes)) {

@@ -89,6 +89,7 @@
     "music": { "volume": 1, "clip": "audio/i-wish-retro-loop.mp3", "loopStart": 0.2, "loopSeconds": 43.2 },
     "maxVoices": 22,
     "evolution": { "gain": 0.30, "clip": "audio/digirip-evolution.flac", "revealOffsetSeconds": 3 },
+    "armorEvolution": { "gain": 0.34, "clip": "audio/armor-evolution.wav", "revealOffsetSeconds": 5.4 },
     "jogressMusic": { "clip": "audio/beat-hit-retro.mp3" },
     "cues": {
       "blade": { "spacing": 0.19, "notes": [

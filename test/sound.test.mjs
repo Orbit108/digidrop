@@ -35,18 +35,60 @@ function setup(t, fetchClip = async clip => ({ ok: true, async arrayBuffer() { r
       return source;
     },
     async decodeAudioData(clip) {
-      const duration = clip === sound.jogressMusic.clip ? 35.585 : clip === sound.evolution.clip ? 4 : 43.68;
+      const duration = clip === sound.jogressMusic.clip ? 35.585 : clip === sound.evolution.clip ? 4
+        : clip === sound.armorEvolution.clip ? 6.4 : 43.68;
       return { clip, duration };
     }
   };
   globalThis.AudioContext = class { constructor() { return audio; } };
   t.after(() => { delete globalThis.AudioContext; });
   t.mock.method(globalThis, "fetch", fetchClip);
-  const player = new SoundEffects(sound, { chargeSeconds: 3, revealSeconds: 1 }, 0, () => audio.hidden);
+  const player = new SoundEffects(sound, { chargeSeconds: 3, armorChargeSeconds: 5.4, revealSeconds: 1 }, 0, () => audio.hidden);
   player.setRunning(true);
   player.unlock();
   return { player, audio, sources, gains };
 }
+
+test("装甲升起、包裹和亮相连续播放一次，不切换音乐，暂停后按进度续播", async t => {
+  const { player, audio, sources } = setup(t);
+  await setImmediate();
+  const armor = (progress, reveal = 0) => player.updateEvolution(progress, reveal, "armorEvolution");
+  armor(0);
+  const [music, effect] = sources;
+  assert.equal(effect.buffer.clip, sound.armorEvolution.clip);
+  assert.equal(effect.offset, 0);
+  assert.equal(effect.output.gain.value, sound.armorEvolution.gain);
+  audio.currentTime = 2.4;
+  armor(2.4 / 5.4);
+  audio.currentTime = 5.4;
+  armor(1);
+  assert.equal(sources.length, 2);
+  assert.equal(music.stopAt, undefined);
+  player.updateEvolution();
+  assert.ok(effect.stopAt > audio.currentTime);
+  audio.currentTime = 12;
+  armor(1, .25);
+  assert.equal(sources[2].buffer.clip, sound.armorEvolution.clip);
+  assert.equal(sources[2].offset, 5.65);
+  armor(1, 1);
+  assert.ok(sources[2].stopAt > audio.currentTime);
+});
+
+test("同一时刻开始的进化切换声部时不串音，后台返回后从装甲包裹处接续", async t => {
+  const { player, audio, sources } = setup(t);
+  await setImmediate();
+  player.updateEvolution(0);
+  player.updateEvolution(0, 0, "armorEvolution");
+  assert.ok(sources[1].stopAt > 0);
+  assert.equal(sources[2].buffer.clip, sound.armorEvolution.clip);
+  audio.hidden = true;
+  player.updateEvolution(.1, 0, "armorEvolution");
+  assert.ok(sources[2].stopAt > 0);
+  audio.hidden = false;
+  audio.currentTime = 2.4;
+  player.updateEvolution(2.4 / 5.4, 0, "armorEvolution");
+  assert.equal(sources[3].offset, 2.4);
+});
 
 test("奇迹觉醒在牧场暂停时只播放一次联展曲，退出后恢复牧场曲进度", async t => {
   const { player, audio, sources } = setup(t);
@@ -157,7 +199,7 @@ test("联展只切歌一次，进化音效照常播放，曲终从原循环位�
   const { player, audio, sources, gains } = setup(t);
   await setImmediate();
   assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]).sort(),
-    [sound.music.clip, sound.evolution.clip, "audio/beat-hit-retro.mp3"].sort());
+    [sound.music.clip, sound.evolution.clip, sound.armorEvolution.clip, "audio/beat-hit-retro.mp3"].sort());
   audio.currentTime = 23;
   player.playJogressMusic(690);
   player.playJogressMusic(690);
