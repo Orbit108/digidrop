@@ -259,17 +259,11 @@ main { max-width: 1240px; width: 90%; margin: 0 auto; padding-block-start: 12px;
 #capacity { flex: none; }
 #total-capacity { display: inline-block; inline-size: var(--field-count-width, 1ch); text-align: start; }
 #capacity[data-full="true"], #capacity[data-full="true"] .field-number { color: #ffd28a; }
-/* The field canvas paints the rift. This transparent target keeps keyboard and touch input native. */
+/* The canvas paints the rift and timer. Keep the button transparent for keyboard and touch input. */
 #rift {
   position: absolute; z-index: 1; top: max(38px, 17%); left: 50%; translate: -50% -50%;
   width: max(120px, 19%); height: max(38px, 11%); border: 0; padding: 0; background: transparent;
 }
-#rift-countdown {
-  position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 0 7px;
-  color: #f4ecff; background: #100f2ada; border: 1px solid #b99bff91; border-radius: 3px 7px;
-  font: bold 12px/16px var(--mono); font-variant-numeric: tabular-nums;
-}
-#rift-countdown.urgent { color: #ffd28a; border-color: #ffb96e; }
 html:has(#rift-dialog[open]) { overflow: hidden; }
 #rift-dialog, #rift-confirm { position: fixed; inset: auto; margin: 0; width: 472px; max-height: calc(100dvh - 16px); }
 #rift-dialog::backdrop { background: rgb(3 13 18 / 48%); }

@@ -1,5 +1,5 @@
 import { armors, type Armor } from "./armor.js";
-import { armorAtlasPath } from "./armor-effects.js";
+import { armorAtlasPath, formatRiftCountdown } from "./armor-effects.js";
 import { ARENA_HEIGHT, ARENA_WIDTH, ArenaMatch } from "./arena.js";
 import type { ArenaConfig } from "./arena-skills.js";
 import { drawArena, drawBossAura } from "./arena-view.js";
@@ -102,8 +102,7 @@ export function bindRift(world: World, config: ArenaConfig, sprites: SpriteAsset
     const seconds = world.riftSecondsLeft;
     if (seconds !== displayedSeconds) {
       displayedSeconds = seconds;
-      countdown.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-      countdown.classList.toggle("urgent", seconds <= 60);
+      countdown.textContent = formatRiftCountdown(seconds);
     }
     const label = (world.state.destiny ? "继续" : "") + armor + "试炼";
     if (portal.getAttribute("aria-label") !== label) {

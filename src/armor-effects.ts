@@ -33,7 +33,11 @@ export function icon(ctx: Context, atlas: HTMLImageElement, name: Armor, x: numb
     Math.round(x - side / 2), Math.round(y - side / 2), side, side);
 }
 
-// Painted behind the creatures, centered on the transparent #rift hit target.
+export function formatRiftCountdown(seconds: number) {
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+// Paint the rift and timer together behind creatures, labels and dragging effects.
 let riftEdge: Path2D | undefined, riftLines: Path2D | undefined;
 const riftBits = [[-72, -10, 5], [-52, -18, 3], [-42, 19, 4], [-24, -24, 3],
   [33, -20, 5], [52, 12, 4], [68, 8, 3], [22, 22, 3], [-81, 19, 2], [80, -18, 2]];
@@ -48,6 +52,7 @@ export function drawRift(ctx: Context, atlas: HTMLImageElement, world: World, di
   const scale = Math.max(1, .66 * unit);
   ctx.save();
   ctx.translate(width / 2, Math.max(height * .17, 38 * unit));
+  ctx.save();
   ctx.scale(scale, scale);
   ctx.save();
   ctx.scale(2.9, 1);
@@ -79,6 +84,24 @@ export function drawRift(ctx: Context, atlas: HTMLImageElement, world: World, di
   ctx.shadowColor = glow[armor];
   ctx.shadowBlur = 5;
   icon(ctx, atlas, armor, 0, 0, 34, true);
+  ctx.restore();
+
+  // Match the bottom of the transparent hit target and keep the text in CSS pixels.
+  ctx.translate(0, Math.max(height * .055, 19 * unit));
+  ctx.scale(unit, unit);
+  const seconds = world.riftSecondsLeft;
+  ctx.beginPath();
+  ctx.roundRect(-25.5, .5, 51, 17, [3, 7]);
+  ctx.fillStyle = "#100f2ada";
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = seconds <= 60 ? "#ffb96e" : "#b99bff91";
+  ctx.stroke();
+  ctx.font = 'bold 12px "Cascadia Mono", Consolas, monospace';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = seconds <= 60 ? "#ffd28a" : "#f4ecff";
+  ctx.fillText(formatRiftCountdown(seconds), 0, 9);
   ctx.restore();
 }
 
