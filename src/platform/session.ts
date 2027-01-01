@@ -11,6 +11,9 @@ export interface SaveSession {
   key: string;
   snapshot?: Snapshot;
   write: (state: Snapshot, reason: SaveReason) => void;
+  // Commit synchronously and stop old-world writes, including pagehide on reload.
+  replace: (data: string) => string | undefined;
+  checkCloudImport?: (data: string) => Promise<string | undefined>;
   stop?: (message: string) => void;
   bindManager?: (save: () => void, current: () => Snapshot) => void;
 }
@@ -24,17 +27,22 @@ export interface Platform {
 export function localSession(key: string, config: GameConfig, label: HTMLElement, report: Report,
   status = "进度已保存"): SaveSession {
   let snapshot: Snapshot | undefined;
+  let writable = true;
   try {
     const input = localStorage.getItem(key);
     if (input) snapshot = decodeSave(input, config);
   } catch {
     label.textContent = "无法保存";
     report("存档无法读取。本次可继续养成，刷新前请保留旧存档数据。");
-    return { key, write() {} };
+    writable = false;
   }
-  let writable = true;
   return {
     key, snapshot,
+    replace(data) {
+      localStorage.setItem(key, data);
+      writable = false;
+      return undefined;
+    },
     write(state) {
       if (!writable) return;
       try {

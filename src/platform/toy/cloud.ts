@@ -202,6 +202,20 @@ export class ToyCloud {
 
   stop() { this.stopped = true; }
 
+  async checkImport(data: string) {
+    if ((await compressSave(data)).length > CLOUD_BYTES) return "文件超出云存档容量，无法导入当前账号。";
+  }
+
+  replace(data: string) {
+    if (this.stopped) return "同步已暂停，请刷新页面后再导入。";
+    if (this.busy) return "云同步中，请稍后重试。";
+    // Resume through the usual account and revision checks on the next load.
+    const next: Cache = { data, base: this.head.revision, dirty: true, pending: this.cache?.pending };
+    this.storage.setItem(this.key, JSON.stringify(next));
+    this.cache = next;
+    this.stop();
+  }
+
   async save(data: string, reason: SaveReason) {
     if (this.stopped) return;
     const now = Date.now();

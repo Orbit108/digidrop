@@ -16,6 +16,7 @@ import type { Platform, SaveReason } from "./platform/session.js";
 import { positionInspection, renderIndividual } from "./individual.js";
 import { jogressPhase } from "./field-effects.js";
 import { Renderer } from "./renderer.js";
+import { bindSaveFiles } from "./save-files.js";
 import { SimulationClock } from "./simulation-clock.js";
 import { SoundEffects } from "./sound.js";
 import { SpriteAssets } from "./sprites.js";
@@ -878,6 +879,7 @@ async function start(platform: Platform) {
     report(message);
   }
   session.bindManager?.(() => save("manual"), () => world.state);
+  bindSaveFiles(world, session, () => otherTab);
   if (session.snapshot?.rift && session.snapshot.riftExpiresAt === undefined) save("milestone");
   window.addEventListener("storage", event => {
     if (event.key === session.key && event.newValue) lock("另一个标签页已保存进度。刷新本页即可继续。");

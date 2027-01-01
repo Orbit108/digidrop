@@ -48,6 +48,35 @@ const hooks = {
 };
 const open = (sdk, storage = cache(), overrides = {}) => ToyCloud.open(sdk, storage, { ...hooks, ...overrides });
 
+test("文件导入保留账号版本检查，重载后同步新进度", async () => {
+  const sdk = mockSDK(), storage = cache();
+  const session = await open(sdk, storage);
+  await session.save("[1]", "manual");
+  assert.match(await session.checkImport(JSON.stringify(randomBytes(60000).toString("base64"))), /超出云存档容量/);
+  assert.equal(await session.checkImport("[2]"), undefined);
+  assert.equal(session.replace("[2]"), undefined);
+  await session.save("[1]", "leave");
+  assert.equal((await open(sdk)).data, "[1]");
+  const next = await open(sdk, storage);
+  assert.equal(next.data, "[2]");
+  await next.save("[2]", "auto");
+  assert.equal((await open(sdk)).data, "[2]");
+});
+
+test("正在同步、存储失败或会话已锁定时，导入不会改写原进度", async () => {
+  const sdk = mockSDK(), storage = cache();
+  const session = await open(sdk, storage);
+  const upload = session.save("[1]", "manual");
+  assert.match(session.replace("[2]"), /云同步中/);
+  await upload;
+  storage.setItem = () => { throw new Error("full"); };
+  assert.throws(() => session.replace("[2]"), /full/);
+  assert.equal(session.data, "[1]");
+  session.stop();
+  assert.match(session.replace("[2]"), /暂停/);
+  assert.equal(JSON.parse(storage.getItem(session.key)).data, "[1]");
+});
+
 test("旧云档无时间戳仍可读取，新格式保留变更过的画像及嵌套联展历史", async () => {
   const sdk = mockSDK();
   await open(sdk);

@@ -9,8 +9,7 @@ const date = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "2-digit
   hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
 export class SaveManager {
-  private dialog = document.createElement("dialog");
-  private button = document.createElement("button");
+  private dialog = get<HTMLDialogElement>("save-dialog");
   private cloud?: ToyCloud;
   private current?: () => Snapshot;
   private detail = "";
@@ -18,20 +17,9 @@ export class SaveManager {
   private measurement = 0;
 
   constructor(private label: HTMLElement, private preview: boolean) {
-    this.button.type = "button";
-    this.button.className = "subtle toy-save";
-    this.button.textContent = "存档管理";
-    this.button.setAttribute("aria-haspopup", "dialog");
-    this.button.disabled = true;
-    label.after(this.button);
-    this.dialog.id = "save-dialog";
-    this.dialog.setAttribute("aria-labelledby", "save-title");
-    this.dialog.innerHTML = `
-      <div class="inspection-heading history-heading">
-        <h2 id="save-title">存档管理</h2>
-        <button id="save-close" class="subtle" type="button" aria-label="关闭存档管理">×</button>
-      </div>
-      <div class="save-body">
+    const platform = get("save-platform");
+    platform.hidden = false;
+    platform.innerHTML = `
         <div class="save-row"><span id="save-mode"></span><strong id="save-status" role="status"></strong></div>
         <div class="save-row"><span>上次云同步</span><time id="save-time"></time></div>
         <section class="save-size">
@@ -44,22 +32,16 @@ export class SaveManager {
         <div class="save-actions">
           <button id="save-reconnect" type="button" class="subtle">重新连接</button>
           <button id="save-now" type="button" class="subtle">立即同步</button>
-        </div>
-      </div>`;
-    document.body.append(this.dialog);
-    get("save-close").onclick = () => this.dialog.close();
-    this.dialog.onclick = event => { if (event.target === this.dialog) this.dialog.close(); };
-    this.button.onclick = () => {
-      this.dialog.showModal();
+        </div>`;
+    get("open-save").addEventListener("click", () => {
       this.render();
       void this.measure();
-    };
+    });
   }
 
   bind(save: () => void, current: () => Snapshot, cloud?: ToyCloud) {
     this.current = current;
     this.cloud = cloud;
-    this.button.disabled = false;
     get("save-now").textContent = cloud ? "立即同步" : "保存到本机";
     get("save-now").onclick = () => {
       save();

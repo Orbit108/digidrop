@@ -74,6 +74,8 @@ const openSave: Platform["openSave"] = async (config, label, report, lock) => {
       key: cloud.key,
       snapshot: cloud.data === undefined ? undefined : read(cloud.data),
       write: (state, reason) => { void cloud.save(JSON.stringify(state), reason); },
+      checkCloudImport: data => cloud.checkImport(data),
+      replace: data => cloud.replace(data),
       bindManager: (save, current) => manager.bind(save, current, cloud),
       stop: message => { cloud.stop(); manager.stop(message); }
     };

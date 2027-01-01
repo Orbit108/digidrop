@@ -261,8 +261,39 @@
         <span id="build-version" class="mono" title="游戏版本">__BUILD_VERSION__</span>
       </div>
       <span id="saved" class="mono">本地存档</span>
+      <button id="open-save" type="button" class="subtle" aria-haspopup="dialog" aria-controls="save-dialog" disabled>存档管理</button>
     </footer>
   </main>
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <div class="inspection-heading history-heading">
+      <h2 id="save-title">存档管理</h2>
+      <button id="save-close" class="subtle" type="button" aria-label="关闭存档管理">×</button>
+    </div>
+    <div class="save-body">
+      <div id="save-options">
+        <div id="save-platform" hidden></div>
+        <p id="save-hint">下载 JSON 文件可备份牧场、图鉴和展示栏。换设备后，选择该文件即可恢复进度。</p>
+        <div class="save-actions">
+          <button id="save-download" type="button" class="subtle">下载存档</button>
+          <button id="save-import" type="button" class="subtle">导入存档</button>
+          <input id="save-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div id="save-preview" hidden>
+        <p id="save-filename" class="mono"></p>
+        <table aria-label="导入前进度对比">
+          <thead><tr><th scope="col">牧场进度</th><th scope="col">当前</th><th scope="col">导入后</th></tr></thead>
+          <tbody id="save-comparison"></tbody>
+        </table>
+        <p id="save-overwrite"></p>
+        <div class="save-actions">
+          <button id="save-cancel" type="button" class="subtle">取消</button>
+          <button id="save-confirm" type="button" class="subtle">确认覆盖</button>
+        </div>
+      </div>
+      <p id="save-feedback" role="status"></p>
+    </div>
+  </dialog>
   <section id="arena-inspection" class="individual-popup" popover aria-labelledby="arena-inspection-title" role="dialog">
     <div class="inspection-heading history-heading">
       <h2 id="arena-inspection-title">个体资料</h2>
